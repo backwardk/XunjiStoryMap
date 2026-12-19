@@ -18,12 +18,12 @@ namespace Xunji.ProductNative
                 over=hover;
                 SetVerticesDirty();
             }
-            // 长行的原版墨刷拉宽后两端露白，改在纸上点朱。短签只有实际焦点反白。
-            return light && selected && rectTransform.rect.width<=400;
+            // 由纸签自身绘制焦点，避免另一层墨刷压住底纹和字。
+            return false;
         }
         private Sprite stock,original;
         private Image.Type originalType;
-        // 只在短笺上区分主操作与翻阅。焦点仍由原版笔触单独绘制。
+        // 短笺用朱色主操作和淡色翻阅签，焦点跟随各自的签底。
         internal static void Leaf(Button button,bool main=false,bool secondary=false)
         {
             var paper=button.transform.Find("ActionInk")?.GetComponent<JournalActionInk>();
@@ -33,7 +33,7 @@ namespace Xunji.ProductNative
             paper.selected=paper.over=false;
             paper.SetVerticesDirty();
             var fx=button.GetComponent<JournalButtonFx>();
-            // 次按钮以墨色笔触表示焦点，不与朱色主动作重叠。
+            // 离开短笺时恢复普通按钮的原图。
             if(fx.Brush!=null)
             {
                 bool ink=(main || secondary) && paper.stock!=null;
@@ -133,7 +133,6 @@ namespace Xunji.ProductNative
                 }
                 else
                 {
-                    if(selected && r.width<=400)return;
                     Color ink=over || selected?new Color(.64f,.16f,.075f,.92f):new Color(.38f,.23f,.095f,.77f);
                     Stroke(l+1,center,h-l-7,t-b-9,new Color(.49f,.31f,.12f,selected?.26f:over?.21f:.145f),.08f);
                     Stroke(l+5,b+5,h-l-9,over?4:2.6f,ink,.06f);

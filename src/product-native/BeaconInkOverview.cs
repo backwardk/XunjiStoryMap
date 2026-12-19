@@ -7,6 +7,14 @@ using UnityEngine.UI;
 using Xunji.Product;
 namespace Xunji.ProductNative
 {
+    internal sealed class PortraitFocus:MonoBehaviour,UnityEngine.EventSystems.ISelectHandler,UnityEngine.EventSystems.IDeselectHandler
+    {
+        internal GameObject Mark;
+        public void OnSelect(UnityEngine.EventSystems.BaseEventData e){if(Mark!=null)Mark.SetActive(true);}
+        public void OnDeselect(UnityEngine.EventSystems.BaseEventData e){if(Mark!=null)Mark.SetActive(false);}
+        void OnDisable(){if(Mark!=null)Mark.SetActive(false);}
+    }
+
     // 一张渐变网格给题字留暗部，场景、人物与文字仍由原版画布分层绘制。
     internal sealed class OverviewWash:MaskableGraphic
     {
@@ -220,7 +228,8 @@ namespace Xunji.ProductNative
         private bool PersonIndex=>personLeaf==null && InkOverviewEnabled && !(coverChapter && pagePositions.Count==0) && model.RomanceMode && !model.RouteMode && model.Character!=null;
         private bool SinglePage=>!SearchIndex && !PersonIndex;
         private bool CoverBond=>personLeaf==null && coverChapter && pagePositions.Count==0 && model.SelectedBranchContext!=null && !model.ConditionsOpen;
-        private bool SmallSheet=>SinglePage && (model.Draft==null || CoverBond) && !returnReview;
+        private bool WorldReview=>model.Draft?.Mode==EntryMode.CurrentWorld && executionState!=null && !returnReview;
+        private bool SmallSheet=>SinglePage && (model.Draft==null || CoverBond || WorldReview) && !returnReview;
         private bool CompactPath=>SmallSheet && !model.ConditionsOpen && model.Draft==null &&
             (CoverBond || model.RouteMode && (chapterKey!=null || personLeaf!=null));
         private float ArticleWidth=>Math.Min(1240,geometry.Details.Width);
@@ -239,14 +248,16 @@ namespace Xunji.ProductNative
             notice.gameObject.SetActive(true);
             bool small=SmallSheet;
             JournalTypography.Set(root.Find("Heading").GetComponent<Graphic>(),!small?"寻迹江湖":
-                model.ConditionsOpen?"前情条件":CoverBond?"人物因缘":model.RouteMode?"起点与来路":"篇章");
-            if(small && model.ConditionsOpen)back.gameObject.SetActive(false);
+                WorldReview?"动身之前":model.ConditionsOpen?"前情条件":CoverBond?"人物因缘":model.RouteMode?"起点与来路":"篇章");
+            if(small && (model.ConditionsOpen || WorldReview))back.gameObject.SetActive(false);
             float width=ArticleWidth;
             float height=Mathf.Clamp(measured+12,280,ArticleHeight);
             bool canRead=CompactPath && model.AllowedEntryMode==EntryMode.NewRole && OpenTitleSlots!=null;
             bool actions=canRead || currentEntry.gameObject.activeSelf || newEntry.gameObject.activeSelf || back.gameObject.activeSelf;
             float footer=actions?162:94;
-            if(CoverBond)height=Math.Max(height,454);
+            if(CoverBond || WorldReview)height=Math.Max(height,454);
+            // 预览、采用和切回本局时，两枚切换签留在同一位置，长前情由左栏滚动。
+            if(WorldReview && model.SelectedBranchContext?.HasOptionalPremise==true)height=ArticleHeight;
             float paper=height+132+footer;
             float x=(layout.Width-width)/2,y=(layout.Height-paper)/2;
             void Position(string key,JournalBox full,JournalBox compact)
@@ -271,8 +282,8 @@ namespace Xunji.ProductNative
             Position("Back",geometry.Back,new JournalBox(x+width-340,by,340,56));
             foreach(var btn in new[]{currentEntry,newEntry,yearButton,conditionsButton,spoilersButton,back,overviewReturn,root.Find("Close").GetComponent<Button>()})
                 if(btn!=null)JournalWidgets.Stretch((RectTransform)btn.transform.Find("Ink"));
-            spoilersButton.gameObject.SetActive(!CoverBond);
-            conditionsButton.gameObject.SetActive((!small || !model.ConditionsOpen) && (!CoverBond || model.Draft==null));
+            spoilersButton.gameObject.SetActive(!CoverBond && !WorldReview);
+            conditionsButton.gameObject.SetActive(!WorldReview && (!small || !model.ConditionsOpen) && (!CoverBond || model.Draft==null));
             var location=root.Find("Location");
             if(location!=null)location.gameObject.SetActive(!small);
             if(!small)return;
@@ -281,6 +292,13 @@ namespace Xunji.ProductNative
             var pane=new JournalBox(0,0,body.parent.GetComponent<RectTransform>().rect.width,height);
             Place(body.parent.parent,pane);
             Place(body.parent,pane);
+            if(WorldReview)
+            {
+                var closeReview=root.Find("Close").GetComponent<Button>();
+                JournalTypography.Set(Caption(closeReview),"← 返回");
+                JournalActionInk.Leaf(closeReview,secondary:true);
+                return;
+            }
             if(!CompactPath)return;
             var close=root.Find("Close").GetComponent<Button>();
             JournalTypography.Set(Caption(close),CoverBond?"← 返回人物":"← 返回上页");
@@ -533,8 +551,31 @@ namespace Xunji.ProductNative
             strip.sizeDelta=new Vector2(step*characters.Length-gap,cardHeight);
             rail.vertical=false;rail.horizontal=true;rail.inertia=false;rail.scrollSensitivity=-step/6f;
             float trackWidth=Math.Min(640,inner*.38f);
+            Button prev=null,nextPerson=null;
+            if(windows>0)
+            {
+                // 滚动和点击共用同一个位置。箭头不占手柄导航，点完把焦点给刚移进来的画像。
+                prev=PlainButton(overview,"PortraitPrev",new JournalBox(m+inner-trackWidth-126,y+10,58,62),()=>Step(-1));
+                nextPerson=PlainButton(overview,"PortraitNext",new JournalBox(m+inner-trackWidth-62,y+10,58,62),()=>Step(1));
+                foreach(var b in new[]{prev,nextPerson})
+                {
+                    b.navigation=new Navigation{mode=Navigation.Mode.None};
+                    var colors=b.colors;
+                    colors.disabledColor=Color.clear;
+                    b.colors=colors;
+                    Text(b.transform,"Caption",new JournalBox(0,0,58,62),b==prev?"←":"→",34,Cinnabar,true,TextAnchor.MiddleCenter);
+                }
+                void Step(int sign)
+                {
+                    if(strip==null || !strip.gameObject.activeInHierarchy)return;
+                    var firstSlot=Mathf.Clamp(Mathf.RoundToInt(-strip.anchoredPosition.x/step)+sign,0,windows);
+                    rail.StopMovement();
+                    strip.anchoredPosition=new Vector2(-firstSlot*step,0);
+                    JournalButton.FocusVisible(rail,sign>0);
+                }
+            }
             var marker=ReadingRail.Across(rail,inner-trackWidth,trackWidth,characters.Length,visible,
-                Text(overview,"PeopleRange",new JournalBox(m+inner-trackWidth-430,y+10,400,60),"",26,InkSoft,false,TextAnchor.MiddleRight),
+                Text(overview,"PeopleRange",new JournalBox(m+inner-trackWidth-518,y+10,376,60),"",26,InkSoft,false,TextAnchor.MiddleRight),
                 start=>characters[start].Name+" ～ "+characters[start+visible-1].Name);
             var position=Text(overview,"PeoplePosition",new JournalBox(m+350,y+12,240,64),"",25,InkSoft,false,TextAnchor.MiddleLeft);
             void Track()
@@ -542,6 +583,14 @@ namespace Xunji.ProductNative
                 if(strip==null || !strip.gameObject.activeInHierarchy)return;
                 portraitOffset=Mathf.Clamp(-strip.anchoredPosition.x/step,0,windows);
                 marker.anchoredPosition=new Vector2(0,-portraitOffset*trackWidth/characters.Length);
+                void EnableArrow(Button button,bool enabled)
+                {
+                    if(button==null || button.interactable==enabled)return;
+                    button.interactable=enabled;
+                    button.transform.Find("Caption").GetComponent<Graphic>().color=enabled?Cinnabar:new Color(.4f,.32f,.25f,.32f);
+                }
+                EnableArrow(prev,portraitOffset>.001f);
+                EnableArrow(nextPerson,portraitOffset<windows-.001f);
                 int firstSlot=Mathf.RoundToInt(portraitOffset);
                 JournalTypography.Set(position,(firstSlot+1)+" – "+(firstSlot+visible)+" / "+characters.Length);
             }
@@ -567,16 +616,24 @@ namespace Xunji.ProductNative
                     ChooseCoverPerson(ch);
                 });
                 card.gameObject.AddComponent<ChronicleFocus>().Reveal=()=>RevealPerson(slot);
-                if(ch.Id==coverPerson)Block(card.transform,"SelectedPerson",new JournalBox(16,cardHeight-6,widthPer-32,5),Cinnabar);
+                // 翻看的那个人有朱线，键盘或手柄正在指向的人另有一对朱色边签。
+                if(ch.Id==coverPerson)Block(card.transform,"SelectedPerson",new JournalBox(widthPer*.26f,cardHeight-5,widthPer*.48f,4),Cinnabar);
                 if(i>0)Block(strip,"Fold",new JournalBox(i*step-gap,0,gap,art),InkPaper);
                 RomanceFolder.TryGetValue(ch.Id,out var folder);
                 Portrait(card.transform,folder??"印:"+ch.Name,new JournalBox(0,0,widthPer,art),true,ch.Name);
-                Text(card.transform,"Caption",new JournalBox(0,art+4,widthPer,52),ch.Name,32,Ink,true,TextAnchor.MiddleCenter);
+                float tag=ch.Pending?64:0;
+                Text(card.transform,"Caption",new JournalBox(0,art+1,widthPer-tag,50),ch.Name,32,ch.Id==coverPerson?Cinnabar:Ink,true,TextAnchor.MiddleCenter);
                 if(ch.Pending)
                 {
-                    var seal=Block(card.transform,"ReadingSeal",new JournalBox(6,8,72,38),new Color(.15f,.09f,.06f,.88f));
-                    Text(seal,"Tag",new JournalBox(0,0,72,38),"见闻",24,InkPaper,true,TextAnchor.MiddleCenter);
+                    float tx=(widthPer+ch.Name.Length*32-tag)*.5f+9;
+                    var seal=Block(card.transform,"ReadingSeal",new JournalBox(tx,art+10,58,32),new Color(.37f,.25f,.14f,.85f));
+                    Text(seal,"Tag",new JournalBox(0,0,58,32),"见闻",22,InkPaper,true,TextAnchor.MiddleCenter);
                 }
+                var mark=JournalWidgets.Box(card.transform,"PortraitFocus",new JournalBox(0,art,widthPer,52));
+                Block(mark,"Left",new JournalBox(6,10,5,32),Cinnabar);
+                Block(mark,"Right",new JournalBox(widthPer-11,10,5,32),Cinnabar);
+                mark.gameObject.SetActive(false);
+                card.gameObject.AddComponent<PortraitFocus>().Mark=mark.gameObject;
             }
             var first=overviewFocus==null?null:overview.GetComponentsInChildren<Button>().FirstOrDefault(b=>b.name==overviewFocus)?.transform;
             overviewFocus=null;

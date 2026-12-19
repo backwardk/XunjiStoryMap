@@ -109,7 +109,7 @@ function Find-LegacyUpgrade{
   $previous=GamePath $dll
   if($found -or !(Test-Path -LiteralPath $previous -PathType Leaf) -or
      (Get-FileHash -LiteralPath $parkedPath).Hash -ne $legacyHash -or
-     (Get-FileHash -LiteralPath $previous).Hash -notin '118C5D59451B0189F05B6713E01BC24502FBD46A2EC11E15143A40C34CDEDC93',$metadata.dllSha256){
+     (Get-FileHash -LiteralPath $previous).Hash -notin '118C5D59451B0189F05B6713E01BC24502FBD46A2EC11E15143A40C34CDEDC93','9A01890E4036834312A20B9EE443A7EF217A4B6C03E5941272BA55B46806666E',$metadata.dllSha256){
    throw '旧版 DLL 的保留位置已有文件，请先核对原安装记录。'
   }
  }

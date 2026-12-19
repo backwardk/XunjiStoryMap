@@ -2,7 +2,7 @@
 
 带着这一局养成的赵活，回到想再走一遍的江湖旧事。按年月翻年卷，或从人物画像找到她的故事。到了岔路，选项、掷骰和交手都由你自己来。
 
-**[下载 R471 试玩版](https://github.com/backwardk/XunjiStoryMap/releases/download/v0.4.0-r471/XunjiStoryMap-R471-Build27412509.zip)**　·　[版本说明与校验](https://github.com/backwardk/XunjiStoryMap/releases/tag/v0.4.0-r471)　·　[安装与卸载](安装与卸载说明.md)　·　[试玩指引](试玩指引.md)　·　[已知问题](已知问题.md)
+**[下载 R473 试玩版](https://github.com/backwardk/XunjiStoryMap/releases/download/v0.4.0-r473/XunjiStoryMap-R473-Build27412509.zip)**　·　[版本说明与校验](https://github.com/backwardk/XunjiStoryMap/releases/tag/v0.4.0-r473)　·　[安装与卸载](安装与卸载说明.md)　·　[试玩指引](试玩指引.md)　·　[已知问题](已知问题.md)
 
 > 仅适用于 Windows 64 位 Steam《活侠传》**Build 27412509**（`release_1.0.6001.5`）。请先备份存档。动身前另存一格，「继续游戏」会接上新剧情。
 
@@ -13,6 +13,12 @@
 若 Steam 可以启动游戏，标题却没出现入口，新安装器会检查旧版加载器。仅在确认后切换已识别的旧入口，卸载时还原。详见[安装说明](安装与卸载说明.md)。
 
 ## 实机预览
+
+### 卷首 · 从九个人的画像翻起
+
+点画像看她的故事。滚轮、横条和箭头都能翻页，键盘或手柄移到哪一位，姓名两边就会亮起朱色记号。
+
+![卷首人物与因缘，魏菊和上官萤标有见闻](docs/screenshots/overview.png)
 
 ### 年卷 · 按年月找剧情
 
@@ -26,7 +32,22 @@
 | 点龙湘的画像，找到「上元同行」。 | 想直接进唐门内战？点「选择起点」，挑一条来路。 |
 | ![上元同行的出发画面](docs/screenshots/lantern-festival.png) | ![从掌门苏醒开始，或走三条不同来路进入唐门内战](docs/screenshots/starting-points.png) |
 
-实机截图取自 Build 27412509 的 R466 隔离测试。R471 已将卷首改为九人横卷，人物顺序和下图不同。
+<details>
+<summary>展开看动身确认、人物见闻和详录（含轻微剧透）</summary>
+
+| 龙湘 · 调整前情 | 唐门内战 · 确认来路 |
+| :--- | :--- |
+| ![确认采用前先看龙湘的同行和好感变化，含轻微剧透](docs/screenshots/adjust.png) | ![沿用本局，动身前核对来路与风险](docs/screenshots/review.png) |
+| 魏菊 · 正心堂旁听 | 上官萤 · 修书邀魏菊 |
+| ![魏菊见闻详情](docs/screenshots/wei.png) | ![上官萤见闻详情](docs/screenshots/sg.png) |
+
+详录按年份和篇章查找，原文默认收起。
+
+![详录按章节分组查阅小师妹招亲](docs/screenshots/detail.png)
+
+</details>
+
+以上均取自 Build 27412509 上的 R473 隔离实机，弹窗只截取窗口本身。
 
 ## 从哪里动身
 

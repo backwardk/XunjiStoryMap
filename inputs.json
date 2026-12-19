@@ -1,8 +1,8 @@
 {
  "build": "27412509",
  "release": "release_1.0.6001.5",
- "revision": 471,
- "candidate": "9A01890E4036834312A20B9EE443A7EF217A4B6C03E5941272BA55B46806666E",
+ "revision": 473,
+ "candidate": "709DA4422B962BFCC3317F16ACEF8C436AB48C0F6CE5D8E8C43928AF19530959",
  "game": {
   "Managed/Ak.Wwise.Api.WAAPI.dll": "04a1bbbcf8fd9741762a4ed6b09921a47defc263ca20b62dc14ca4e59b352fa7",
   "Managed/AK.Wwise.Unity.API.dll": "cb66a82559ceeb123cbb2caa4c3b49c89824c5daa8ec777e1e5959dbb8b85fb2",
@@ -151,7 +151,7 @@
   "product-core/ZhuLastStand.cs": "9da2c2e4822a529cc09d37cdcfefad238948c954c52be99ec71a5d40ef00bbf8",
   "product-native/BeaconDetailText.cs": "805e31310fd7f402b34f9c907ec7cfe084b77bc55f01b463cc79e16ecc5eb67f",
   "product-native/BeaconRouteChartView.cs": "ab1dce7d3c636a4dd257e351d4378a6657181935bd0c1d13818238a61e8556de",
-  "product-native/BeaconRouteView.cs": "0ee7fbe9fc0b322132454c973a404c5338f06055bd745fecf822e15b44806b13",
+  "product-native/BeaconRouteView.cs": "fb44f193bf110f79978c7eb9b6474f9e4e1c27e7a4900e95f283a24fe3662f6a",
   "product-native/StorySceneIndex.cs": "fa2cbc3c9c5f886f7952b19c1c441d06147efb59a28ee6a4292a6516883f2736",
   "Xunji.MenuEntries.json": "0961000D173BE359D116D6329733429761A99E38205128BE28DA694DB4787FA2",
   "Xunji.RouteJumps.json": "69D1A40910E32818FC7D9BB19CDFC9EAA61C347CBDD65056478F60285AE72718",

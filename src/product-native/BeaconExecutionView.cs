@@ -165,7 +165,8 @@ namespace Xunji.ProductNative
                 },target);
             }));
             confirm.gameObject.AddComponent<JournalIndexRow>().Key="ConfirmExecution";
-            if(state.CanEnter)Block(confirm.transform,"DepartureMark",new JournalBox(0,10,6,38),Cinnabar);
+            if(state.CanEnter && InkOverviewEnabled && SmallSheet)JournalActionInk.Leaf(confirm,main:true);
+            else if(state.CanEnter)Block(confirm.transform,"DepartureMark",new JournalBox(0,10,6,38),Cinnabar);
             y+=76;
             confirm.interactable=state.CanEnter;
             Notice(state.CanEnter?"":state.Message);

@@ -505,7 +505,8 @@ namespace Xunji.ProductNative
                 widgets.Paragraph(content,ref y,"TempleStay",model.RouteDestination?.Id=="tangmen-study-temple"
                     ?"离家那晚选「住破庙」。二年八月中旬，庙里另有一场风波。"
                     :Lodging?.Hint(model.ShowSpoilers)??"二年八月，客栈的风波在上旬，破庙的在中旬。",24);
-            if(route.Note!=generic)widgets.Paragraph(content,ref y,"RouteNote",route.Note,24);
+            if(route.Note!=generic)
+                widgets.Paragraph(content,ref y,"RouteNote",route.Note.Replace("。按原作时序，","。\n按原作时序，"),24);
         }
     }
 }
