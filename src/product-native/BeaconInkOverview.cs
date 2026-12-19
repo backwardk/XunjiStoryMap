@@ -111,6 +111,7 @@ namespace Xunji.ProductNative
         private NativePortraitLoader portraits;
         private readonly List<GameObject> obscuredControls=new List<GameObject>();
         private string overviewFocus,coverPerson;
+        private float portraitOffset;
         private bool coverChapter,coverPreview;
         private void ReturnCover()
         {
@@ -153,7 +154,7 @@ namespace Xunji.ProductNative
             if(RomanceFolder.TryGetValue(person.Id,out var image))
                 Portrait(picture,image,new JournalBox(art*.14f,0,art*.86f,height),true);
             Block(picture,"Seal",new JournalBox(40,52,6,58),Cinnabar);
-            Text(picture,"Companion",new JournalBox(64,38,art-76,82),person.Name,50,InkPaper,true,TextAnchor.MiddleLeft);
+            Text(picture,"Companion",new JournalBox(64,38,art-76,82),person.Name+(person.Pending?" · 见闻":""),person.Pending?42:50,InkPaper,true,TextAnchor.MiddleLeft);
             float y=0;
             foreach(var row in rows)
             {
@@ -516,33 +517,66 @@ namespace Xunji.ProductNative
             float y=bodyTop+bodyHeight+26;
             Rule(new JournalBox(m,y,inner,2));
             Block(overview,"PeopleSeal",new JournalBox(m,y+28,7,36),Cinnabar);
-            Text(overview,"RomanceHeading",new JournalBox(m+22,y+12,320,66),"感情线",36,Ink,true,TextAnchor.MiddleLeft);
-            float readingRight=w-m;
-            foreach(var ch in model.Catalog.Romance.Characters.Where(c=>c.Pending && model.HasReadings(c.Id)).Reverse())
-            {
-                const float width=186;
-                readingRight-=width;
-                var link=PlainButton(overview,"Reading_"+ch.Id,new JournalBox(readingRight,y+17,width,58),
-                    ()=>LeaveOverview(()=>Browse(true,ch.Id)));
-                JournalActionInk.Attach(link);
-                Text(link.transform,"Caption",new JournalBox(0,0,width,58),ch.Name+"见闻",27,Cinnabar,false,TextAnchor.MiddleCenter);
-            }
-            var characters=model.Catalog.Romance.Characters.Where(c=>!c.Pending).ToArray();
-            float gap=6, widthPer=(inner-gap*(characters.Length-1))/Math.Max(1,characters.Length);
+            Text(overview,"RomanceHeading",new JournalBox(m+22,y+12,320,66),"人物与因缘",36,Ink,true,TextAnchor.MiddleLeft);
+            var characters=journal?.PortraitRoster(model)??model.Catalog.Romance.Characters.ToArray();
+            if(characters.Length==0)return;
+            const int slots=7;
+            int visible=Math.Min(slots,characters.Length),windows=characters.Length-visible;
+            float gap=6,step=(inner+gap)/visible,widthPer=step-gap;
             float cardHeight=Math.Min(300,h-y-110);
             float art=cardHeight-56;
             var panorama=Block(overview,"MountainWash",new JournalBox(m,y+82,inner,art),InkPaper);
             Landscape(portraits,panorama,"screen_mountain_road",inner,art);
             Block(panorama,"Paper",new JournalBox(0,0,inner,art),new Color(InkPaper.r,InkPaper.g,InkPaper.b,.67f));
+            var strip=widgets.Scroll(overview,"PortraitRow",new JournalBox(m,y+82,inner,cardHeight),cardHeight);
+            var rail=strip.GetComponentInParent<ScrollRect>();
+            strip.sizeDelta=new Vector2(step*characters.Length-gap,cardHeight);
+            rail.vertical=false;rail.horizontal=true;rail.inertia=false;rail.scrollSensitivity=-step/6f;
+            float trackWidth=Math.Min(640,inner*.38f);
+            var marker=ReadingRail.Across(rail,inner-trackWidth,trackWidth,characters.Length,visible,
+                Text(overview,"PeopleRange",new JournalBox(m+inner-trackWidth-430,y+10,400,60),"",26,InkSoft,false,TextAnchor.MiddleRight),
+                start=>characters[start].Name+" ～ "+characters[start+visible-1].Name);
+            var position=Text(overview,"PeoplePosition",new JournalBox(m+350,y+12,240,64),"",25,InkSoft,false,TextAnchor.MiddleLeft);
+            void Track()
+            {
+                if(strip==null || !strip.gameObject.activeInHierarchy)return;
+                portraitOffset=Mathf.Clamp(-strip.anchoredPosition.x/step,0,windows);
+                marker.anchoredPosition=new Vector2(0,-portraitOffset*trackWidth/characters.Length);
+                int firstSlot=Mathf.RoundToInt(portraitOffset);
+                JournalTypography.Set(position,(firstSlot+1)+" – "+(firstSlot+visible)+" / "+characters.Length);
+            }
+            void RevealPerson(int slot)
+            {
+                if(strip==null || !strip.gameObject.activeInHierarchy)return;
+                var start=Mathf.Clamp(-strip.anchoredPosition.x/step,Math.Max(0,slot-visible+1),Math.Min(slot,windows));
+                rail.StopMovement();
+                strip.anchoredPosition=new Vector2(-start*step,0);
+                Track();
+            }
+            strip.anchoredPosition=new Vector2(-Mathf.Clamp(portraitOffset,0,windows)*step,0);
+            rail.onValueChanged.AddListener(_=>Track());
+            Track();
             for(int i=0;i<characters.Length;i++)
             {
-                var ch=characters[i];
-                var card=PlainButton(overview,"Romance_"+ch.Id,new JournalBox(m+i*(widthPer+gap),y+82,widthPer,cardHeight),()=>ChooseCoverPerson(ch));
+                int slot=i;
+                var ch=characters[slot];
+                var card=PlainButton(strip,"Romance_"+ch.Id,new JournalBox(slot*step,0,widthPer,cardHeight),()=>
+                {
+                    if(strip==null || !strip.gameObject.activeInHierarchy)return;
+                    RevealPerson(slot);
+                    ChooseCoverPerson(ch);
+                });
+                card.gameObject.AddComponent<ChronicleFocus>().Reveal=()=>RevealPerson(slot);
                 if(ch.Id==coverPerson)Block(card.transform,"SelectedPerson",new JournalBox(16,cardHeight-6,widthPer-32,5),Cinnabar);
-                if(i>0)Block(overview,"Fold",new JournalBox(m+i*(widthPer+gap)-gap,y+82,gap,art),InkPaper);
+                if(i>0)Block(strip,"Fold",new JournalBox(i*step-gap,0,gap,art),InkPaper);
                 RomanceFolder.TryGetValue(ch.Id,out var folder);
                 Portrait(card.transform,folder??"印:"+ch.Name,new JournalBox(0,0,widthPer,art),true,ch.Name);
                 Text(card.transform,"Caption",new JournalBox(0,art+4,widthPer,52),ch.Name,32,Ink,true,TextAnchor.MiddleCenter);
+                if(ch.Pending)
+                {
+                    var seal=Block(card.transform,"ReadingSeal",new JournalBox(6,8,72,38),new Color(.15f,.09f,.06f,.88f));
+                    Text(seal,"Tag",new JournalBox(0,0,72,38),"见闻",24,InkPaper,true,TextAnchor.MiddleCenter);
+                }
             }
             var first=overviewFocus==null?null:overview.GetComponentsInChildren<Button>().FirstOrDefault(b=>b.name==overviewFocus)?.transform;
             overviewFocus=null;

@@ -6,13 +6,13 @@
 #   只检查不改： 加 -DryRun
 # 做什么：
 #   - 安装前给游戏目录（除 Mortal_Data、MonoBleedingEdge 的大文件只记大小和时间外）做一份摘要快照；
-#   - 已有 BepInEx 就不动它，只放本插件和本插件的配置；没有 BepInEx 才把包里的 BepInEx 放进去；
+#   - 沿用已核对的 BepInEx，切换已知旧入口须明确同意，只放本插件和本插件的配置；没有 BepInEx 才把包里的 BepInEx 放进去；
 #   - 要覆盖的已有文件先备份；所有改动写进清单（备份目录里）；
 #   - 卸载按清单逆序：自己加的文件摘要没变才删，被覆盖的从备份还原，自己建的空目录删掉；
 #     按安装前快照核对本包文件。游戏更新等外部变化按卸载前现场复核，另列在报告里。
 #   - 不碰存档、不碰注册表、不联网。游戏在运行时拒绝执行。
-# 安全：默认只认目录名里带 sandbox 的隔离副本；对正式游戏执行必须显式 -AllowFormalInstall（本轮不会这样用）。
-param([Parameter(Mandatory)][string]$GameDir,[switch]$Uninstall,[switch]$DryRun,[switch]$AllowFormalInstall,[string]$BackupRoot='')
+# 安全：默认只认目录名里带 sandbox 的隔离副本；对正式游戏执行必须显式 -AllowFormalInstall。
+param([Parameter(Mandatory)][string]$GameDir,[switch]$Uninstall,[switch]$DryRun,[switch]$AllowFormalInstall,[string]$BackupRoot='',[switch]$SwitchToWinHttp)
 $ErrorActionPreference='Stop'
 $package=$PSScriptRoot
 $payload=Join-Path $package 'payload'
@@ -104,10 +104,47 @@ function Find-LegacyUpgrade{
   }
   $found=$true
  }
- if(Test-Path -LiteralPath $parkedPath){throw "旧版 DLL 的保留位置已有文件，请先核对原安装记录：$parkedPath"}
+ if(Test-Path -LiteralPath $parkedPath){
+  # R469 已经停放过 0.3.41。旧包仍负责恢复它。
+  $previous=GamePath $dll
+  if($found -or !(Test-Path -LiteralPath $previous -PathType Leaf) -or
+     (Get-FileHash -LiteralPath $parkedPath).Hash -ne $legacyHash -or
+     (Get-FileHash -LiteralPath $previous).Hash -notin '118C5D59451B0189F05B6713E01BC24502FBD46A2EC11E15143A40C34CDEDC93',$metadata.dllSha256){
+   throw '旧版 DLL 的保留位置已有文件，请先核对原安装记录。'
+  }
+ }
  return $found
 }
 
+# 只有已核定的旧代理可以迁移。不能通过有无 BepInEx.dll 判断 Steam 会不会载入插件。
+$oldProxyHash='CC643B54484F694A8E0E6641CAC79D74141009AFC9E24D826F6FD7FD48FD182A'
+$proxyHash='8C6CDBC38836DEE87E3368F5DE1994D7C0CCEBF29E4CE7ABA3C0981F9375412C'
+$versionPath=GamePath 'version.dll'
+$parkedVersion=$versionPath+'.xunji-disabled'
+function Get-LoaderState {
+ $hasWin=Test-Path -LiteralPath (GamePath 'winhttp.dll')
+ $hasVersion=Test-Path -LiteralPath $versionPath
+ if($hasVersion -and $hasWin){throw '同时存在 winhttp.dll 和 version.dll。请核实其他模组的加载方式，未覆盖文件。'}
+ foreach($rel in 'BepInEx/core/BepInEx.Preloader.dll','BepInEx/core/0Harmony.dll','doorstop_config.ini'){
+  if(!(Test-Path -LiteralPath (GamePath $rel) -PathType Leaf)){throw "现有加载器不完整，缺少 $rel。请先修复 BepInEx 5。"}
+ }
+ $cfg=[IO.File]::ReadAllText((GamePath 'doorstop_config.ini'))
+ $general=[regex]::Matches($cfg,'(?ims)^\s*\[General\]\s*(.*?)(?=^\s*\[|\z)')
+ if($general.Count -ne 1){throw '请检查 doorstop_config.ini 的 General 段。'}
+ foreach($item in @(@('enabled','true|1'),@('target_assembly','(?:\.[\\/])?BepInEx[\\/]core[\\/]BepInEx\.Preloader\.dll'))){
+  $matchesIni=[regex]::Matches($general[0].Groups[1].Value,'(?im)^[ \t]*'+$item[0]+'[ \t]*=[ \t]*([^\r\n]*)')
+  if($matchesIni.Count -ne 1 -or $matchesIni[0].Groups[1].Value.Trim() -notmatch ('^('+$item[1]+')$')){throw "doorstop_config.ini 的 $($item[0]) 未启用原版 BepInEx 入口，请检查后再装。"}
+ }
+ if($hasWin){
+  $proxy=GamePath 'winhttp.dll'
+  if((Get-FileHash -LiteralPath $proxy).Hash -ne $proxyHash){throw '现有 winhttp.dll 未经此版核对，无法确定由哪个模组管理。已保留原件。'}
+  return 'ready'
+ }
+ if(!$hasVersion){throw '现有 BepInEx 缺少启动入口，请先修复原加载器。'}
+ if((Get-Item -LiteralPath $versionPath).LinkType -or (Get-FileHash -LiteralPath $versionPath).Hash -ne $oldProxyHash){throw '无法识别已有 version.dll，保留原加载器，请向它的提供者确认。'}
+ if(Test-Path -LiteralPath $parkedVersion){throw '旧代理保留位置已有文件，请先核对安装记录。'}
+ return 'legacy'
+}
 $mutex=[Threading.Mutex]::new($false,'Local\XunjiStoryMapInstall'+$key)
 $ownsLock=$false
 try{
@@ -120,6 +157,9 @@ if(!$Uninstall){
  $core=Join-Path $GameDir 'BepInEx/core/BepInEx.dll'
  $hasLoader=Test-Path -LiteralPath $core -PathType Leaf
  if($hasLoader -and [Reflection.AssemblyName]::GetAssemblyName($core).Version.Major -ne 5){throw '这个版本需要 BepInEx 5。'}
+ $switchProxy=$hasLoader -and (Get-LoaderState) -eq 'legacy'
+ if($switchProxy -and !$SwitchToWinHttp){throw 'XUNJI_LEGACY_PROXY 检测到旧 version.dll，Steam 可能不加载模组。请用安装窗口确认切换，或核对后加 -SwitchToWinHttp。'}
+ if($SwitchToWinHttp -and !$switchProxy){throw '没有可切换的旧入口，请重新检查。'}
  if(!$hasLoader){
   foreach($name in 'winhttp.dll','version.dll','doorstop_config.ini','BepInEx/core'){
    if(Test-Path -LiteralPath (Join-Path $GameDir $name)){throw "发现已有加载器文件 $name。请先确认游戏使用的加载器。"}
@@ -130,6 +170,11 @@ if(!$Uninstall){
  $hashes=@{}
  foreach($file in $metadata.files){$hashes[$file.path.Replace('/','\')]=$file.sha256}
  $plan=@()
+ if($switchProxy){
+  if($hashes['loader\winhttp.dll'] -ne $proxyHash){throw '加载器摘要未通过核对'}
+  Say '旧 version.dll 将保留为 version.dll.xunji-disabled，卸载时还原。'
+  $plan+=[pscustomobject]@{src=(Join-Path $loader 'winhttp.dll');rel='winhttp.dll';part='proxy'}
+ }
  if(!$hasLoader){foreach($f in Get-ChildItem -LiteralPath $loader -Recurse -File){$plan+=[pscustomobject]@{src=$f.FullName;rel=[IO.Path]::GetRelativePath($loader,$f.FullName);part='loader'}}}
  foreach($f in Get-ChildItem -LiteralPath $payload -Recurse -File){
   $rel=[IO.Path]::GetRelativePath($payload,$f.FullName)
@@ -143,9 +188,13 @@ if(!$Uninstall){
   if(!(Test-Path -LiteralPath $path -PathType Leaf) -or (Get-FileHash -LiteralPath $path).Hash -ne $file.sha256){throw "包内文件不完整：$($file.path)"}
  }
  foreach($item in $plan){if(!$hashes.ContainsKey([IO.Path]::GetRelativePath($package,$item.src))){throw "包内有清单以外的文件：$($item.rel)"}}
+ if((Test-Path -LiteralPath (GamePath $settings)) -and
+    ((Get-Content -LiteralPath (GamePath $settings) -Raw) -match '(?im)^\s*Enabled\s*=\s*false\s*$')){
+  Say '配置将插件设为关闭。安装后请在管理窗口点「开启」。'
+ }
  $migrate=Find-LegacyUpgrade
  if($migrate){Say '检测到寻迹江湖 0.3.41。安装时保留并停用旧 DLL，卸载后还原。'}
- Say ('游戏目录：'+$GameDir);Say ('BepInEx：'+$(if($hasLoader){'已有，不动'}else{'没有，将放入包里的 BepInEx'}));Say ('将写入 '+$plan.Count+' 个文件：');$plan|ForEach-Object{Say ('  '+$_.rel)}
+ Say ('游戏目录：'+$GameDir);Say ('BepInEx：'+$(if($switchProxy){'沿用核心，切换启动入口'}elseif($hasLoader){'已有，保留'}else{'没有，将放入包里的 BepInEx'}));Say ('将写入 '+$plan.Count+' 个文件：');$plan|ForEach-Object{Say ('  '+$_.rel)}
  if($DryRun){Say 'DRYRUN：没有写任何文件';return}
  New-Item -ItemType Directory -Force -Path $backup|Out-Null
  $before=Snapshot
@@ -178,7 +227,7 @@ if(!$Uninstall){
   }
   $entries+=[pscustomobject]$e
  }
- $m=[ordered]@{gameDir=$GameDir;installedUtc=[DateTime]::UtcNow.ToString('o');loaderInstalled=!$hasLoader;legacyUpgrade=$migrate;files=$entries;createdDirs=$createdDirs;stageName=$stageName;snapshotSha256=$snapshotHash}
+ $m=[ordered]@{gameDir=$GameDir;installedUtc=[DateTime]::UtcNow.ToString('o');loaderInstalled=!$hasLoader;switchedProxy=$switchProxy;legacyUpgrade=$migrate;files=$entries;createdDirs=$createdDirs;stageName=$stageName;snapshotSha256=$snapshotHash}
  $pendingManifest=Join-Path $backup 'install-manifest.pending'
  [IO.File]::WriteAllText($pendingManifest,($m|ConvertTo-Json -Depth 5),[Text.UTF8Encoding]::new($false))
  [IO.File]::Move($pendingManifest,$manifestPath)
@@ -186,6 +235,13 @@ if(!$Uninstall){
  for($i=0;$i -lt $entries.Count;$i++){
   $entry=$entries[$i]
   $dst=GamePath $entry.rel
+  if($entry.part -eq 'proxy'){
+   if((Get-LoaderState) -ne 'legacy'){throw '加载器在安装过程中发生变化'}
+   [IO.File]::Move($versionPath,$parkedVersion)
+   try{Write-VerifiedFile $plan[$i].src $dst $entry.sha256 $false}
+   catch{if(!(Test-Path -LiteralPath $dst)){[IO.File]::Move($parkedVersion,$versionPath)};throw}
+   continue
+  }
   if($entry.action -eq 'replaced' -and (Get-FileHash -LiteralPath $dst).Hash -ne $entry.oldSha256){throw "安装前文件已变动：$($entry.rel)"}
   Write-VerifiedFile $plan[$i].src $dst $entry.sha256 ($entry.action -eq 'replaced')
  }
@@ -209,6 +265,18 @@ $before=[Text.Encoding]::UTF8.GetString($bytes)|ConvertFrom-Json -AsHashtable
 if($before -isnot [Collections.IDictionary] -or !$before.Contains('Mortal.exe')){throw '安装前快照不完整。'}
 $stageName=$m.stageName
 if($stageName -and $stageName -cnotmatch '^\.xunji-[a-f0-9]{32}\.tmp$'){throw '安装记录中的临时文件名无效'}
+if($m.switchedProxy){
+ $retained=Test-Path -LiteralPath $parkedVersion -PathType Leaf
+ $present=Test-Path -LiteralPath $versionPath -PathType Leaf
+ $proxyEntry=@($m.files|Where-Object {$_.part -eq 'proxy'})
+ if($present -eq $retained -or $proxyEntry.Count -ne 1 -or $proxyEntry[0].rel -ne 'winhttp.dll' -or
+    $proxyEntry[0].sha256 -ne $proxyHash -or $before['version.dll'] -ne $oldProxyHash -or $before.Contains('winhttp.dll')){
+  throw '加载入口或备份记录冲突，停止卸载。'
+ }
+ $file=if($retained){$parkedVersion}else{$versionPath}
+ if((Get-Item -LiteralPath $file).LinkType -or (Get-FileHash -LiteralPath $file).Hash -ne $oldProxyHash){throw '旧 version.dll 有变，未卸载。'}
+ Say '将还原原有的 version.dll 加载入口。'
+}
 if($m.legacyUpgrade){
  $parked=Test-Path -LiteralPath $parkedPath -PathType Leaf
  $live=Test-Path -LiteralPath $legacyPath -PathType Leaf
@@ -319,6 +387,10 @@ foreach($item in $reverse){
   '移除' {Remove-Item -LiteralPath $dst -Force}
  }
 }
+if($m.switchedProxy -and $retained){
+ if((Test-Path -LiteralPath (GamePath 'winhttp.dll')) -or (Get-FileHash -LiteralPath $parkedVersion).Hash -ne $oldProxyHash){throw '加载入口发生变化，保留备份。'}
+ [IO.File]::Move($parkedVersion,$versionPath)
+}
 if($m.legacyUpgrade -and $parked){
  [IO.File]::Move($parkedPath,$legacyPath)
 }
@@ -329,7 +401,7 @@ foreach($d in @($m.createdDirs)[(@($m.createdDirs).Count-1)..0]){
 $after=Snapshot
 $diff=@();$noise=@();$shared=@();$external=@()
 foreach($k in @($before.Keys)+@($atStart.Keys)+@($after.Keys)|Sort-Object -Unique){
- $tracked=$owned.ContainsKey($k) -or ($m.legacyUpgrade -and $k -in $legacyRel,($legacyRel+'.xunji-disabled'))
+ $tracked=$owned.ContainsKey($k) -or ($m.switchedProxy -and $k -in 'version.dll','version.dll.xunji-disabled') -or ($m.legacyUpgrade -and $k -in $legacyRel,($legacyRel+'.xunji-disabled'))
  $staging=$stageName -and (Split-Path -Leaf $k) -ceq $stageName -and $folders -contains (Split-Path -Parent (GamePath $k))
  if(!$tracked -and !$staging -and $atStart[$k] -ne $after[$k] -and $k -notmatch $runtimeNoise){
   $diff+=($k+' 卸载期间有变动')

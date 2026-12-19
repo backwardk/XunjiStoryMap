@@ -1,8 +1,8 @@
 {
  "build": "27412509",
  "release": "release_1.0.6001.5",
- "revision": 469,
- "candidate": "118C5D59451B0189F05B6713E01BC24502FBD46A2EC11E15143A40C34CDEDC93",
+ "revision": 471,
+ "candidate": "9A01890E4036834312A20B9EE443A7EF217A4B6C03E5941272BA55B46806666E",
  "game": {
   "Managed/Ak.Wwise.Api.WAAPI.dll": "04a1bbbcf8fd9741762a4ed6b09921a47defc263ca20b62dc14ca4e59b352fa7",
   "Managed/AK.Wwise.Unity.API.dll": "cb66a82559ceeb123cbb2caa4c3b49c89824c5daa8ec777e1e5959dbb8b85fb2",
@@ -144,7 +144,7 @@
  },
  "outputs": {
   "product-core/JianglingJourney.cs": "54c7266b9e439a8617d2a7c47501e9d39f7c13417005f770b6412a141ac820ce",
-  "product-core/JournalPeople.cs": "7b714e3e70b09c4c369a2ed346dbcf4e11e4ef912cd5e68be26490f46bb17057",
+  "product-core/JournalPeople.cs": "7791afe84203def8eb140dbda2130de6e4c7bea13de2574c1b19e4ea2eee6180",
   "product-core/KongtongVisit.cs": "aa75c8a9a1d444fa73fbc0456a169f91497ab3267aa7b56724bb7dd2594bbbef",
   "product-core/RomanceEntryContextRegistry.cs": "6cf1e9aaa9068d8fb9f769e0ffd10c1965da33fba7381694fabf69855801fa9c",
   "product-core/RouteJumpRegistry.cs": "d4b49d390f625d25cd249bd58915b2d1761a408cf47185594901befd0c294ecd",

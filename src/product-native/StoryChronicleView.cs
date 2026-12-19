@@ -425,8 +425,8 @@ namespace Xunji.ProductNative
 
             private void DrawPeople()
             {
-                var roster=Model.Catalog.Romance.Characters;
-                float each=width/roster.Count,x=left;
+                var roster=story.PortraitRoster(Model);
+                float each=width/roster.Length,x=left;
                 Button focus=null;
                 foreach(var who in roster)
                 {

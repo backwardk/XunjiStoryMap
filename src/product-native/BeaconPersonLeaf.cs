@@ -24,7 +24,7 @@ namespace Xunji.ProductNative
         {
             personLeaf=null;
             // 有独立前情的节点仍直达核对页。从篇章翻阅见闻时只给本人的原文。
-            if(!InkOverviewEnabled || book==null || model.SelectedBranchContext!=null || (!fromChapter && model.Character?.Pending==true))return;
+            if(!InkOverviewEnabled || book==null || model.SelectedBranchContext!=null)return;
             var first=book.PersonScenes(model,person,model.SelectedId,model.SelectedBranch?.Id).FirstOrDefault();
             if(first==null)return;
             personLeaf=new PersonLeaf{Person=person,Chapter=model.SelectedId,Branch=model.SelectedBranch?.Id,Detail=first.Item.Detail.Id};

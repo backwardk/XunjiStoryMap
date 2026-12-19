@@ -75,6 +75,20 @@ namespace Xunji.Product
             return Array.AsReadOnly(ForCharacter(view).Where(m=>m.Item.Chapter.Id==chapter).ToArray());
         }
 
+        // 一人一段只算一次。复用人物页的剧透过滤与共通见闻规则，同数保留目录顺序。
+        public RomanceCharacter[] PortraitRoster(BeaconBrowserModel page)
+        {
+            int Count(RomanceCharacter actor)
+            {
+                var preview=new BeaconBrowserModel(catalog,page.AllowedEntryMode,page.Routes,page.RoutesAvailable);
+                preview.SetSpoilers(page.ShowSpoilers);
+                if(!preview.Browse(true,actor.Id))return 0;
+                return ForCharacter(preview).Select(row=>row.Item).Distinct().Count();
+            }
+            return catalog.Romance.Characters.Where(c=>!c.Pending || page.HasReadings(c.Id))
+                .OrderByDescending(Count).ToArray();
+        }
+
         public IReadOnlyList<JournalPath> ScenePaths(JournalMention mention)=>
             mention==null?Array.Empty<JournalPath>():CharacterPaths(mention.Page,mention);
 

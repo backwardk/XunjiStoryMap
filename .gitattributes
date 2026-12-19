@@ -1,2 +1,3 @@
 * text=auto eol=lf
-installer/Install-StoryMap.ps1 -text
+installer/*.ps1 -text
+installer/*.cmd -text
