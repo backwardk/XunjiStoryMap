@@ -1,0 +1,314 @@
+using System.Linq;
+using Xunji.Product;
+namespace Xunji.ProductNative
+{
+    internal static class JourneyLabels
+    {
+        // 小标题以原作段落的首项定位。筛选掉首项时，同段后面的条目仍有标题。
+        internal static string Section(JournalItem item)
+        {
+            string title="";
+            foreach(var detail in item.Chapter.Details)
+            {
+                title=detail.Id switch
+                {
+                    "study-meeting"=>"留学之议","study-daily"=>"崆峒日常","study-lan-meeting"=>"夺魄门","pinball"=>"四师兄的买卖",
+                    "marriage-talk"=>"招亲在即","ye-marriage-diversion"=>"离山","ye-valley-sword"=>"谷底",
+                    "ye-betrothal"=>"归山","meizhu-prison"=>"崆峒再会","mei-inner-world"=>"救人","zhu-betrothal"=>"去留",
+                    "west-proclamation"=>"广发邀帖","west-beggars"=>"各派回音","west-eve"=>"大会前夜",
+                    "battle-allies"=>"大战在即","ye-war-fireworks"=>"烟火之夜","battle-end"=>"决战与余波",
+                    "jiangling-depart"=>"临别","mei-xiangyang"=>"襄阳道上","mei-xiangyang-separation"=>"归途",
+                    "jiangling-courtyard"=>"重回唐门",
+                    "snow-invitation"=>"赴约","snow-arrival"=>"雪山","snow-burial"=>"辞山",
+                    "ye-rumor"=>"山下来客","ye-arrival"=>"客居唐门","ye-reunion"=>"江陵归来",
+                    "zhu-home-start"=>"回临安","zhu-past"=>"夜谈","zhu-leave-family"=>"天明",
+                    _=>title
+                };
+                if(detail==item.Detail)break;
+            }
+            return title;
+        }
+
+        internal static string For(JournalItem item)=>item.Matches(JournalFilter.Experienced)?"已经历":
+            item.Matches(JournalFilter.NotExperienced)?"未经历":"";
+
+        // 章节分母始终是全章。查找、按年份或按经历筛选只改变可见的行。
+        internal static string Chapter(StoryJournal story,BeaconEvent chapter)
+        {
+            if(story==null)return "";
+            int seen=0,total=0;
+            foreach(var row in story.Items)
+            {
+                if(row.Chapter!=chapter)continue;
+                if(row.Matches(JournalFilter.Experienced))seen++;
+                else if(!row.Matches(JournalFilter.NotExperienced))return "";
+                total++;
+            }
+            if(total==0)return "";
+            return seen==0?"未经历":seen==total?"已经历":"已历 "+seen+"/"+total;
+        }
+    }
+
+    // 条件簿只转述原版已经作出的判定。内部键留在回执里，数值和分支值不换算。
+    internal static class StoryRecordText
+    {
+        private static string Name(string label)
+        {
+            if(string.IsNullOrWhiteSpace(label) || label=="未命名变量组" || label=="未命名条件" ||
+               label=="本次参与值" || label=="本次比较值" || label.EndsWith("变量组未解析"))return "";
+            bool readable=false;
+            foreach(char c in label)
+            {
+                if(c>='一' && c<='鿿')readable=true;
+                if(c=='_' || c=='<' || c=='>' || char.IsControl(c) || c>='A' && c<='Z' || c>='a' && c<='z')return "";
+            }
+            return readable?label.Trim():"";
+        }
+        internal static string Title(Xunji.Product.BeaconCatalog catalog,Xunji.Product.ObservedCondition item,bool reveal)
+        {
+            string topic=item.Kind;
+            if(!string.IsNullOrEmpty(item.Script))
+            {
+                // 同名脚本不猜是哪一段。只有开了「看后文」才显示具体分支名。
+                string found=null;
+                foreach(var chapter in catalog.Events)
+                foreach(var d in chapter.Details)
+                {
+                    if(d.Script!=item.Script)continue;
+                    string title=reveal?d.Title:chapter.Title;
+                    if(found!=null && found!=title){found=item.Kind;break;}
+                    found=title;
+                }
+                topic=found??topic;
+            }
+            if(reveal && Name(item.Key).Length>0 && item.Key!=topic)topic+=" · "+Name(item.Key);
+            string answer=item.Error?"判定有误":item.ConditionResult.HasValue?(item.ConditionResult.Value?"满足":"不满足"):
+                item.SwitchResult.HasValue?"分支值 "+item.SwitchResult.Value:"未得结果";
+            return topic+"　·　"+answer;
+        }
+        internal static string Comparison(Xunji.Product.ObservedComparison part,bool reveal)
+        {
+            string Value(string label,int n)
+            {
+                string name=reveal?Name(label):"";
+                return name.Length==0?n.ToString():name+"（"+n+"）";
+            }
+            return Value(part.LeftLabel,part.Left)+" "+part.Operator+" "+Value(part.RightLabel,part.Right)+
+                (part.Result?"　满足":"　不满足");
+        }
+    }
+
+    // 只整理已审阅的固定编辑文字；具体条件与未知新文字原样保留。
+    internal static class BeaconDetailText
+    {
+
+        // 详录与原章共用开册时的前情。跨周目经历只影响筛选，不能替本局兑现预约。
+        internal static string CurrentNote(Xunji.Product.BeaconDetail detail,bool reveal,
+            TangmenLodging lodging,Xunji.Product.KongtongFarewell farewell,Xunji.Product.KongtongVisit visit,
+            ForgeVisit forge,Xunji.Product.JianglingJourney journey)
+        {
+            var stay=detail.Id=="tangmen-study-leave" && detail.Script=="ch2_4_2"?lodging?.Hint(reveal):
+                detail.Id=="tangmen-study-count" && detail.Script=="ch2_4_1"?lodging?.StudyHint(reveal):null;
+            return stay??farewell?.Note(detail.Id)??visit?.Note(detail,reveal)??
+                forge?.Note(detail,reveal)??(reveal?journey?.Hint(detail):null)??
+                Note(detail,reveal);
+        }
+
+        // 台账保留判定原文，册页只写玩家要找的年月和缺少的前情。
+        internal static string Calendar(string value)
+        {
+            if(string.IsNullOrEmpty(value))return "";
+            var names=new[]{"","一","二","三","四","五","六","七","八","九","十","十一","十二"};
+            var parts=value.Split(new[]{" / "},System.StringSplitOptions.None);
+            string previous=null;
+            for(int i=0;i<parts.Length;i++)
+            {
+                string text=parts[i];
+                for(int n=12;n>0;n--)
+                    text=text.Replace("第"+n+"年",names[n]+"年").Replace(n+"月",names[n]+"月");
+                int end=text.IndexOf('年');
+                string year=end<=0?null:text.Substring(0,end+1);
+                if(year!=null && year==previous)text=text.Substring(end+1);
+                previous=year;
+                parts[i]=text;
+            }
+            return string.Join("、",parts);
+        }
+
+        internal static string DateLine(string value)
+        {
+            const string prefix="故事时点 · ";
+            if(value.StartsWith(prefix,System.StringComparison.Ordinal))value=value.Substring(prefix.Length);
+            return Calendar(value.Replace("入场转至","动身后转至"));
+        }
+
+        internal static string Prerequisite(string reason)
+        {
+            // 这里只改新人物入口的提示，原版数值、判定和本局错误仍由各自的入口核对。
+            switch(reason)
+            {
+                case "请读入在崆峒夺魄门留学的存档。":return "须在崆峒夺魄门留学。";
+                case "请读入师父在唐门等你动身的存档。":return "得趁师父还在唐门等你动身。";
+                case "请读入师父来过唐门的存档。":return "师父得先来过唐门。";
+                case "读入一份在四师兄处买过五千钱东西的存档。":return "须在四师兄那儿买满五千钱。";
+                case "请读入三师兄说过宝藏传言的存档。":return "先听三师兄说起宝藏。";
+                case "须用二师兄给云裳看伤之前的存档。":return "得赶在二师兄替云裳看伤之前。";
+                case "请读入二师兄给云裳看过诊的存档。":return "二师兄须已替云裳看过诊。";
+                case "请读入云裳还在唐门的存档。":return "云裳须仍在唐门。";
+                case "须读入已经结识小梅、交情至少三十五的存档。":return "须已结识小梅，交情满三十五。";
+                case "须读入已收到云裳邀约、还没赴约的存档。":return "须已收到云裳的邀约，还未赴约。";
+                case "请读入已与云裳结缘、叶云舟好感至少四十的存档。":return "须与云裳结缘，叶云舟好感满四十。";
+                case "须用江陵归来、云裳仍在唐门的存档。":return "从江陵回来时，云裳须仍在唐门。";
+                case "须读入陪小竹从临安归来当旬的存档。":return "只限陪小竹从临安回来的那一旬。";
+                case "须读入已拜夏侯兰为师、交情满四十、尚未赴约的存档。":return "须已拜夏侯兰为师，交情满四十，尚未赴约。";
+                case "须读入叶云舟仍在唐门、尚未动身求医的存档。":return "叶云舟须仍在唐门，尚未动身求医。";
+                case "须读入云裳留在唐门、尚未结缘也未病危的存档。":return "云裳须留在唐门，尚未结缘，也未病危。";
+                case "须读入收留叶家兄妹后、夜里下山前的存档。":return "收留叶家兄妹之后，趁夜里下山之前。";
+                default:return reason;
+            }
+        }
+
+        internal static string Timing(string value)
+        {
+            const string prefix="阶段任务 · ",suffix="；非本段必然发生日期";
+            if(value=="阶段关联 · 未单列发生日期")return "";
+            if(value.StartsWith(prefix,System.StringComparison.Ordinal) && value.EndsWith(suffix,System.StringComparison.Ordinal))
+                return "相关任务 · "+Calendar(value.Substring(prefix.Length,value.Length-prefix.Length-suffix.Length));
+            return Calendar(value);
+        }
+
+        internal static string Note(Xunji.Product.BeaconDetail detail,bool reveal)
+        {
+            var value=detail.PlayerNote;
+            if(detail.Id=="mei-xiangyang" && detail.Script=="S2321_01")
+                return reveal?"处世未满四十，或心上人是小梅且下崆峒前见过她，打拳才会出院。若能「@@LOM:O_3_8_2_005:f290f4167ef2612bfa0ba1cd03765f4c21702b2b2812837bce3fbc5ed66753d8@@」，别急着回房。":
+                    "夜里睡不着，何不@@LOM:O_3_8_1_Break_Start_01_001:9b204a793ddb8a99a0c08f39615107cc6a37cd0d9b309d58b62dcbb6ade979d4@@？";
+            if(detail.Id=="mei-road-supplies" && detail.Script=="S2321_02_03_01")
+                return reveal?"心上人须是小梅。夜里答「@@LOM:O_S2321_01_005:b14e50aacc84d71165ac1f3f69273371f102fc89d7a2c86b755512dac246e69b@@」，到了田边先选「采买」。":"田边歇脚，正好添些干粮。";
+            if(detail.Id=="mei-travel-road" && detail.Script=="S2321_02_01_01" && reveal)
+                return "心上人须是小梅。夜里答「@@LOM:O_S2321_01_005:b14e50aacc84d71165ac1f3f69273371f102fc89d7a2c86b755512dac246e69b@@」，两人便一道上路。";
+            if(detail.Id=="jiangling-courtyard" && detail.Script=="ch3_16_2")
+                return reveal?"小竹没同行，二师兄和小师妹，谁与你交情满三十五，谁就来。":"回到练武场，谁在等你？";
+            if(detail.Id=="jiangling-sister-return" && detail.Script=="ch3_16_4" && reveal)
+                return "小竹没同行，归山时与小师妹的交情满三十五。若二师兄也来了，先随小师妹走。";
+            if(detail.Id=="study-lan-meeting" && detail.Script=="S0014_01_03")
+                return reveal?"在夺魄门，骰得「被偷袭」便能见她。若挡住偷袭，头一阵落败或连胜两阵，也会在田里相遇。":
+                    "稻草人身上穿的，怎么是我的衣裳？";
+            if(detail.Id=="study-lan-apprentice" && detail.Script=="S0014_01_06")
+                return reveal?"挡住偷袭，先胜一场。第二阵落败，或拖到第五回合叫停，便能入林。再战一场，选「@@LOM:O_S0014_01_06_004:2daf457c5a8c41bfe05e39b36edbd8a9ea0efaa83ac35a6b104719c37f01eb51@@」。":
+                    "到夺魄门看稻草人。要拜师，得先设法进林子。";
+            if(detail.Id=="ye-sword-parry" && detail.Script=="S0208_02_03")
+                return reveal?"栈道上与@@LOM:O_S0208_04_Break_01_003:05a273705217dcde267a0e25a7278089d455b3db83a4e229d7ed43a8f9e909ef@@交手，骰得「@@LOM:O_S0208_02_03_002:c8badaf0ec478071b374cbce5e1600d193888fb651c4493a236f917295841780@@」，云裳才会出剑。":"栈道上，云裳见兄长落了下风。";
+            if(detail.Id=="ye-cliff" && detail.Script=="S0208_03" && !reveal)
+                return "落到谷底，云裳有话问你。";
+            if(detail.Id=="ye-valley-sword" && detail.Script=="S0208_04_break_start_01")
+                return reveal?"栈道上须见过云裳出剑。先问「@@LOM:O_S0208_04_Break_01_001:d98d7a00ee43211c6c1e51b342e6986943d7c756d728ccddb19a483a65382447@@」，再聊两回「@@LOM:O_S0208_04_Break_01_008:857786e59c32549ef41e7886f5cae660c9c37d2bcef1adcbf339caf85bcb181b@@」。问过「九泉丹」，便能请教她的武功。":
+                    "云裳这一身武功，是跟谁学的？";
+            if(detail.Id=="ye-valley" && detail.Script=="S0208_04_03" && reveal)
+                return "在谷底聊过两回，云裳出门探路。等她回来，猜猜她撞见了什么。";
+            if(detail.Id=="mei-inner-world" && detail.Script=="ch5_6_6_3" && reveal)
+                return "第二场多用「嘴攻」。若只喊出「看我的」，下回合再试。";
+            if(detail.Id=="mei-rescue-turn" && detail.Script=="ch5_6_6_4" && reveal)
+                return "第二场别忙着分胜负。用「嘴攻」一声声唤她，说到一道去旅行，接着把话说完。";
+            if(Xunji.Product.ZhuLastStand.Matches(detail))
+                return reveal?"选「@@LOM:O_8_2_4_Break_01_002:7e67f70cac744abb78d9ed45902c8f8dda528bbd7a3a673ab50655924bfaa9cb@@」。若问开不开门，选「@@LOM:O_8_2_6_2_003:fdb55d0787765b94308c55019a30e6ecf1949072d3d00dd30cc7e966db717dc5@@」。战后与丐帮长老过招，撑到第五回合，等小竹来援。":
+                    "须任@@LOM:O_8_7_2_1_002:0e64785cfe6f8db2b6839c27089040e99223930259d694c1a554731a12c04adf@@，与小竹结缘。铁剑令到手，小竹也得给自己打好兵器。临阵选「@@LOM:O_8_2_4_Break_01_002:7e67f70cac744abb78d9ed45902c8f8dda528bbd7a3a673ab50655924bfaa9cb@@」。";
+            if(detail.Id=="snow-invitation" && detail.Script=="S2500_01")
+                return "在崆峒拜过师，与夏侯兰的交情满四十。";
+            if(detail.Id=="snow-departure" && detail.Script=="S2500_02")
+                return reveal?"要一道走，开家会时便向三师兄提「雪山行」。若误了约，再去树屋送饭，师父就要走了。":
+                    "师父来过唐门，你还没向三师兄辞行。";
+            if(detail.Id=="three-postwar" && detail.Script=="ch8_8_1" && reveal)
+                return "眉山胜过瑞笙，问「@@LOM:O_8_7_2_2_003:3208f7416740c8d9314f12438c5c6fd351d3635a2d014420cd991ef9fa44563f@@」，再劝他「@@LOM:O_8_7_2_2_004:622cea5daa4e1c3d8f015f1c6602b8876be8d5d23b2d19f7474dd211ddcc3957@@」。";
+            if(detail.Id=="lantern-xiang-company" && detail.Script=="ch4_7_4_1" && reveal)
+                return "交情满二十，可向湘姊请教。若输了，掷得「镇定」，这时交情满四十，才好一道逛街。";
+            if(detail.Id=="ye-valley-rescue" && detail.Script=="S0208_05_01" && reveal)
+                return "云裳病发，接连四场决斗。宜先另存。";
+            if(detail.Id=="ye-betrothal" && detail.Script=="S0208_06_02" && reveal)
+                return "已与云裳结缘，归山后提「@@LOM:O_S0208_06_02_Break_01_002:eec537801677ab8c45044659bce7eaeec29581c801d41263cace0e88c2301c09@@」，答「@@LOM:O_S0208_06_02_002:f944c2d74691bf932f3a62e6adee19f3c1d4872d2c68b76852016c215b28c2ac@@」。";
+            if(detail.Id=="snow-past" && detail.Script=="S2504_01" && reveal)
+                return "家会上提「雪山行」。在营地歇到师父叫你，答「不要」也得听她说完。";
+            if(detail.Id=="snow-burial" && detail.Script=="S2504_02_05")
+                return reveal?"传功时选「接受」，便得独自下山。连抗三回，末一掷算上好感仍不足九十九，也是如此。":"临下山，再拜一拜师父。";
+            if(detail.Id=="snow-confession" && detail.Script=="S2504_02_06" && reveal)
+                return "心上人须是师父。趁她有了醉意，连抗三回传功。末一掷加上好感须满九十九。话说出口，还得过招。";
+            if(detail.Id=="snow-home-together" && detail.Script=="S2504_04")
+                return reveal?"雪地里聊过「将来」，选「启程」，与师父一道回唐门。":"来时两个人，回去也是两个人。";
+            if(detail.Id==Xunji.Product.KongtongFarewell.Mei && detail.Script=="ch3_2_2_1")
+                return reveal?"拜过夏侯兰，便向师父辞行。未曾拜师，若心上人是小竹，她的交情又不低于小梅、夏侯兰和魏菊，便由她来送。":
+                    "崆峒山口，等着下山的人排起了长队。";
+            if(detail.Id=="tangmen-study-leave" && detail.Script=="ch2_4_2")
+                return reveal?"吃罢早饭，剩一千钱才好投栈。若云裳还在唐门，与你交情满三十，兜一圈仍得睡破庙。":
+                    "住破庙不要钱。想投栈，吃罢早饭得留一千钱。";
+            if(reveal && detail.Id=="tangmen-study-inn" && detail.Script=="ch2_4_5_1")
+                return "要从头走，先在「离家出走」住进客栈，二年八月上旬听过传闻，下旬才有后话。";
+            if(reveal && detail.Id=="tangmen-study-count" && detail.Script=="ch2_4_1" && string.IsNullOrEmpty(value))
+                return "外堡尚未赎回，才有「@@LOM:O_2_4_1_006:234a480aef295ae95909251bf62a5f00029942bd3bc825c7837aa8a2b3519e35@@」。再嚷「@@LOM:O_2_4_1_008:be20f9c8634fbbafd7736d33e2542e8b196121a9cc20534fe174380a702b5a83@@」修养减一，若不足四十，便要动手了。";
+            if(reveal && detail.Id=="woyungang-start" && detail.Script=="ch4_4_1" && string.IsNullOrEmpty(value))
+                return "陪小梅找过丹霞子，听「@@LOM:O_4_4_2_Break_003:48e00cd6e8259962a8a19c4da08cbfb5bc9c9205149146dad61f42fd929b1c7d@@」时，便忍不住要插嘴。至于那群少年郎，小师妹还记不记得？席间问「掌门的嘱咐」。";
+            if(reveal && detail.Id=="tangmen-study-temple" && detail.Script=="ch2_4_6_1" &&
+                detail.PreparationRoute=="route:M2007_03@M2007_01")
+                return "从离家那日选「住破庙」。交手后若被问起，答@@LOM:O_2_4_6_1_1_001:ff49b18c81dc270c362717f9011b9c87b7984b71d3e2217cf8e8ceefd4bb0f08@@，再上山报信。";
+            if(reveal && detail.Id=="ye-qingcheng" && detail.Script=="ch3_1_2_1" && string.IsNullOrEmpty(value))
+                return "正心堂遇险时，云裳须还在唐门，且是你的心上人。若曾与她相识，梦里问起，答「娇小玲珑」「活泼开朗」「身娇体弱」。";
+            if(reveal && detail.Id=="ye-treatment-choice" && detail.Script=="S0204_01_03" &&
+                value=="云裳若不肯走，你是劝她走，还是劝她哥哥留？")
+                return "掷骰加上云裳的好感，满八十，她才不肯走。若要寻《九转残篇》，离家住破庙，留学去青城。二年腊月上旬，云裳仍在唐门，交情满三十、医术三级，方能听说寂灭三摩地。";
+            if(detail.Id=="ye-treatment-road" && detail.Script=="S0204_01_04_02" &&
+                value=="未去青城留学，先「@@LOM:O_S0204_01_03_001:b78549d56cd553376b3918f3a60f37ddf88b7aea84f5cb9b8f5e544b82a111e3@@」。交过手，再问「@@LOM:O_S0204_01_04_Break_01_003:5a3f98da5a21395fb4de993b1a6146acbf232ab91d489d27780f33b437189d75@@」。")
+                return reveal?"没去青城留学，选「@@LOM:O_S0204_01_03_001:b78549d56cd553376b3918f3a60f37ddf88b7aea84f5cb9b8f5e544b82a111e3@@」。交过手，先问「@@LOM:O_S0204_01_04_Break_01_002:6f24c2bf174ce520512263db9b704d16021cc0e612f15fa13a954ac448a820c2@@」，再问「@@LOM:O_S0204_01_04_Break_01_003:5a3f98da5a21395fb4de993b1a6146acbf232ab91d489d27780f33b437189d75@@」。":
+                    "你劝他留，他倒要先跟你打一场。";
+            if(reveal && detail.Id=="ye-illness" && detail.Script=="S0209_01" && string.IsNullOrEmpty(value))
+                return "云裳还住在唐门，与你尚未结缘。能替她行气便行气，否则向李大夫求丹。";
+            if(reveal && detail.Id=="ye-farewell" && detail.Script=="S0209_01_07")
+                return "求药、行气两条路，末了都要回到云裳榻前。";
+            if(detail.Id=="ye-rescue-limit" && detail.Script=="S0209_01_06" &&
+                value=="要借自己的丹田为云裳行气，得先把《九转残篇》练到十层。")
+                return reveal?"佛学二级、心相满六十，方可修练《九转残篇》。练到十层，又未和小师妹结缘，便能替云裳行气。每胜一阵，体力、内力各折一点。连胜四阵，才各还四点。":
+                    "药还没送来，云裳却等不得了。";
+            if(reveal && detail.Id=="zhu-home-start" && detail.Script=="S2901_01")
+                return "在铁拳巷遇见小竹，答应扮家丁。若是小梅牵的线，得选「@@LOM:O_S2900_03_004:dd4b94496cca5f0ccd3a8408a9302ade55bfab55ede63bfd0f7edf04a6a0a453@@」，再过交手那一关。";
+            if(reveal && detail.Id=="zhu-family" && detail.Script=="S2901_03_01_05")
+                return "到了临安，选「@@LOM:O_S2901_03_01_Break_01_001:700dbfb826ef39762066f7e8965474a4ab342d1ae43b1aaadc4cd4e2cedda616@@」。差爷问起，便附和@@LOM:D_S2901_03_01_07_126:67fd43325f1f1cf1d4deece96e2b8fbc4787a14741168c93c2a2833d000d1408@@";
+            if(reveal && detail.Id=="zhu-past" && detail.Script=="S2901_04_02_05")
+                return "心上人是小竹，自会追出去。若非如此，须是小竹亲自托你演戏，才有「@@LOM:O_S2901_03_01_07_005:fab9707f67761431323dc672822611a8fd0702835d2c7ea4fb2764dcae79427c@@」可选。"+value;
+            if(detail.Id=="zhu-family-conflict" && detail.Script=="S2901_03_01_08_02")
+                return reveal?"心上人若是小竹，便会追她出去。否则可选「@@LOM:O_S2901_03_01_07_004:4d6e3e8fdc576eb4c089cd76f45e87934acd9de08beb17e9577216d416ed7f4d@@」。赢了头一场，下一场还得接住小竹那一击。":
+                    "郁家这场家务事，你要不要插手？";
+            if(detail.Id=="zhu-leave-family" && detail.Script=="S2901_04_03")
+                return reveal?"@@LOM:O_S2901_03_01_07_005:fab9707f67761431323dc672822611a8fd0702835d2c7ea4fb2764dcae79427c@@，聊过五件事就天亮了。没追出去，也有次日分别。":"鸡鸣天将晓，该回崆峒了。";
+            if(detail.Id=="mei-outing" && detail.Script=="S2310_01")
+                return "二年七月中旬，须在飞天门，已结识小梅，交情满三十。"+(reveal?"选了「嘴攻他」，阿鹤侠若不肯讲理，照样得打。":"");
+            if(detail.Id=="zhu-craft" && detail.Script=="S2913_01")
+                return reveal?"接帖后再去铁拳巷。替小竹评过刀，或应她之托去临摹神雷剑，平安回来便有下文。":
+                    "接帖后到铁拳巷选「打铁．锻造」。两回碰上小竹专心锻剑，再去找她。";
+            if(detail.Id=="zhu-first-forge" && detail.Script=="section_01_free_03_01")
+                return reveal?"头一回逛铁拳巷，若插手劝架，自己倒有性命之忧。也可@@LOM:O_Section_01_Free_03_01_004:ffad01d28b44eff7b4f67528c0de1e590312e601c9acc1d9d86c9c1766b97857@@。":"在崆峒留学时，头一回逛铁拳巷。";
+            if(detail.Id=="zhu-forge-challenge" && detail.Script=="S2910_02")
+                return (reveal?"铸完剑，做护花使者也好，推说肚子饿也罢，到了@@LOM:O_Section_01_Free_Start_02_002:094cc7ee6d5f6d4c7def0ba5f29c38527227215ca58de5d8548a346e0a012727@@都得交手。":"先到铁拳巷帮小竹铸剑，再同她出门会客。")+
+                    "此战凶险，宜先另存。";
+            if(reveal && detail.Id=="study-school-draw" && detail.Script=="ch2_5_1_1")
+                return value+"赞同便抽签。若唱反调，魏掌门还许你自选玄功门。";
+            if(reveal && string.IsNullOrEmpty(value))
+            {
+                if(detail.Id=="mei-betrothal" && detail.Script=="ch5_6_8_3_5")
+                    return "「@@LOM:O_5_6_8_3_5_002:09d48ff0f9b0d5997e66af77c1b1a835645f99f5e1bc247bea7f0541e2977410@@」一出口，无论是命令还是请求，都是终局。";
+                if(detail.Id=="zhu-betrothal" && detail.Script=="ch5_6_8_3_4")
+                    return "若娶崆峒四姝，便是终局。";
+                if(detail.Id=="meizhu-vows" && detail.Script=="ch5_6_8_3_6")
+                    return "接任掌派人，故事便在崆峒收了尾。要回唐门，须「@@LOM:O_5_6_8_3_6_002:7efbbcfc553f17c5610c5f6211494b633d80d8428d44140c29c40ef0e1a52c9a@@」。";
+            }
+            if(reveal && detail.Id=="snow-turning-point" && detail.Script=="S2504_02_04" &&
+                value=="抵抗传功时，骰点还要加上师父对你的好感。")
+                return "上山带壶酒，寻常酒也成。第二回「抵抗」，师父须有醉意。第三回，她须是你的心上人。连抗三回，末一掷加上好感须满九十九。";
+            if(string.IsNullOrWhiteSpace(value))return "";
+            if(value=="只收录本阶段原版分支；具体资格、选择与结果由原版决定，不从目录指定结果。" ||
+               value=="保留原版骰子和战斗；目录不预掷随机数。" ||
+               value=="可观察原文选择，仍由玩家自己回答。" ||
+               value=="态度选择由玩家在原版中完成。" ||
+               value=="原版后继中继续选择。" ||
+               value=="从原版阶段开场继续。")return "";
+            return value=="从召见开始，不跳过人物和舞台准备。"?"从召见开始。":value;
+        }
+    }
+}

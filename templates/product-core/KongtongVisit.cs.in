@@ -1,0 +1,96 @@
+namespace Xunji.Product
+{
+    // 原版任务 Check 决定能否动身。本页只判断指定的临安细目能否从这份前情走到。
+    public sealed class KongtongVisit
+    {
+        public const string Conflict="zhu-family-conflict", Family="zhu-past", Trust="zhu-mutual-trust";
+        public const string Unread="未能核清临安这桩约定。";
+        // 只细说已经被原版拒绝的原因。约期取自玩家应下差事时原版记下的日子。
+        public static string Appointment(string route,string step,int? invited,int? today,int? due,int? action,int? affinity)
+        {
+            bool home=route==StoryMenuPolicy.ZhuHomecomingRoute;
+            if(!home && route!=StoryMenuPolicy.ZhuChestRoute)return null;
+            if(step=="clear")return home?"临安之行已了。":"小竹的衣箱一事已了。";
+            if(step!=(home?"S2901_01":"S2902_01"))return null;
+            if(invited==0)return home?"先在崆峒应下小竹的差事。":"先陪小竹回临安。";
+            if(invited!=1 || !ValidDate(today) || !ValidDate(due))return null;
+            if(today>due)return home?"误了和小竹回临安的日子。":"已过了从临安回来的那一旬。";
+            if(today<due)
+            {
+                if(!home)return null;
+                int n=due.Value;
+                string month=new[]{"","正","二","三","四","五","六","七","八","九","十","十一","腊"}[n/10%100];
+                return "约在"+month+"月"+new[]{"","上旬","中旬","下旬"}[n%10]+"，同小竹回临安。";
+            }
+            if(!home && affinity>=0 && affinity<40)return "与小竹的交情还差"+(40-affinity.Value)+"点。";
+            if(!home && affinity>=40 && action>2)return "这旬再用掉"+(action.Value-2)+"次行动，便可回客房。";
+            return null;
+        }
+        private static bool ValidDate(int? date)=>date.HasValue && date>=1011 && date/10%100 is >=1 and <=12 && date%10 is >=1 and <=3;
+        private readonly int? lover,inviter,pursuit;
+        private readonly string outing;
+
+        public KongtongVisit(int? lover,int? inviter,int? pursuit,int today,int? school,int? metMei,int? mei)
+            :this(lover,inviter,pursuit,today,school,metMei,mei,null,null){}
+
+        public KongtongVisit(int? lover,int? inviter,int? pursuit,int today,int? school,int? metMei,int? mei,
+                             int? wentOut,string step)
+        {
+            this.lover=lover;this.inviter=inviter;this.pursuit=pursuit;
+            // 非飞天门也会留下 S2310_01。先辨实际出游和门派，换旬后不能拿今天的交情推断当时有约。
+            if(wentOut==1)outing="已同阿鹤侠下过山。";
+            else if(school>=2 && school<=4)outing="这回没入飞天门。";
+            else if(today>2072)
+            {
+                if(school==1 && wentOut==0 && step=="S2310_01")
+                    outing="要同去，须读二年七月中旬以前的飞天门存档。";
+            }
+            else if(school==1 && metMei==0)outing="先去结识小梅。";
+            else if(school==1 && metMei==1 && mei>=0 && mei<30)
+                outing="与小梅的交情还差"+(30-mei.Value)+"点。";
+            else if(today==2071 && school==1 && metMei==1 && mei>=30 && wentOut==0 && step=="S2310_01")
+                outing="二年七月中旬，阿鹤侠自会来邀。要留档，就趁这旬。";
+        }
+
+        public static string Target(BeaconDetail d)
+        {
+            if(d?.LeadInRoute!=StoryMenuPolicy.ZhuHomecomingRoute)return null;
+            if(d.Id==Conflict && d.Script=="S2901_03_01_08_02" ||
+               d.Id==Family && d.Script=="S2901_04_02_05" ||
+               d.Id==Trust && d.Script=="S2901_04_02_07")return d.Id;
+            return null;
+        }
+
+        public static string Issue(string id,KongtongVisit world)
+        {
+            if(id!=Conflict && id!=Family && id!=Trust)return null;
+            if(world==null)return Unread;
+            // @@LOM:O_S2901_03_01_07_005:fab9707f67761431323dc672822611a8fd0702835d2c7ea4fb2764dcae79427c@@的旗标一旦成立，原版会进夜谈。次日告别另有去路，不在这里限制。
+            if(id!=Conflict && world.pursuit==1)return null;
+            if(!world.lover.HasValue)return Unread;
+            if(id==Conflict)return world.lover==6?"你心里惦着小竹，见她跑了，便会追出去。":null;
+            if(world.lover==6 || world.inviter==2)return null;
+            if(world.inviter!=1 || world.pursuit!=0)return Unread;
+            return "这桩差事是小梅牵的线。心上人又非小竹，今夜无缘谈心。";
+        }
+
+        public string Note(BeaconDetail detail,bool reveal)
+        {
+            if(detail.Id=="mei-outing" && detail.Script=="S2310_01")return reveal?null:outing;
+            var id=Target(detail);
+            if(id==null)return null;
+            var issue=Issue(id,this);
+            if(issue!=null)return issue==Unread?null:issue;
+            if(!reveal || id==Conflict)return null;
+            var start=lover==6?"你自会@@LOM:O_S2901_03_01_07_005:fab9707f67761431323dc672822611a8fd0702835d2c7ea4fb2764dcae79427c@@。":inviter==2?"选「@@LOM:O_S2901_03_01_07_005:fab9707f67761431323dc672822611a8fd0702835d2c7ea4fb2764dcae79427c@@」。":"";
+            return start+(id==Family?"先问「@@LOM:O_S2901_04_02_Break_01_001:a02b863388fc8a4be9e629a5c14bedbccfd2f49776d3d280d4cf4b24dd53518c@@」，再谈「家人」。":
+                "先问「@@LOM:O_S2901_04_02_Break_01_001:a02b863388fc8a4be9e629a5c14bedbccfd2f49776d3d280d4cf4b24dd53518c@@」。最迟第四回谈「家人」，才来得及说「@@LOM:O_S2901_04_02_Break_01_007:4d901276de2de4f32020226f5219ccce3c031601739a995108d0b8a273806951@@」。");
+        }
+    }
+
+    public sealed partial class BeaconBrowserModel
+    {
+        public string LinanDetail=>SelectedRoute?.Id==StoryMenuPolicy.ZhuHomecomingRoute?
+            KongtongVisit.Target(RouteDestination):null;
+    }
+}

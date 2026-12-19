@@ -1,0 +1,1715 @@
+{
+ "schema": 1,
+ "scope": "isolated-route-chart",
+ "build": "27412509",
+ "runtimeAccepted": false,
+ "lanes": 4,
+ "rows": 43,
+ "nodes": [
+  {
+   "mission": "M0001",
+   "title": "开局",
+   "role": "story",
+   "year": 1,
+   "time": "第1年4月上旬",
+   "row": 0,
+   "lane": 0,
+   "incoming": true,
+   "people": [],
+   "endings": 0,
+   "note": "",
+   "routes": [
+    "route:M0001"
+   ]
+  },
+  {
+   "mission": "M0002",
+   "title": "唐门段考",
+   "role": "story",
+   "year": 1,
+   "time": "第1年5月下旬",
+   "row": 1,
+   "lane": 0,
+   "incoming": true,
+   "people": [
+    "唐默铃（小师妹）",
+    "唐布衣（飞侠）",
+    "唐铮（二师兄）"
+   ],
+   "endings": 1,
+   "note": "",
+   "routes": [
+    "route:M0002@M0001"
+   ]
+  },
+  {
+   "mission": "M0003",
+   "title": "召唤",
+   "role": "story",
+   "year": 1,
+   "time": "第1年6月上旬",
+   "row": 2,
+   "lane": 0,
+   "incoming": true,
+   "people": [
+    "唐升（三师兄）",
+    "唐惟元（四师兄）",
+    "唐中翎（唐门掌门）"
+   ],
+   "endings": 1,
+   "note": "",
+   "routes": [
+    "route:M0003@M0002"
+   ]
+  },
+  {
+   "mission": "M2000_01",
+   "title": "@@LOM:P_Party_01:cdb0d6d654ea1b04287011aa1285b650e84bcd47c2110a5414f45b733ed0e0ae@@ · 事前议事",
+   "role": "story",
+   "year": 1,
+   "time": "第1年10月上旬",
+   "row": 3,
+   "lane": 0,
+   "incoming": true,
+   "people": [
+    "唐布衣（飞侠）",
+    "唐中翎（唐门掌门）",
+    "唐升（三师兄）"
+   ],
+   "endings": 0,
+   "note": "",
+   "routes": [
+    "route:M2000_01@M0003"
+   ]
+  },
+  {
+   "mission": "M2003_02",
+   "title": "二师兄炼丹",
+   "role": "story",
+   "year": 1,
+   "time": "第1年10月上旬",
+   "row": 4,
+   "lane": 0,
+   "incoming": true,
+   "people": [
+    "唐铮（二师兄）"
+   ],
+   "endings": 0,
+   "note": "骰子结果『@@LOM:O_2_2_2_001:6ddd5f0e6efdf409b438e73920d5581cdedc0b714d4e331a8fea240fe01ff9e1@@』",
+   "routes": [
+    "route:M2003_02@M2000_01"
+   ]
+  },
+  {
+   "mission": "M2003_01",
+   "title": "谭霸刀",
+   "role": "story",
+   "year": 1,
+   "time": "第1年10月中旬",
+   "row": 4,
+   "lane": 1,
+   "incoming": true,
+   "people": [
+    "唐铮（二师兄）",
+    "唐布衣（飞侠）",
+    "南宫浅"
+   ],
+   "endings": 2,
+   "note": "骰子结果『@@LOM:O_2_2_2_003:2bd4684f6824f06547606916ddd63966e70e6afae4fecdc0f6fa17aaec98f8c2@@』",
+   "routes": [
+    "route:M2003_01@M2000_01"
+   ]
+  },
+  {
+   "mission": "M2004_01",
+   "title": "出发@@LOM:P_Party_01:cdb0d6d654ea1b04287011aa1285b650e84bcd47c2110a5414f45b733ed0e0ae@@",
+   "role": "story",
+   "year": 1,
+   "time": "第1年11月上旬",
+   "row": 5,
+   "lane": 0,
+   "incoming": true,
+   "people": [
+    "南宫浅",
+    "唐默铃（小师妹）",
+    "唐布衣（飞侠）"
+   ],
+   "endings": 1,
+   "note": "从「@@LOM:P_Party_01:cdb0d6d654ea1b04287011aa1285b650e84bcd47c2110a5414f45b733ed0e0ae@@ · 事前议事」：骰子结果『@@LOM:O_2_2_2_002:02c8ef605b87bb02ffeec85877e7726ffa41ecd895130e74a1fe081cba15c1bd@@』；从「二师兄炼丹」：剧情直接接上",
+   "routes": [
+    "route:M2004_01@M2000_01",
+    "route:M2004_01@M2003_02"
+   ]
+  },
+  {
+   "mission": "M2005_01",
+   "title": "过年",
+   "role": "story",
+   "year": 2,
+   "time": "第2年2月上旬",
+   "row": 6,
+   "lane": 1,
+   "incoming": true,
+   "people": [
+    "郁竹",
+    "虞小梅",
+    "南宫浅"
+   ],
+   "endings": 3,
+   "note": "",
+   "routes": [
+    "route:M2005_01@M2003_01",
+    "route:M2005_01@M2004_01"
+   ]
+  },
+  {
+   "mission": "M2006_03",
+   "title": "小梅邀请",
+   "role": "story",
+   "year": 2,
+   "time": "第2年3月中旬",
+   "row": 7,
+   "lane": 0,
+   "incoming": true,
+   "people": [
+    "郁竹",
+    "虞小梅",
+    "南宫浅"
+   ],
+   "endings": 4,
+   "note": "选择「@@LOM:O_Meet_Option_01_003:62f2a21e67902c1ca9657e3867e5a149b3e8631f39f2e215d0e6ca35115dcf5e@@」",
+   "routes": [
+    "route:M2006_03@M2005_01"
+   ]
+  },
+  {
+   "mission": "M2006_01",
+   "title": "南宫来客",
+   "role": "story",
+   "year": 2,
+   "time": "第2年3月上旬",
+   "row": 7,
+   "lane": 1,
+   "incoming": true,
+   "people": [
+    "南宫浅",
+    "瑞笙"
+   ],
+   "endings": 0,
+   "note": "默认去向",
+   "routes": [
+    "route:M2006_01@M2005_01"
+   ]
+  },
+  {
+   "mission": "M2007_01",
+   "title": "唐门留学 · 人数",
+   "role": "story",
+   "year": 2,
+   "time": "第2年5月上旬",
+   "row": 8,
+   "lane": 1,
+   "incoming": true,
+   "people": [
+    "唐升（三师兄）",
+    "唐默铃（小师妹）",
+    "唐惟元（四师兄）"
+   ],
+   "endings": 0,
+   "note": "在唐门接过南宫来客，或从崆峒铁拳门受挫归来，此时都在唐门练武场。",
+   "routes": [
+    "route:M2007_01@M2005_01",
+    "route:M2007_01@M2006_01"
+   ]
+  },
+  {
+   "mission": "M2007_03",
+   "title": "唐门留学 · 离家出走",
+   "role": "story",
+   "year": 2,
+   "time": "第2年6月上旬",
+   "row": 9,
+   "lane": 1,
+   "incoming": true,
+   "people": [
+    "唐布衣（飞侠）",
+    "唐升（三师兄）",
+    "唐铮（二师兄）"
+   ],
+   "endings": 0,
+   "note": "",
+   "routes": [
+    "route:M2007_03@M2007_01"
+   ]
+  },
+  {
+   "mission": "M2007_02",
+   "title": "崆峒留学 · 其三",
+   "role": "story",
+   "year": 2,
+   "time": "第2年8月上旬",
+   "row": 10,
+   "lane": 0,
+   "incoming": true,
+   "people": [
+    "郁竹",
+    "南宫浅",
+    "南宫深"
+   ],
+   "endings": 0,
+   "note": "",
+   "routes": [
+    "route:M2007_02@M2006_03"
+   ]
+  },
+  {
+   "mission": "M2007_04",
+   "title": "唐门留学 · 传闻",
+   "role": "story",
+   "year": 2,
+   "time": "第2年8月上旬",
+   "row": 10,
+   "lane": 1,
+   "incoming": true,
+   "people": [],
+   "endings": 0,
+   "note": "选择「住客栈」",
+   "routes": [
+    "route:M2007_04@M2007_03"
+   ]
+  },
+  {
+   "mission": "M2009_01",
+   "title": "破庙下",
+   "role": "story",
+   "year": 2,
+   "time": "第2年8月中旬",
+   "row": 10,
+   "lane": 2,
+   "incoming": true,
+   "people": [
+    "唐铮（二师兄）",
+    "唐默铃（小师妹）",
+    "叶云裳"
+   ],
+   "endings": 7,
+   "note": "选择「住破庙」",
+   "routes": [
+    "route:M2009_01@M2007_03"
+   ]
+  },
+  {
+   "mission": "M2010_02",
+   "title": "看守盗贼头目",
+   "role": "story",
+   "year": 2,
+   "time": "第2年8月中旬",
+   "row": 10,
+   "lane": 3,
+   "incoming": false,
+   "people": [
+    "唐铮（二师兄）",
+    "唐中翎（唐门掌门）",
+    "唐升（三师兄）"
+   ],
+   "endings": 0,
+   "note": "",
+   "routes": [
+    "route:M2010_02"
+   ]
+  },
+  {
+   "mission": "M2008_01",
+   "title": "总攻击",
+   "role": "story",
+   "year": 2,
+   "time": "第2年10月上旬",
+   "row": 11,
+   "lane": 0,
+   "incoming": true,
+   "people": [
+    "郁竹",
+    "虞小梅",
+    "上官萤（上官千金）"
+   ],
+   "endings": 3,
+   "note": "",
+   "routes": [
+    "route:M2008_01@M2007_02"
+   ]
+  },
+  {
+   "mission": "M2007_05",
+   "title": "唐门留学 · 客栈中篇",
+   "role": "story",
+   "year": 2,
+   "time": "第2年8月下旬",
+   "row": 11,
+   "lane": 1,
+   "incoming": true,
+   "people": [
+    "唐默铃（小师妹）",
+    "叶云裳",
+    "唐铮（二师兄）"
+   ],
+   "endings": 10,
+   "note": "",
+   "routes": [
+    "route:M2007_05@M2007_04"
+   ]
+  },
+  {
+   "mission": "M2011_01",
+   "title": "邹博归来",
+   "role": "story",
+   "year": 2,
+   "time": "第2年9月下旬",
+   "row": 11,
+   "lane": 2,
+   "incoming": false,
+   "people": [
+    "申屠龙",
+    "唐惟元（四师兄）",
+    "南宫深"
+   ],
+   "endings": 1,
+   "note": "",
+   "routes": [
+    "route:M2011_01"
+   ]
+  },
+  {
+   "mission": "M2010_03",
+   "title": "拷问",
+   "role": "story",
+   "year": 2,
+   "time": "第2年9月上旬",
+   "row": 11,
+   "lane": 3,
+   "incoming": true,
+   "people": [
+    "唐铮（二师兄）",
+    "唐默铃（小师妹）",
+    "南宫浅"
+   ],
+   "endings": 2,
+   "note": "",
+   "routes": [
+    "route:M2010_03@M2010_02"
+   ]
+  },
+  {
+   "mission": "M2011_02",
+   "title": "比试人选",
+   "role": "story",
+   "year": 2,
+   "time": "第2年10月中旬",
+   "row": 12,
+   "lane": 2,
+   "incoming": true,
+   "people": [
+    "叶云裳",
+    "申屠龙",
+    "叶云舟"
+   ],
+   "endings": 1,
+   "note": "",
+   "routes": [
+    "route:M2011_02@M2011_01"
+   ]
+  },
+  {
+   "mission": "M2010_04",
+   "title": "四师兄归来",
+   "role": "story",
+   "year": 2,
+   "time": "第2年10月中旬",
+   "row": 12,
+   "lane": 3,
+   "incoming": true,
+   "people": [
+    "唐铮（二师兄）",
+    "唐惟元（四师兄）",
+    "唐中翎（唐门掌门）"
+   ],
+   "endings": 0,
+   "note": "",
+   "routes": [
+    "route:M2010_04@M2010_03"
+   ]
+  },
+  {
+   "mission": "M2011_03",
+   "title": "江湖救急",
+   "role": "story",
+   "year": 2,
+   "time": "第2年10月中旬",
+   "row": 13,
+   "lane": 2,
+   "incoming": true,
+   "people": [
+    "叶云裳"
+   ],
+   "endings": 1,
+   "note": "",
+   "routes": [
+    "route:M2011_03@M2011_02"
+   ]
+  },
+  {
+   "mission": "M2011_04",
+   "title": "笑着死去",
+   "role": "story",
+   "year": 2,
+   "time": "第2年11月上旬",
+   "row": 14,
+   "lane": 2,
+   "incoming": true,
+   "people": [
+    "叶云裳",
+    "叶云舟"
+   ],
+   "endings": 1,
+   "note": "",
+   "routes": [
+    "route:M2011_04@M2011_03"
+   ]
+  },
+  {
+   "mission": "M2011_05",
+   "title": "青城段考",
+   "role": "story",
+   "year": 2,
+   "time": "第2年11月下旬",
+   "row": 15,
+   "lane": 2,
+   "incoming": true,
+   "people": [
+    "叶云裳",
+    "赵逵",
+    "申屠龙"
+   ],
+   "endings": 1,
+   "note": "",
+   "routes": [
+    "route:M2011_05@M2011_04"
+   ]
+  },
+  {
+   "mission": "M2008_02",
+   "title": "每况愈下",
+   "role": "story",
+   "year": 2,
+   "time": "第2年12月中旬",
+   "row": 16,
+   "lane": 1,
+   "incoming": true,
+   "people": [
+    "唐升（三师兄）",
+    "唐铮（二师兄）",
+    "唐惟元（四师兄）"
+   ],
+   "endings": 0,
+   "note": "",
+   "routes": [
+    "route:M2008_02@M2007_05",
+    "route:M2008_02@M2008_01",
+    "route:M2008_02@M2010_04"
+   ]
+  },
+  {
+   "mission": "M3001_01",
+   "title": "掌门苏醒",
+   "role": "story",
+   "year": 2,
+   "time": "第2年12月下旬",
+   "row": 17,
+   "lane": 1,
+   "incoming": true,
+   "people": [
+    "唐铮（二师兄）",
+    "唐中翎（唐门掌门）",
+    "唐升（三师兄）"
+   ],
+   "endings": 0,
+   "note": "",
+   "routes": [
+    "route:M3001_01@M2008_02"
+   ]
+  },
+  {
+   "mission": "M3001_03",
+   "title": "下山找人",
+   "role": "story",
+   "year": 2,
+   "time": "第2年12月下旬",
+   "row": 18,
+   "lane": 0,
+   "incoming": true,
+   "people": [
+    "唐默铃（小师妹）"
+   ],
+   "endings": 1,
+   "note": "唐中翎好感<40，并且选择「@@LOM:O_4_2_2_001:0342f25a9919f107696ef1846b95b2f3af13742d7c4e55dfe4575d28b885191c@@」，并且唐铮好感≥20",
+   "routes": [
+    "route:M3001_03@M3001_01"
+   ]
+  },
+  {
+   "mission": "M3001_02",
+   "title": "炼丹房中悠闲的一天",
+   "role": "story",
+   "year": 2,
+   "time": "第2年12月下旬",
+   "row": 18,
+   "lane": 1,
+   "incoming": true,
+   "people": [
+    "叶云裳",
+    "唐默铃（小师妹）",
+    "虞小梅"
+   ],
+   "endings": 1,
+   "note": "唐中翎好感<40，并且选择「@@LOM:O_4_2_2_002:8aa4f5fe396e0b5993eec02f7c77d51bd50bce938ab47c0aea36350b99d85d83@@」，并且唐铮好感≥30",
+   "routes": [
+    "route:M3001_02@M3001_01"
+   ]
+  },
+  {
+   "mission": "M3002_01",
+   "title": "唐门内战",
+   "role": "story",
+   "year": 2,
+   "time": "第2年12月下旬",
+   "row": 19,
+   "lane": 1,
+   "incoming": true,
+   "people": [
+    "唐中翎（唐门掌门）",
+    "唐铮（二师兄）",
+    "唐升（三师兄）"
+   ],
+   "endings": 1,
+   "note": "从「掌门苏醒」：唐中翎好感≥40；或者 选择「@@LOM:O_4_2_2_001:0342f25a9919f107696ef1846b95b2f3af13742d7c4e55dfe4575d28b885191c@@」，并且唐铮好感<20；或者 选择「@@LOM:O_4_2_2_002:8aa4f5fe396e0b5993eec02f7c77d51bd50bce938ab47c0aea36350b99d85d83@@」，并且唐铮好感<30；从「炼丹房中悠闲的一天」或「下山找人」：剧情直接接上",
+   "routes": [
+    "route:M3002_01@M3001_01",
+    "route:M3002_01@M3001_02",
+    "route:M3002_01@M3001_03"
+   ]
+  },
+  {
+   "mission": "M3003_01",
+   "title": "飞侠归来",
+   "role": "story",
+   "year": 3,
+   "time": "第3年1月上旬",
+   "row": 20,
+   "lane": 1,
+   "incoming": true,
+   "people": [
+    "唐布衣（飞侠）",
+    "唐升（三师兄）",
+    "唐默铃（小师妹）"
+   ],
+   "endings": 0,
+   "note": "",
+   "routes": [
+    "route:M3003_01@M3002_01"
+   ]
+  },
+  {
+   "mission": "M3003_02",
+   "title": "隐患 · 出行",
+   "role": "story",
+   "year": 3,
+   "time": "第3年1月中旬",
+   "row": 21,
+   "lane": 1,
+   "incoming": true,
+   "people": [
+    "唐布衣（飞侠）",
+    "龙湘",
+    "虞小梅"
+   ],
+   "endings": 7,
+   "note": "",
+   "routes": [
+    "route:M3003_02@M3003_01"
+   ]
+  },
+  {
+   "mission": "M3004_01",
+   "title": "不随大师兄 · 来信",
+   "role": "story",
+   "year": 3,
+   "time": "第3年1月中旬",
+   "row": 22,
+   "lane": 1,
+   "incoming": true,
+   "people": [
+    "唐升（三师兄）",
+    "唐惟元（四师兄）"
+   ],
+   "endings": 0,
+   "note": "骰子结果「不需要」；或者 选择「@@LOM:O_4_5_1_004:949539ebf450eaec3aa9e85b4bbc139dfa5adaf0660180f351924b15882cd36d@@」",
+   "routes": [
+    "route:M3004_01@M3003_02"
+   ]
+  },
+  {
+   "mission": "M3004_02",
+   "title": "不随大师兄 · 呼救",
+   "role": "story",
+   "year": 3,
+   "time": "第3年1月下旬",
+   "row": 23,
+   "lane": 1,
+   "incoming": true,
+   "people": [
+    "郁竹",
+    "虞小梅",
+    "唐默铃（小师妹）"
+   ],
+   "endings": 3,
+   "note": "",
+   "routes": [
+    "route:M3004_02@M3004_01"
+   ]
+  },
+  {
+   "mission": "M3005_01",
+   "title": "尾声",
+   "role": "story",
+   "year": 3,
+   "time": "第3年2月上旬",
+   "row": 24,
+   "lane": 1,
+   "incoming": true,
+   "people": [
+    "福韫",
+    "龙湘",
+    "唐默铃（小师妹）"
+   ],
+   "endings": 0,
+   "note": "从「隐患 · 出行」：骰子结果「@@LOM:O_4_5_1_002:c07f706744bc3287c14f971728aee8b4682f800dd7f647500c29e020f36e14bc@@」，并且选择「@@LOM:O_4_5_1_003:2a641a9d238887b16f1817b426d95af30da6f7f1840c7c0d218ebcb2a9877f13@@」；从「不随大师兄 · 呼救」：剧情直接接上",
+   "routes": [
+    "route:M3005_01@M3003_02",
+    "route:M3005_01@M3004_02"
+   ]
+  },
+  {
+   "mission": "M3005_02",
+   "title": "尾声 · 第三节",
+   "role": "story",
+   "year": 3,
+   "time": "第3年2月上旬",
+   "row": 25,
+   "lane": 1,
+   "incoming": true,
+   "people": [
+    "郁竹",
+    "叶云裳",
+    "虞小梅"
+   ],
+   "endings": 1,
+   "note": "",
+   "routes": [
+    "route:M3005_02@M3005_01"
+   ]
+  },
+  {
+   "mission": "M4001_01",
+   "title": "振作",
+   "role": "story",
+   "year": 3,
+   "time": "第3年3月上旬",
+   "row": 26,
+   "lane": 1,
+   "incoming": true,
+   "people": [
+    "唐升（三师兄）"
+   ],
+   "endings": 0,
+   "note": "",
+   "routes": [
+    "route:M4001_01@M3005_02"
+   ]
+  },
+  {
+   "mission": "M4002_01",
+   "title": "小师妹出嫁",
+   "role": "story",
+   "year": 3,
+   "time": "第3年4月上旬",
+   "row": 27,
+   "lane": 1,
+   "incoming": true,
+   "people": [
+    "唐升（三师兄）",
+    "唐默铃（小师妹）",
+    "唐惟元（四师兄）"
+   ],
+   "endings": 0,
+   "note": "",
+   "routes": [
+    "route:M4002_01@M4001_01"
+   ]
+  },
+  {
+   "mission": "M4002_02",
+   "title": "求亲",
+   "role": "story",
+   "year": 3,
+   "time": "第3年5月上旬",
+   "row": 28,
+   "lane": 1,
+   "incoming": true,
+   "people": [
+    "叶云裳",
+    "丹霞子",
+    "唐默铃（小师妹）"
+   ],
+   "endings": 22,
+   "note": "",
+   "routes": [
+    "route:M4002_02@M4002_01"
+   ]
+  },
+  {
+   "mission": "M5001_00",
+   "title": "四师兄道别",
+   "role": "story",
+   "year": 3,
+   "time": "第3年8月上旬",
+   "row": 29,
+   "lane": 0,
+   "incoming": false,
+   "people": [
+    "郁竹",
+    "虞小梅",
+    "南宫浅"
+   ],
+   "endings": 3,
+   "note": "",
+   "routes": [
+    "route:M5001_00"
+   ]
+  },
+  {
+   "mission": "M5001_01",
+   "title": "四师兄道别",
+   "role": "story",
+   "year": 3,
+   "time": "第3年8月上旬",
+   "row": 29,
+   "lane": 1,
+   "incoming": true,
+   "people": [
+    "郁竹",
+    "虞小梅",
+    "南宫浅"
+   ],
+   "endings": 3,
+   "note": "「迎战崆峒 小师妹参战」为1；或者 「叶云裳结缘前置」为1",
+   "routes": [
+    "route:M5001_01@M4002_02"
+   ]
+  },
+  {
+   "mission": "M5001_02",
+   "title": "饯别四师兄",
+   "role": "story",
+   "year": 3,
+   "time": "第3年8月上旬",
+   "row": 30,
+   "lane": 0,
+   "incoming": true,
+   "people": [
+    "唐惟元（四师兄）",
+    "唐升（三师兄）",
+    "唐默铃（小师妹）"
+   ],
+   "endings": 0,
+   "note": "",
+   "routes": [
+    "route:M5001_02@M5001_00",
+    "route:M5001_02@M5001_01"
+   ]
+  },
+  {
+   "mission": "M5001_03",
+   "title": "@@LOM:O_6_2_2_Break_01_001:9c65ff99d86850548ac4bf55c16106c16cdffb08908dc01b4fecd53aa1c49ba0@@召开",
+   "role": "story",
+   "year": 3,
+   "time": "第3年8月中旬",
+   "row": 31,
+   "lane": 0,
+   "incoming": true,
+   "people": [
+    "唐升（三师兄）",
+    "唐默铃（小师妹）",
+    "宋悲"
+   ],
+   "endings": 0,
+   "note": "",
+   "routes": [
+    "route:M5001_03@M5001_02"
+   ]
+  },
+  {
+   "mission": "M5001_04",
+   "title": "前往@@LOM:O_6_2_2_Break_01_001:9c65ff99d86850548ac4bf55c16106c16cdffb08908dc01b4fecd53aa1c49ba0@@",
+   "role": "story",
+   "year": 3,
+   "time": "第3年9月上旬",
+   "row": 32,
+   "lane": 0,
+   "incoming": true,
+   "people": [
+    "虞小梅",
+    "龙湘",
+    "郁竹"
+   ],
+   "endings": 0,
+   "note": "",
+   "routes": [
+    "route:M5001_04@M5001_03"
+   ]
+  },
+  {
+   "mission": "M5001_05",
+   "title": "锦香宫行 · 下篇",
+   "role": "story",
+   "year": 3,
+   "time": "第3年10月中旬",
+   "row": 33,
+   "lane": 0,
+   "incoming": true,
+   "people": [
+    "郁竹",
+    "魏菊",
+    "虞小梅"
+   ],
+   "endings": 4,
+   "note": "",
+   "routes": [
+    "route:M5001_05@M5001_04"
+   ]
+  },
+  {
+   "mission": "M6001_01",
+   "title": "不离的决心",
+   "role": "story",
+   "year": 3,
+   "time": "第3年11月上旬",
+   "row": 34,
+   "lane": 0,
+   "incoming": true,
+   "people": [
+    "唐升（三师兄）",
+    "唐惟元（四师兄）"
+   ],
+   "endings": 0,
+   "note": "",
+   "routes": [
+    "route:M6001_01@M5001_05"
+   ]
+  },
+  {
+   "mission": "M6001_02",
+   "title": "檄文",
+   "role": "story",
+   "year": 3,
+   "time": "第3年12月上旬",
+   "row": 35,
+   "lane": 0,
+   "incoming": true,
+   "people": [
+    "郁竹",
+    "虞小梅",
+    "唐升（三师兄）"
+   ],
+   "endings": 3,
+   "note": "从「求亲」：「叶云裳结缘前置」不为1，并且「迎战崆峒 小师妹参战」不为1，且「迎战崆峒 叶云舟参战」不为1，且「迎战崆峒 瑞笙参战」不为1；从「不离的决心」：剧情直接接上",
+   "routes": [
+    "route:M6001_02@M4002_02",
+    "route:M6001_02@M6001_01"
+   ]
+  },
+  {
+   "mission": "M6001_03",
+   "title": "集思广益",
+   "role": "story",
+   "year": 3,
+   "time": "第3年12月上旬",
+   "row": 36,
+   "lane": 0,
+   "incoming": true,
+   "people": [
+    "唐升（三师兄）",
+    "唐默铃（小师妹）",
+    "虞小梅"
+   ],
+   "endings": 0,
+   "note": "",
+   "routes": [
+    "route:M6001_03@M6001_02",
+    "route:M6001_03"
+   ]
+  },
+  {
+   "mission": "M6002_01",
+   "title": "@@LOM:O_7_4_3_1_005:9b0d4cf8650af928ba12ca5e2c415560d447c582bc612fe008bdbc246114a2e7@@",
+   "role": "story",
+   "year": 3,
+   "time": "随议事结果",
+   "row": 37,
+   "lane": 0,
+   "incoming": true,
+   "people": [],
+   "endings": 0,
+   "note": "集思广益后，门人若议定退隐，便各自散去。",
+   "routes": []
+  },
+  {
+   "mission": "M6003_01",
+   "title": "西武林盟 · 前情",
+   "role": "story",
+   "year": 3,
+   "time": "第3年12月上旬",
+   "row": 37,
+   "lane": 1,
+   "incoming": true,
+   "people": [],
+   "endings": 0,
+   "note": "选择「@@LOM:O_7_4_2_Break_01_004:b5ae3ed0436563ce30a435cb39d462fb644b6f51f02f801001712375b9932d8c@@」",
+   "routes": []
+  },
+  {
+   "mission": "M6003_02",
+   "title": "西武林盟",
+   "role": "story",
+   "year": 3,
+   "time": "第3年12月中旬",
+   "row": 38,
+   "lane": 1,
+   "incoming": true,
+   "people": [
+    "唐升（三师兄）",
+    "唐惟元（四师兄）",
+    "龙湘"
+   ],
+   "endings": 0,
+   "note": "",
+   "routes": [
+    "route:M6003_02@M6003_01"
+   ]
+  },
+  {
+   "mission": "M6002_02",
+   "title": "顽抗 · 决战前夜",
+   "role": "story",
+   "year": 4,
+   "time": "第4年1月中旬",
+   "row": 39,
+   "lane": 0,
+   "incoming": true,
+   "people": [
+    "唐升（三师兄）",
+    "龙湘",
+    "郁竹"
+   ],
+   "endings": 0,
+   "note": "选择「@@LOM:O_7_4_2_Break_01_001:bdc3b6cdadc333726713dcbaa1b91405e5ca80020c44b174a3d195878f6e3cff@@」，并且「票数：@@LOM:O_S0105_01_003:6c8ab21a1551534190a17826f435d7c26bd30be08be068b502930b690d3a05ce@@」>「票数：@@LOM:O_7_4_3_1_005:9b0d4cf8650af928ba12ca5e2c415560d447c582bc612fe008bdbc246114a2e7@@」 且 「票数：@@LOM:O_S0105_01_003:6c8ab21a1551534190a17826f435d7c26bd30be08be068b502930b690d3a05ce@@」>「票数：响应武林盟」",
+   "routes": [
+    "route:M6002_02@M6001_03"
+   ]
+  },
+  {
+   "mission": "M6003_03",
+   "title": "西武林盟 · 该做的事",
+   "role": "story",
+   "year": 4,
+   "time": "第4年1月上旬",
+   "row": 39,
+   "lane": 1,
+   "incoming": true,
+   "people": [
+    "夏侯兰",
+    "龙湘",
+    "樊啸天（狂犬）"
+   ],
+   "endings": 0,
+   "note": "",
+   "routes": [
+    "route:M6003_03@M6003_02"
+   ]
+  },
+  {
+   "mission": "M6003_04",
+   "title": "西武林盟 · 决战前夜",
+   "role": "story",
+   "year": 4,
+   "time": "第4年2月中旬",
+   "row": 40,
+   "lane": 1,
+   "incoming": true,
+   "people": [
+    "唐升（三师兄）",
+    "龙湘",
+    "郁竹"
+   ],
+   "endings": 0,
+   "note": "",
+   "routes": [
+    "route:M6003_04@M6003_03"
+   ]
+  },
+  {
+   "mission": "M7001_01",
+   "title": "围攻唐门",
+   "role": "finale",
+   "year": 4,
+   "time": "决战前夜议定的当旬",
+   "row": 41,
+   "lane": 0,
+   "incoming": true,
+   "people": [
+    "郁竹",
+    "唐升（三师兄）",
+    "唐默铃（小师妹）"
+   ],
+   "endings": 14,
+   "note": "唐门决意顽抗，或结盟而各派皆未应援。",
+   "routes": []
+  },
+  {
+   "mission": "M7002_01",
+   "title": "东西武林盟",
+   "role": "story",
+   "year": 4,
+   "time": "决战前夜议定的当旬",
+   "row": 41,
+   "lane": 1,
+   "incoming": true,
+   "people": [
+    "唐升（三师兄）",
+    "唐默铃（小师妹）",
+    "上官萤（上官千金）"
+   ],
+   "endings": 10,
+   "note": "唐门走结盟一路，且至少请来一方援军。",
+   "routes": [
+    "route:M7002_01@M6003_04",
+    "route:M7002_01@M6002_02"
+   ]
+  },
+  {
+   "mission": "M7003_01",
+   "title": "决战眉山之巅",
+   "role": "finale",
+   "year": 4,
+   "time": "第4年3月上旬",
+   "row": 42,
+   "lane": 1,
+   "incoming": true,
+   "people": [
+    "瑞笙",
+    "夏侯兰",
+    "虞小梅"
+   ],
+   "endings": 2,
+   "note": "",
+   "routes": []
+  }
+ ],
+ "edges": [
+  {
+   "from": "M0001",
+   "to": "M0002",
+   "weak": false
+  },
+  {
+   "from": "M0002",
+   "to": "M0003",
+   "weak": false
+  },
+  {
+   "from": "M0003",
+   "to": "M2000_01",
+   "weak": false
+  },
+  {
+   "from": "M2000_01",
+   "to": "M2003_02",
+   "weak": false
+  },
+  {
+   "from": "M2000_01",
+   "to": "M2004_01",
+   "weak": false
+  },
+  {
+   "from": "M2000_01",
+   "to": "M2003_01",
+   "weak": false
+  },
+  {
+   "from": "M2003_01",
+   "to": "M2005_01",
+   "weak": false
+  },
+  {
+   "from": "M2003_02",
+   "to": "M2004_01",
+   "weak": false
+  },
+  {
+   "from": "M2004_01",
+   "to": "M2005_01",
+   "weak": false
+  },
+  {
+   "from": "M2005_01",
+   "to": "M2006_01",
+   "weak": false
+  },
+  {
+   "from": "M2005_01",
+   "to": "M2006_03",
+   "weak": false
+  },
+  {
+   "from": "M2005_01",
+   "to": "M2007_01",
+   "weak": false
+  },
+  {
+   "from": "M2006_01",
+   "to": "M2007_01",
+   "weak": false
+  },
+  {
+   "from": "M2006_03",
+   "to": "M2007_02",
+   "weak": false
+  },
+  {
+   "from": "M2007_01",
+   "to": "M2007_03",
+   "weak": false
+  },
+  {
+   "from": "M2007_02",
+   "to": "M2008_01",
+   "weak": false
+  },
+  {
+   "from": "M2007_03",
+   "to": "M2007_04",
+   "weak": false
+  },
+  {
+   "from": "M2007_03",
+   "to": "M2009_01",
+   "weak": false
+  },
+  {
+   "from": "M2007_04",
+   "to": "M2007_05",
+   "weak": false
+  },
+  {
+   "from": "M2007_05",
+   "to": "M2008_02",
+   "weak": false
+  },
+  {
+   "from": "M2008_01",
+   "to": "M2008_02",
+   "weak": false
+  },
+  {
+   "from": "M2008_02",
+   "to": "M3001_01",
+   "weak": false
+  },
+  {
+   "from": "M2010_02",
+   "to": "M2010_03",
+   "weak": false
+  },
+  {
+   "from": "M2010_03",
+   "to": "M2010_04",
+   "weak": false
+  },
+  {
+   "from": "M2010_04",
+   "to": "M2008_02",
+   "weak": false
+  },
+  {
+   "from": "M2011_01",
+   "to": "M2011_02",
+   "weak": false
+  },
+  {
+   "from": "M2011_02",
+   "to": "M2011_03",
+   "weak": false
+  },
+  {
+   "from": "M2011_03",
+   "to": "M2011_04",
+   "weak": false
+  },
+  {
+   "from": "M2011_04",
+   "to": "M2011_05",
+   "weak": false
+  },
+  {
+   "from": "M3001_01",
+   "to": "M3002_01",
+   "weak": false
+  },
+  {
+   "from": "M3001_01",
+   "to": "M3001_03",
+   "weak": false
+  },
+  {
+   "from": "M3001_01",
+   "to": "M3001_02",
+   "weak": false
+  },
+  {
+   "from": "M3001_02",
+   "to": "M3002_01",
+   "weak": false
+  },
+  {
+   "from": "M3001_03",
+   "to": "M3002_01",
+   "weak": false
+  },
+  {
+   "from": "M3002_01",
+   "to": "M3003_01",
+   "weak": false
+  },
+  {
+   "from": "M3003_01",
+   "to": "M3003_02",
+   "weak": false
+  },
+  {
+   "from": "M3003_02",
+   "to": "M3004_01",
+   "weak": false
+  },
+  {
+   "from": "M3003_02",
+   "to": "M3005_01",
+   "weak": false
+  },
+  {
+   "from": "M3004_01",
+   "to": "M3004_02",
+   "weak": false
+  },
+  {
+   "from": "M3004_02",
+   "to": "M3005_01",
+   "weak": false
+  },
+  {
+   "from": "M3005_01",
+   "to": "M3005_02",
+   "weak": false
+  },
+  {
+   "from": "M3005_02",
+   "to": "M4001_01",
+   "weak": false
+  },
+  {
+   "from": "M4001_01",
+   "to": "M4002_01",
+   "weak": false
+  },
+  {
+   "from": "M4002_01",
+   "to": "M4002_02",
+   "weak": false
+  },
+  {
+   "from": "M4002_02",
+   "to": "M5001_01",
+   "weak": false
+  },
+  {
+   "from": "M4002_02",
+   "to": "M6001_02",
+   "weak": false
+  },
+  {
+   "from": "M5001_00",
+   "to": "M5001_02",
+   "weak": false
+  },
+  {
+   "from": "M5001_01",
+   "to": "M5001_02",
+   "weak": false
+  },
+  {
+   "from": "M5001_02",
+   "to": "M5001_03",
+   "weak": false
+  },
+  {
+   "from": "M5001_03",
+   "to": "M5001_04",
+   "weak": false
+  },
+  {
+   "from": "M5001_04",
+   "to": "M5001_05",
+   "weak": false
+  },
+  {
+   "from": "M5001_05",
+   "to": "M6001_01",
+   "weak": false
+  },
+  {
+   "from": "M6001_01",
+   "to": "M6001_02",
+   "weak": false
+  },
+  {
+   "from": "M6001_02",
+   "to": "M6001_03",
+   "weak": false
+  },
+  {
+   "from": "M6001_03",
+   "to": "M6003_01",
+   "weak": false
+  },
+  {
+   "from": "M6001_03",
+   "to": "M6002_02",
+   "weak": false
+  },
+  {
+   "from": "M6001_03",
+   "to": "M6002_01",
+   "weak": false
+  },
+  {
+   "from": "M6002_02",
+   "to": "M7001_01",
+   "weak": false
+  },
+  {
+   "from": "M6003_02",
+   "to": "M6003_03",
+   "weak": false
+  },
+  {
+   "from": "M6003_03",
+   "to": "M6003_04",
+   "weak": false
+  },
+  {
+   "from": "M6003_04",
+   "to": "M7001_01",
+   "weak": false
+  },
+  {
+   "from": "M6003_04",
+   "to": "M7002_01",
+   "weak": false
+  },
+  {
+   "from": "M7002_01",
+   "to": "M7003_01",
+   "weak": false
+  },
+  {
+   "from": "M2011_05",
+   "to": "M2008_02",
+   "weak": true
+  },
+  {
+   "from": "M6003_01",
+   "to": "M6003_02",
+   "weak": true
+  }
+ ],
+ "endings": [
+  {
+   "mission": "M0002",
+   "titles": [
+    "小师妹的制裁"
+   ]
+  },
+  {
+   "mission": "M0003",
+   "titles": [
+    "睡死"
+   ]
+  },
+  {
+   "mission": "M2003_01",
+   "titles": [
+    "孤独死",
+    "砍死"
+   ]
+  },
+  {
+   "mission": "M2004_01",
+   "titles": [
+    "孤独死"
+   ]
+  },
+  {
+   "mission": "M2005_01",
+   "titles": [
+    "含笑而终",
+    "跟情敌同归于尽",
+    "撞墙死"
+   ]
+  },
+  {
+   "mission": "M2006_03",
+   "titles": [
+    "含笑而终",
+    "跟情敌同归于尽",
+    "一刀两断",
+    "撞墙死"
+   ]
+  },
+  {
+   "mission": "M2009_01",
+   "titles": [
+    "唐门叛徒",
+    "@@LOM:O_7_4_3_1_005:9b0d4cf8650af928ba12ca5e2c415560d447c582bc612fe008bdbc246114a2e7@@",
+    "窝囊死",
+    "杀人灭口",
+    "被蛇咬死",
+    "假死变真死",
+    "恶贯满盈"
+   ]
+  },
+  {
+   "mission": "M2008_01",
+   "titles": [
+    "@@LOM:O_3_11_3_002:fc1bc2ca38a81a1fb41e1ed04c2f3629375e7bb50f54e0ffb7369bb15d2f0207@@",
+    "毒死",
+    "杀人灭口"
+   ]
+  },
+  {
+   "mission": "M2007_05",
+   "titles": [
+    "被关到老",
+    "流浪汉",
+    "@@LOM:O_7_4_3_1_005:9b0d4cf8650af928ba12ca5e2c415560d447c582bc612fe008bdbc246114a2e7@@",
+    "入无穷之门，游无极之野",
+    "自尽死",
+    "蒙古大夫你",
+    "被太阳晒死",
+    "被海盗喂鱼死",
+    "被雷劈死",
+    "命如草芥"
+   ]
+  },
+  {
+   "mission": "M2011_01",
+   "titles": [
+    "入无穷之门，游无极之野"
+   ]
+  },
+  {
+   "mission": "M2010_03",
+   "titles": [
+    "走路不看路而死",
+    "手贱而死"
+   ]
+  },
+  {
+   "mission": "M2011_02",
+   "titles": [
+    "入无穷之门，游无极之野"
+   ]
+  },
+  {
+   "mission": "M2011_03",
+   "titles": [
+    "入无穷之门，游无极之野"
+   ]
+  },
+  {
+   "mission": "M2011_04",
+   "titles": [
+    "入无穷之门，游无极之野"
+   ]
+  },
+  {
+   "mission": "M2011_05",
+   "titles": [
+    "高手过招被波及而死"
+   ]
+  },
+  {
+   "mission": "M3001_03",
+   "titles": [
+    "妨碍别人谈恋爱被打死"
+   ]
+  },
+  {
+   "mission": "M3001_02",
+   "titles": [
+    "被炼死"
+   ]
+  },
+  {
+   "mission": "M3002_01",
+   "titles": [
+    "被煮的狗"
+   ]
+  },
+  {
+   "mission": "M3003_02",
+   "titles": [
+    "竹之城",
+    "@@LOM:O_7_4_3_1_005:9b0d4cf8650af928ba12ca5e2c415560d447c582bc612fe008bdbc246114a2e7@@",
+    "魂归故里",
+    "被鸡腿杀死",
+    "被龙湘误杀",
+    "分身而死",
+    "被小梅刺杀"
+   ]
+  },
+  {
+   "mission": "M3004_02",
+   "titles": [
+    "竹之城",
+    "@@LOM:O_7_4_3_1_005:9b0d4cf8650af928ba12ca5e2c415560d447c582bc612fe008bdbc246114a2e7@@",
+    "魂归故里"
+   ]
+  },
+  {
+   "mission": "M3005_02",
+   "titles": [
+    "新家"
+   ]
+  },
+  {
+   "mission": "M4002_02",
+   "titles": [
+    "孤独死",
+    "与妳同行",
+    "猿鹤虫沙",
+    "恩仇的尽头",
+    "平凡的悲剧",
+    "神不在的证明",
+    "修仙",
+    "自创武功",
+    "@@LOM:O_8_7_2_1_002:0e64785cfe6f8db2b6839c27089040e99223930259d694c1a554731a12c04adf@@（崆峒至尊）",
+    "@@LOM:O_8_7_2_1_002:0e64785cfe6f8db2b6839c27089040e99223930259d694c1a554731a12c04adf@@（统御四门）",
+    "睡死",
+    "护花死者",
+    "@@LOM:O_3_11_3_002:fc1bc2ca38a81a1fb41e1ed04c2f3629375e7bb50f54e0ffb7369bb15d2f0207@@",
+    "吸毒死",
+    "遭人活活压死",
+    "丧家之犬的末路",
+    "恶贯满盈",
+    "爆头",
+    "逃跑失败被处决",
+    "江湖仇杀令．崆峒",
+    "恐惧而死",
+    "稻草"
+   ]
+  },
+  {
+   "mission": "M5001_00",
+   "titles": [
+    "含笑而终",
+    "跟情敌同归于尽",
+    "撞墙死"
+   ]
+  },
+  {
+   "mission": "M5001_01",
+   "titles": [
+    "含笑而终",
+    "跟情敌同归于尽",
+    "撞墙死"
+   ]
+  },
+  {
+   "mission": "M5001_05",
+   "titles": [
+    "找死",
+    "莽撞而死",
+    "天地无声",
+    "被人借刀杀死"
+   ]
+  },
+  {
+   "mission": "M6001_02",
+   "titles": [
+    "含笑而终",
+    "跟情敌同归于尽",
+    "撞墙死"
+   ]
+  },
+  {
+   "mission": "M7001_01",
+   "titles": [
+    "行尸走肉",
+    "慷慨就义",
+    "殉志而死",
+    "唐门的暗器",
+    "唐门薪火",
+    "神州旅人",
+    "富甲一方",
+    "小梅私藏",
+    "千古名匠",
+    "隐世大儒",
+    "失宠",
+    "鸡腿大亨",
+    "最后的唐门弟子",
+    "相声二人组"
+   ]
+  },
+  {
+   "mission": "M7002_01",
+   "titles": [
+    "殉志而死",
+    "全军覆没",
+    "行尸走肉",
+    "青山仍在",
+    "丧家之犬",
+    "慷慨就义",
+    "殉情",
+    "被吓死",
+    "公报私仇杀",
+    "偷吃被老丈人砍死"
+   ]
+  },
+  {
+   "mission": "M7003_01",
+   "titles": [
+    "君所愿兮江湖行",
+    "武林传奇"
+   ]
+  }
+ ],
+ "layoutSha256": "464ca6fe2dc46e3bf06d87254ee688e8b23eb4e2ff2aa5025c4717d47087b2cc"
+}

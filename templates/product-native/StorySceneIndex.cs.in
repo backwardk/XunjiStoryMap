@@ -1,0 +1,229 @@
+using System;
+using System.Collections.Generic;
+
+namespace Xunji.ProductNative
+{
+    // 按原版细目脚本和年卷任务查找，表中只存本机图片地址的末段。
+    // 行尾为场景名。片段未自行换景时，另列取景所据的同段脚本。
+    internal static class StorySceneIndex
+    {
+        internal static string Find(string key)=>key!=null && images.TryGetValue(key,out var image)?image:null;
+
+        private static readonly Dictionary<string,string> images=new Dictionary<string,string>(StringComparer.Ordinal)
+        {
+            // 唐门段考
+            {"ch1_2_1","screen_center"}, // center
+            {"ch1_2_2","screen_center_evening"}, // center_evening
+            {"ch1_2_3","screen_room_night"}, // room_night
+            {"ch1_2_4","screen_princess_room1"}, // princess _room1
+            // 南宫祝寿大会
+            {"ch2_2_1","screen_tang_mall"}, // tang_mall
+            {"ch2_2_2","screen_center"}, // center
+            {"ch2_2_3_2","screen_alchemy"}, // alchemy
+            {"ch2_2_3_3","screen_alchemy"}, // alchemy
+            {"ch2_2_4_1","screen_center"}, // center
+            // 崆峒留学
+            {"ch2_3_2","screen_tang_mall"}, // tang_mall
+            {"meeting_option_01_20","screen_mountain_road1"}, // mountain_road1
+            {"ch2_5_1_1","screen_section_001_market_day"}, // section_001_market
+            {"ch2_5_3_1","screen_room"}, // room
+            {"S0014_01_03","screen_farm1_dust"}, // farm1_dust
+            {"S0014_01_06","screen_forest_night"}, // forest_night
+            {"S0032_01","screen_center"}, // center
+            // 小师妹招亲
+            {"ch5_2_1","screen_tang_mall"}, // tang_mall
+            {"ch5_2_5","screen_center_evening"}, // center_evening
+            {"S0208_01","screen_forge_dust"}, // forge_dust
+            {"S0208_02_03","screen_mountain_road2_night"}, // backmountain_road2_night
+            {"S0208_03","screen_underground_lake_night"}, // underground_lake_night
+            {"S0208_04_break_start_01","screen_underground_lake_day"}, // underground_lake
+            {"S0208_04_03","screen_underground_lake_day"}, // underground_lake
+            {"S0208_05_01","screen_alchemy"}, // alchemy
+            {"S0208_06_02","screen_alchemy_night"}, // alchemy_night
+            {"S0211_01","screen_room"}, // room
+            {"ch5_6_4_4_4","screen_prison_outside"}, // prison_outside
+            {"ch5_6_5_2_2","screen_forge2_night"}, // forge2_night @ ch5_6_5_2_break_start_01
+            {"ch5_6_5_2_3","screen_forge2_night"}, // forge2_night @ ch5_6_5_2_break_start_01
+            {"ch5_6_6_3","screen_stone_house_day"}, // stone_house
+            {"ch5_6_6_2_1","screen_champaign_dusk"}, // champaign_dusk
+            {"ch5_6_6_4","screen_section_001_center_night"}, // section_001_center_night
+            {"ch5_6_8_3_4","screen_guesthouse"}, // guest1
+            {"ch5_6_8_3_5","screen_guesthouse_dusk"}, // guest1_dusk
+            {"ch5_6_8_3_6","screen_inn_2_night"}, // inn2_night
+            // @@LOM:O_6_2_2_Break_01_001:9c65ff99d86850548ac4bf55c16106c16cdffb08908dc01b4fecd53aa1c49ba0@@
+            {"ch6_3_1","screen_center"}, // center
+            {"ch6_4_4_1","screen_section_100_day"}, // section_100
+            {"S0212_01","screen_mountain_road1_dusk"}, // mountain_road1_dusk
+            {"ch6_4_3_4_2","screen_section_100_day"}, // section_100 @ ch6_4_3_4
+            {"ch6_4_3_3_3_1","screen_inn_room1"}, // inn_room1
+            {"ch6_9_2_break_start_01","screen_inn_room_night"}, // inn_room1_night
+            // 唐门存亡议事
+            {"ch7_2_1","screen_room"}, // room
+            {"ch7_2_2","screen_tang_mall"}, // tang_mall @ ch7_2_1
+            {"ch7_3_1","screen_center"}, // center
+            {"ch7_3_2_6","screen_study"}, // study
+            // 西@@LOM:O_6_2_2_Break_01_001:9c65ff99d86850548ac4bf55c16106c16cdffb08908dc01b4fecd53aa1c49ba0@@
+            {"ch7_5_3_1","screen_center"}, // center
+            {"ch7_5_5_2","screen_tang_mall"}, // tang_mall
+            {"ch7_5_5_3","screen_study"}, // study
+            {"ch7_5_5_4","screen_tang_mall"}, // tang_mall
+            {"ch7_5_5_5","screen_forest"}, // forest
+            {"ch7_5_5_6","screen_center"}, // center
+            {"ch7_5_6_1","screen_center_evening"}, // center_evening
+            {"ch7_5_6_11","screen_forge_night"}, // forge_night
+            // 唐门之战
+            {"ch8_1_1_1","screen_center"}, // center
+            {"ch8_1_1_2","screen_center"}, // center
+            {"ch8_4_4_break_start_01","screen_room"}, // room
+            {"ch8_4_11_1_3","screen_center"}, // center @ ch8_4_11_1
+            {"S0213_02","screen_fortress_room2_day"}, // fortress_room2
+            {"ch8_7_2_1","screen_mountain1_day"}, // mountain1
+            {"ch8_2_5_9","screen_center"}, // center
+            {"ch8_2_6_3_3_1","screen_champaign_day"}, // champaign
+            {"ch8_7_2_2","screen_mountain1_day"}, // mountain1
+            {"ch8_8_1","screen_tang_mall"}, // tang_mall
+            // 山道雨中相遇
+            {"S0017_01","screen_backmountain2"}, // backmountain2
+            {"S0017_03","screen_forest_night"}, // forest_night
+            {"S0017_04","screen_temple_night"}, // temple_night
+            // 江陵之行与归山
+            {"ch3_2_1","screen_guesthouse"}, // guest1
+            {"ch3_2_2","screen_section_001_center"}, // section_001_center
+            {"ch3_2_2_1","screen_section_001_center"}, // section_001_center @ ch3_2_2
+            {"S2321_01","screen_forest_night"}, // forest_night
+            {"S2321_02_01_01","screen_mountain_road1"}, // mountain_road1 @ S2321_02_01
+            {"S2321_02_03_01","screen_mountain_road1"}, // mountain_road1 @ S2321_02_02
+            {"S2321_06_03_03","screen_bamboo_villa_day"}, // bamboo_villa
+            {"S2321_07_02","screen_gazebo_dusk"}, // gazebo_dusk
+            {"ch3_15_1","screen_citygate_night"}, // citygate_night
+            {"ch3_16_2","screen_center"}, // center
+            {"ch3_16_4","screen_backmountain2"}, // backmountain2
+            {"ch3_16_5","screen_tang_mall"}, // tang_mall
+            {"S2300_02","screen_section_001_cliff_day"}, // section_001_cliff
+            {"S2920_01","screen_mountain_road1_dusk"}, // mountain_road1_dusk
+            // 卧云岗之约与上元
+            {"ch4_4_1","screen_tang_mall"}, // tang_mall
+            {"ch4_6_6","screen_alchemy"}, // alchemy
+            {"ch4_7_4_1","screen_teashop"}, // teashop
+            {"ch4_6_16","screen_coastal_day"}, // coastal
+            {"ch4_8_6","screen_mountain_road1"}, // mountain_road1
+            // 雪山行
+            {"S2500_01","screen_kitchen"}, // kitchen
+            {"meeting_option_502_01","screen_center"}, // center
+            {"S2500_02","screen_study"}, // study
+            {"S2502_01_02","screen_snow_mountain"}, // snow_mountain
+            {"S2504_01","screen_inn_room1"}, // inn_room1
+            {"S2504_02_04","screen_mountain1_night"}, // mountain1_night
+            {"S2504_02_05","screen_snow_mountain_night"}, // snow_mountain_night
+            {"S2504_02_06","screen_snow_mountain"}, // snow_mountain
+            {"S2504_02_07_break_start_01","screen_snow_mountain_sum"}, // snow_mountain_sum
+            {"S2504_04","screen_center"}, // center
+            // 叶家兄妹与唐门相处
+            {"S0018_01","screen_room"}, // room
+            {"S0018_02","screen_inn_1"}, // inn1
+            {"S0018_04","screen_mountain_road1"}, // mountain_road1
+            {"S0018_06","screen_room_night"}, // room_night
+            {"S0202_01","screen_alchemy"}, // alchemy
+            {"S0202_02","screen_center"}, // center
+            {"S0206_01","screen_stream_day"}, // stream
+            {"S0207_01","screen_room"}, // room
+            // 青城之行
+            {"ch3_1_2_1","screen_section_002_mall_day"}, // section_002_mall
+            {"ch3_1_4_3_2","screen_inn_room1"}, // inn_room1
+            {"ch3_1_7_3","screen_forest_night"}, // forest_night
+            {"ch3_1_7_6_break_start_01","screen_inn_room_night"}, // inn_room1_night
+            // 云裳求医与去留
+            {"S0204_01_03","screen_room"}, // room
+            {"S0204_01_04_02","screen_alchemy"}, // alchemy @ S0204_01_04_break_start_01
+            {"S0209_01","screen_alchemy"}, // alchemy
+            {"S0209_01_06","screen_alchemy_night"}, // alchemy_night
+            {"S0209_01_07","screen_backmountain2_night"}, // backmountain2_night
+            // 崆峒梅竹相处
+            {"S2310_01","screen_section_001_market_day"}, // section_001_market
+            {"section_01_free_03_01","screen_forge2"}, // forge2
+            {"S2910_01","screen_forge2_dusk"}, // forge2_dusk
+            {"S2910_02","screen_section_001_market_day"}, // section_001_market
+            {"S2913_01","screen_forge2_cloudy_chaos"}, // forge2_cloudy_chaos
+            // 郁竹归家与夜谈
+            {"S2901_01","screen_forge2"}, // forge2
+            {"S2901_03_01_05","screen_inn_1"}, // inn1
+            {"S2901_03_01_08_02","screen_inn_1_night"}, // inn1_night
+            {"S2901_04_02_05","screen_inn_1_night"}, // inn1_night @ S2901_04_01
+            {"S2901_04_02_07","screen_inn_1_night"}, // inn1_night @ S2901_04_01
+            {"S2901_04_03","screen_forest"}, // forest
+            {"S2902_01","screen_guesthouse"}, // guest1
+            // 唐门留学与离家
+            {"ch2_4_1","screen_center"}, // center
+            {"ch2_4_2","screen_inn_1"}, // inn1
+            {"ch2_4_5_1","screen_inn_room1"}, // inn_room1
+            {"ch2_4_6_1","screen_temple_day"}, // temple_day
+            // 掌门苏醒与唐门内战
+            {"ch4_2_1","screen_tang_mall"}, // tang_mall
+            {"ch4_2_2","screen_center"}, // center
+            {"ch4_3_1","screen_center"}, // center
+
+            // 年卷
+            {"M0001","screen_room_night"}, // room_night
+            {"M0002","screen_center"}, // center
+            {"M0003","screen_room_night"}, // room_night
+            {"M2000_01","screen_tang_mall"}, // tang_mall
+            {"M2003_02","screen_alchemy"}, // alchemy
+            {"M2003_01","screen_center"}, // center
+            {"M2004_01","screen_center"}, // center
+            {"M2005_01","screen_tang_mall"}, // tang_mall
+            {"M2006_03","screen_room"}, // room
+            {"M2006_01","screen_mountain_road1"}, // mountain_road1
+            {"M2007_01","screen_center"}, // center
+            {"M2007_03","screen_teashop"}, // teashop
+            {"M2007_02","screen_guesthouse"}, // guest1
+            {"M2007_04","screen_inn_1"}, // inn1
+            {"M2009_01","screen_temple_day"}, // temple_day
+            {"M2010_02","screen_cellar_day"}, // cellar
+            {"M2008_01","screen_mall_1"}, // mall1
+            {"M2007_05","screen_inn_room1"}, // inn_room1
+            {"M2011_01","screen_section_room1_day"}, // section_room1
+            {"M2010_03","screen_cellar_day"}, // cellar
+            {"M2011_02","screen_section_002_mall_day"}, // section_002_mall
+            {"M2010_04","screen_section_004_center_day"}, // section_004
+            {"M2011_03","screen_champaign_day"}, // champaign
+            {"M2011_04","screen_section_006_outside_day"}, // section_006
+            {"M2011_05","screen_section_002_center_day"}, // section_002
+            {"M2008_02","screen_tang_mall"}, // tang_mall
+            {"M3001_01","screen_tang_mall"}, // tang_mall
+            {"M3001_03","screen_mountain_road1"}, // mountain_road1
+            {"M3001_02","screen_alchemy"}, // alchemy
+            {"M3002_01","screen_center"}, // center
+            {"M3003_01","screen_tang_mall"}, // tang_mall
+            {"M3003_02","screen_center"}, // center
+            {"M3004_01","screen_room"}, // room
+            {"M3004_02","screen_mountain_road1"}, // mountain_road1
+            {"M3005_01","screen_sky_dusk"}, // sky_dust
+            {"M3005_02","screen_center"}, // center @ ch4_9_3_2
+            {"M4001_01","screen_center"}, // center
+            {"M4002_01","screen_tang_mall"}, // tang_mall
+            {"M4002_02","screen_center_evening"}, // center_evening
+            {"M5001_00","screen_tang_mall"}, // tang_mall
+            {"M5001_01","screen_tang_mall"}, // tang_mall
+            {"M5001_02","screen_kitchen"}, // kitchen
+            {"M5001_03","screen_tang_mall"}, // tang_mall
+            {"M5001_04","screen_center"}, // center
+            {"M5001_05","screen_section_100_day"}, // section_100
+            {"M6001_01","screen_center_morning"}, // center_morning
+            {"M6001_02","screen_room"}, // room
+            {"M6001_03","screen_center"}, // center
+            {"M6002_01","screen_tang_mall"}, // tang_mall @ ch7_4_1
+            {"M6003_01","screen_tang_mall"}, // tang_mall @ ch7_4_2_break_start_01
+            {"M6003_02","screen_center"}, // center
+            {"M6002_02","screen_center_evening"}, // center_evening
+            {"M6003_03","screen_center"}, // center
+            {"M6003_04","screen_center_evening"}, // center_evening
+            {"M7001_01","screen_center"}, // center @ ch8_1_1_1
+            {"M7002_01","screen_center"}, // center
+            {"M7003_01","screen_mountain1_day"}, // mountain1 @ ch8_7_2_2
+            // 章内来路：按出发时的场景取景，不预告后继的选择和战斗。
+            {"M6003_01_01","screen_tang_mall"}, // tang_mall
+            {"S0204_01","screen_room"}, // room
+            {"S0210_01","screen_center_night"}, // center_night
+        };
+    }
+}

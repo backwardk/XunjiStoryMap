@@ -1,0 +1,257 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <AssemblyName>Xunji.StoryMap</AssemblyName>
+    <RootNamespace>Xunji.StoryMap</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <Deterministic>true</Deterministic>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src/product-slim/AssistBadge.cs" />
+    <Compile Include="src/product-slim/BattleAssist.cs" />
+    <Compile Include="src/product-slim/NewCharacterJourney.cs" />
+    <Compile Include="src/product-slim/StoryFight.Campaign.g.cs" />
+    <Compile Include="src/product-slim/StoryFight.Chapters.cs" />
+    <Compile Include="src/product-slim/StoryFight.cs" />
+    <Compile Include="src/product-slim/StoryFight.Journey.cs" />
+    <Compile Include="src/product-slim/StoryFight.Routes.g.cs" />
+    <Compile Include="src/product-slim/StoryMapHost.cs" />
+    <Compile Include="src/product-slim/VersionGate.cs" />
+    <Compile Include="src/product-core/BeaconBranchBrowser.cs" />
+    <Compile Include="src/product-core/BeaconBrowserModel.cs" />
+    <Compile Include="src/product-core/BeaconCatalog.cs" />
+    <Compile Include="src/product-core/BeaconCatalogPackets.cs" />
+    <Compile Include="src/product-core/BeaconPendingReading.cs" />
+    <Compile Include="src/product-core/BeaconRomance.cs" />
+    <Compile Include="src/product-core/CharacterDraft.cs" />
+    <Compile Include="src/product-core/ConditionObservationBuffer.cs" />
+    <Compile Include="src/product-core/ConditionPanelState.cs" />
+    <Compile Include="src/product-core/ConfirmGate.cs" />
+    <Compile Include="src/product-core/ExecutionAvailability.cs" />
+    <Compile Include="src/product-core/FirstLineContract.cs" />
+    <Compile Include="src/product-core/FreeSourceGuard.cs" />
+    <Compile Include="src/product-core/INewCharacterEntry.cs" />
+    <Compile Include="generated/product-core/JianglingJourney.cs" />
+    <Compile Include="generated/product-core/JournalPeople.cs" />
+    <Compile Include="src/product-core/JournalShelf.cs" />
+    <Compile Include="src/product-core/JournalWorld.cs" />
+    <Compile Include="src/product-core/KongtongFarewell.cs" />
+    <Compile Include="generated/product-core/KongtongVisit.cs" />
+    <Compile Include="src/product-core/MenuEntryRegistry.cs" />
+    <Compile Include="src/product-core/MenuExecution.cs" />
+    <Compile Include="src/product-core/MenuExecutionFeedback.cs" />
+    <Compile Include="src/product-core/MenuHandoff.cs" />
+    <Compile Include="src/product-core/MenuPageSession.cs" />
+    <Compile Include="src/product-core/MenuSkinSpec.cs" />
+    <Compile Include="src/product-core/ObservedCondition.cs" />
+    <Compile Include="src/product-core/OwnedChoiceLease.cs" />
+    <Compile Include="src/product-core/OwnedResourceScope.cs" />
+    <Compile Include="src/product-core/OwnedRoutineLease.cs" />
+    <Compile Include="src/product-core/PageNoticePolicy.cs" />
+    <Compile Include="src/product-core/PageTexts.cs" />
+    <Compile Include="src/product-core/PendingChoiceContract.cs" />
+    <Compile Include="src/product-core/PendingReadingRegistry.cs" />
+    <Compile Include="src/product-core/RetryableCleanup.cs" />
+    <Compile Include="src/product-core/RomanceBranchRegistry.cs" />
+    <Compile Include="generated/product-core/RomanceEntryContextRegistry.cs" />
+    <Compile Include="src/product-core/RomancePackets.cs" />
+    <Compile Include="src/product-core/RomancePremiseOffer.cs" />
+    <Compile Include="src/product-core/RouteChart.cs" />
+    <Compile Include="generated/product-core/RouteJumpRegistry.cs" />
+    <Compile Include="src/product-core/RouteLookup.cs" />
+    <Compile Include="src/product-core/SourceBoundary.cs" />
+    <Compile Include="src/product-core/SourceTrace.cs" />
+    <Compile Include="src/product-core/StoryChronicle.cs" />
+    <Compile Include="src/product-core/StoryJournal.cs" />
+    <Compile Include="src/product-core/StoryJournalKeys.generated.cs" />
+    <Compile Include="src/product-core/StoryMenuTicket.cs" />
+    <Compile Include="src/product-core/StudyDeparture.cs" />
+    <Compile Include="src/product-core/YeHealing.cs" />
+    <Compile Include="generated/product-core/ZhuLastStand.cs" />
+    <Compile Include="src/contracts/ProductBuild.g.cs" />
+    <Compile Include="src/product-execution/ContinuationSession.cs" />
+    <Compile Include="src/product-execution/ExecutionContracts.cs" />
+    <Compile Include="src/product-execution/ExecutionGuards.cs" />
+    <Compile Include="src/product-execution/ExecutionSession.cs" />
+    <Compile Include="src/product-execution/PreScriptOrigin.cs" />
+    <Compile Include="src/product-execution/RomanceBranchPayload.cs" />
+    <Compile Include="src/product-execution/RomancePremiseChange.cs" />
+    <Compile Include="src/product-execution/StoryLogState.cs" />
+    <Compile Include="src/product-execution/ValueGraph.cs" />
+    <Compile Include="src/product-host/NativeHandoffInput.cs" />
+    <Compile Include="src/product-host/NativeHostIdentity.cs" />
+    <Compile Include="src/product-host/NativeInputHooks.cs" />
+    <Compile Include="src/product-host/NativeInputLease.cs" />
+    <Compile Include="src/product-host/NativeJourneyFeedback.cs" />
+    <Compile Include="src/product-host/NativeMenuConnection.cs" />
+    <Compile Include="src/product-host/NativeMenuExecution.cs" />
+    <Compile Include="src/product-host/NativeMenuSnapshot.cs" />
+    <Compile Include="src/product-host/NativeModalInput.cs" />
+    <Compile Include="src/product-host/NativeTheme.cs" />
+    <Compile Include="src/product-host/NativeUiFields.cs" />
+    <Compile Include="src/product-host/ProductMenuHost.cs" />
+    <Compile Include="src/product-native/BeaconBranchView.cs" />
+    <Compile Include="src/product-native/BeaconChapterLeaf.cs" />
+    <Compile Include="src/product-native/BeaconConditionView.cs" />
+    <Compile Include="src/product-native/BeaconConfirmPopup.cs" />
+    <Compile Include="generated/product-native/BeaconDetailText.cs" />
+    <Compile Include="src/product-native/BeaconDetailView.cs" />
+    <Compile Include="src/product-native/BeaconDraftView.cs" />
+    <Compile Include="src/product-native/BeaconEventView.cs" />
+    <Compile Include="src/product-native/BeaconExecutionView.cs" />
+    <Compile Include="src/product-native/BeaconInkOverview.cs" />
+    <Compile Include="src/product-native/BeaconInputs.cs" />
+    <Compile Include="src/product-native/BeaconLifetime.cs" />
+    <Compile Include="src/product-native/BeaconPageGeometry.cs" />
+    <Compile Include="src/product-native/BeaconPalette.cs" />
+    <Compile Include="src/product-native/BeaconPaper.cs" />
+    <Compile Include="src/product-native/BeaconPersonLeaf.cs" />
+    <Compile Include="src/product-native/BeaconRomanceView.cs" />
+    <Compile Include="generated/product-native/BeaconRouteChartView.cs" />
+    <Compile Include="generated/product-native/BeaconRouteView.cs" />
+    <Compile Include="src/product-native/BeaconSkin.cs" />
+    <Compile Include="src/product-native/BeaconStoryGallery.cs" />
+    <Compile Include="src/product-native/DeparturePanel.cs" />
+    <Compile Include="src/product-native/DeparturePlate.cs" />
+    <Compile Include="src/product-native/ForgeVisit.cs" />
+    <Compile Include="src/product-native/JournalActionInk.cs" />
+    <Compile Include="src/product-native/MenuCaptionStyle.cs" />
+    <Compile Include="src/product-native/MustWinDuelHints.cs" />
+    <Compile Include="src/product-native/NativeBeaconPage.cs" />
+    <Compile Include="src/product-native/NativeBeaconPageCleanup.cs" />
+    <Compile Include="src/product-native/NativeFlowNotice.cs" />
+    <Compile Include="src/product-native/NativeMenuEntry.cs" />
+    <Compile Include="src/product-native/NativeMenuEntryCleanup.cs" />
+    <Compile Include="src/product-native/NativeMenuEntryProbe.cs" />
+    <Compile Include="src/product-native/NativeMenuNavigation.cs" />
+    <Compile Include="src/product-native/NativeMenuSkin.cs" />
+    <Compile Include="src/product-native/NativePortraitLoader.cs" />
+    <Compile Include="src/product-native/PlateDisabledLook.cs" />
+    <Compile Include="src/product-native/StandingPortrait.cs" />
+    <Compile Include="src/product-native/StoryChronicleView.cs" />
+    <Compile Include="generated/product-native/StorySceneIndex.cs" />
+    <Compile Include="src/product-native/TangmenLodging.cs" />
+    <Compile Include="src/prototypes/native-journal/JournalLayout.cs" />
+    <Compile Include="src/prototypes/native-journal/JournalTypography.cs" />
+    <Compile Include="src/prototypes/native-journal/JournalWidgets.cs" />
+    <Compile Include="src/prototypes/native-journal/JournalButtonFx.cs" />
+    <Compile Include="src/plugin/NativeMapFont.cs" />
+    <Compile Include="src/plugin/MenuRowFit.cs" />
+    <Compile Include="src/plugin/EntryGeometryMath.cs" />
+    <Compile Include="src/product-runtime/ConditionObserverConnection.cs" />
+    <Compile Include="src/product-runtime/NativeConditionObserver.cs" />
+    <Compile Include="src/product-execution-native/NativeAttachments.cs" />
+    <Compile Include="src/product-execution-native/NativeBattleDefeat.cs" />
+    <Compile Include="src/product-execution-native/NativeCheckpointWitness.cs" />
+    <Compile Include="src/product-execution-native/NativeChoiceCallbacks.cs" />
+    <Compile Include="src/product-execution-native/NativeChoiceFocus.cs" />
+    <Compile Include="src/product-execution-native/NativeChoiceHooks.cs" />
+    <Compile Include="src/product-execution-native/NativeChoiceReplay.cs" />
+    <Compile Include="src/product-execution-native/NativeContinuationHooks.cs" />
+    <Compile Include="src/product-execution-native/NativeExecutionConnection.cs" />
+    <Compile Include="src/product-execution-native/NativeExecutionIdentity.cs" />
+    <Compile Include="src/product-execution-native/NativeExecutionPort.cs" />
+    <Compile Include="src/product-execution-native/NativeFields.cs" />
+    <Compile Include="src/product-execution-native/NativeFirstLineIdentity.cs" />
+    <Compile Include="src/product-execution-native/NativeFirstLineOrigin.cs" />
+    <Compile Include="src/product-execution-native/NativeFirstLineReadReplay.cs" />
+    <Compile Include="src/product-execution-native/NativeFirstLineRoundtrip.cs" />
+    <Compile Include="src/product-execution-native/NativeFirstLineVerification.cs" />
+    <Compile Include="src/product-execution-native/NativeFungusLog.cs" />
+    <Compile Include="src/product-execution-native/NativeMenuContinuation.cs" />
+    <Compile Include="src/product-execution-native/NativeMenuExecutionAdapter.cs" />
+    <Compile Include="src/product-execution-native/NativeMenuRomance.cs" />
+    <Compile Include="src/product-execution-native/NativeMenuRomanceBranch.cs" />
+    <Compile Include="src/product-execution-native/NativeMissionCache.cs" />
+    <Compile Include="src/product-execution-native/NativeOwnedRoutines.cs" />
+    <Compile Include="src/product-execution-native/NativePendingWorld.cs" />
+    <Compile Include="src/product-execution-native/NativeRandomState.cs" />
+    <Compile Include="src/product-execution-native/NativeRomanceContext.cs" />
+    <Compile Include="src/product-execution-native/NativeRomancePremise.cs" />
+    <Compile Include="src/product-execution-native/NativeRouteJump.cs" />
+    <Compile Include="src/product-execution-native/NativeRoutineHooks.cs" />
+    <Compile Include="src/product-execution-native/NativeSourceObserver.cs" />
+    <Compile Include="src/product-execution-native/NativeSourceSeal.cs" />
+    <Compile Include="src/product-execution-native/NativeSourceTraceHooks.cs" />
+    <Compile Include="src/product-execution-native/NativeStoryJournal.cs" />
+    <Compile Include="src/product-execution-native/NativeStoryLog.cs" />
+    <Compile Include="src/product-execution-native/NativeStoryLogWitness.cs" />
+    <Compile Include="src/product-execution-native/NativeStoryWitness.cs" />
+    <Compile Include="src/product-execution-native/NativeWorld.cs" />
+    <Compile Include="src/product-execution-native/NativeWriteScope.cs" />
+    <Compile Include="src/product-execution-host/ExecutionHostLifecycle.cs" />
+    <Compile Include="src/product-execution-host/ExecutionDrainOwner.cs" />
+    <Compile Include="src/product-execution-host/ExecutionOwnerGuard.cs" />
+    <Compile Include="src/product-execution-host/ExecutionEntryGate.cs" />
+    <Compile Include="src/product-execution-host/ExecutionDispatcher.cs" />
+    <Compile Include="src/product-execution-host/NativeExecutionLifecycle.cs" />
+    <EmbeddedResource Include="generated/Xunji.MenuEntries.json" LogicalName="Xunji.MenuEntries.json" />
+    <EmbeddedResource Include="generated/Xunji.RouteJumps.json" LogicalName="Xunji.RouteJumps.json" />
+    <EmbeddedResource Include="generated/Xunji.RouteChart.json" LogicalName="Xunji.RouteChart.json" />
+    <EmbeddedResource Include="generated/Xunji.RomanceBranches.json" LogicalName="Xunji.RomanceBranches.json" />
+    <EmbeddedResource Include="generated/Xunji.RomanceEntryContexts.json" LogicalName="Xunji.RomanceEntryContexts.json" />
+    <EmbeddedResource Include="generated/Xunji.PendingReadings.json" LogicalName="Xunji.PendingReadings.json" />
+    <EmbeddedResource Include="generated/Xunji.Catalog.json" LogicalName="Xunji.Catalog.json" />
+    <EmbeddedResource Include="generated/Xunji.HostProfile.json" LogicalName="Xunji.HostProfile.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="UnityEngine">
+      <HintPath>$(GameDir)/Mortal_Data/Managed/UnityEngine.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Unity.InputSystem">
+      <HintPath>$(GameDir)/Mortal_Data/Managed/Unity.InputSystem.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Unity.TextMeshPro">
+      <HintPath>$(GameDir)/Mortal_Data/Managed/Unity.TextMeshPro.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <GameDll Include="$(GameDir)/Mortal_Data/Managed/UnityEngine.*.dll" />
+    <Reference Include="@(GameDll)">
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Mortal.Core">
+      <HintPath>$(GameDir)/Mortal_Data/Managed/Mortal.Core.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Mortal.Free">
+      <HintPath>$(GameDir)/Mortal_Data/Managed/Mortal.Free.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Mortal.Story">
+      <HintPath>$(GameDir)/Mortal_Data/Managed/Mortal.Story.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Mortal.Pinball">
+      <HintPath>$(GameDir)/Mortal_Data/Managed/Mortal.Pinball.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Mortal.Combat">
+      <HintPath>$(GameDir)/Mortal_Data/Managed/Mortal.Combat.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Mortal.Battle">
+      <HintPath>$(GameDir)/Mortal_Data/Managed/Mortal.Battle.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Fungus">
+      <HintPath>$(GameDir)/Mortal_Data/Managed/Fungus.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="BepInEx">
+      <HintPath>$(LoaderCore)/BepInEx.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="0Harmony">
+      <HintPath>$(LoaderCore)/0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+</Project>

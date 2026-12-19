@@ -1,0 +1,511 @@
+using System.Linq;
+using MortalStoryMap.NativeJournal;
+using UnityEngine;
+using Xunji.Product;
+namespace Xunji.ProductNative
+{
+    // 主线节点页：按流程图顺序列节点，详情里挑来路；补哪些决定只展示登记的，不能在这里改。
+    public sealed partial class NativeBeaconPage
+    {
+        private void BrowseRoutes()
+        {
+            if(!model.BrowseRoutes())return;
+            search.SetTextWithoutNotify("");yearPicker=false;characterPicker=false;PositionCategories();DrawIndex();DrawDetails();
+        }
+        private void DrawRouteIndex(RectTransform content,ref float y,int token,bool revealSelected,ref float offset)
+        {
+            var visible=model.VisibleRoutes;
+            JournalTypography.Set(count,"主线 · "+visible.Length+" 段");
+            if(visible.Length==0)widgets.Paragraph(content,ref y,"Empty","未寻得这段主线",24);
+            foreach(var route in visible)
+            {
+                if(revealSelected && model.SelectedRoute?.Mission==route.Mission)offset=y;
+                var hint=model.Routes.OriginHint(route);
+                var shown=model.SelectedRoute?.Mission==route.Mission?model.SelectedRoute:route;
+                IndexEntry(content,"Route",route.Mission,ref y,route.Title,BeaconDetailText.Calendar(shown.TimeLabel),hint,
+                    model.SelectedRoute?.Mission==route.Mission,()=>Guard(()=>
+                {if(token==indexGeneration && !returnReview && model.SelectListedRoute(route.Mission)){yearPicker=false;DrawIndex(keepScroll:true);DrawDetails();}}));
+                RowSeparator(content,"Route",y);y+=10;
+            }
+        }
+        public System.Func<string,bool,bool> CampusReturn {private get;set;}
+        private void DrawCampusReturn(RectTransform content,ref float y,string id)
+        {
+            if((id!=StoryMenuPolicy.MeiOutingRoute && id!=StoryMenuPolicy.ZhuCraftRoute && id!=StoryMenuPolicy.ZhuHomecomingRoute) ||
+                model.AllowedEntryMode!=EntryMode.CurrentWorld || CampusReturn?.Invoke(id,false)!=true)return;
+            int token=detailGeneration;
+            TextAction(content,"CampusReturn",ref y,"回校内 · 尚余一次行动",()=>Guard(()=>
+            {
+                if(token!=detailGeneration || disposed || PopupOpen || model.Draft!=null || model.SelectedId!=id)return;
+                if(!CampusReturn(id,true))Notice(StoryMenuPolicy.Expired);
+            }));
+        }
+        private void DrawRoute(RectTransform content,ref float y)
+        {
+            var route=model.SelectedRoute;
+            if(route==null)
+            {
+                widgets.Paragraph(content,ref y,"NoSelection","未寻得这段主线",36,true);
+                TextAction(content,"ClearFilter",ref y,"清除搜索与筛选",()=>Guard(()=>{search.SetTextWithoutNotify("");ApplyFilter("",0,false);}));
+                PageNotice("");return;
+            }
+            var page=content;
+            bool picnic=InkOverviewEnabled && route.Mission=="S0211_01";
+            bool spar=InkOverviewEnabled && route.Mission=="S0212_01";
+            bool inn=InkOverviewEnabled && route.Mission=="S0018_02";
+            bool scarecrow=InkOverviewEnabled && route.Mission=="S0014_01";
+            bool pinball=InkOverviewEnabled && route.Mission=="S0032_01";
+            bool storyScene=inn || scarecrow || pinball || InkOverviewEnabled &&
+                (route.Mission=="M2007_02" || route.Mission=="M2008_01" || route.Mission=="M2008_02" || route.Mission=="S2300_01" || route.Mission=="S2902_01" || route.Mission=="S0213_01" || route.Mission=="S0206_01" || route.Mission=="S0207_01" || route.Mission=="S1306_01" || route.Mission=="S2500_01" || route.Mission=="S2500_02");
+            // 专门编排过人物的场面照旧。其余按出发点取景，同一任务从不同来路进入时保持年卷构图。
+            var scene=InkOverviewEnabled && !picnic && !spar && !storyScene
+                ?StorySceneIndex.Find(route.Mission)??StorySceneIndex.Find(route.Script):null;
+            bool illustrated=picnic || spar || storyScene || scene!=null;
+            bool beside=illustrated && page.rect.width>=700;
+            float artWidth=beside?page.rect.width*.50f:page.rect.width;
+            if(beside && scene!=null && model.RouteVariants.Length==1 && route.Flags.Count==0 &&
+                model.RouteDestination==null && page.rect.width>=1120)
+                artWidth=Mathf.Min(page.rect.width*.60f,page.rect.height*16f/9f);
+            float artHeight=artWidth*(storyScene || scene!=null?9f/16f:.66f);
+            if(beside)content=JournalWidgets.Box(page,"RouteText",new JournalBox(0,0,page.rect.width-artWidth-28,page.rect.height));
+            var destination=model.RouteDestination;
+            widgets.Paragraph(content,ref y,"Title",destination?.Title??route.Title,36,true);
+            if(destination!=null)widgets.Paragraph(content,ref y,"StartingRoute","从「"+route.Title+"」起",24);
+            widgets.Paragraph(content,ref y,"Time",BeaconDetailText.DateLine(route.DateCaption),24);
+            DrawCampusReturn(content,ref y,route.Id);
+            var variants=model.RouteVariants;
+            if(variants.Length==1 && route.Via.Length>0)
+                widgets.Paragraph(content,ref y,"Via",model.Routes.ViaCaption(route),24);
+            if(variants.Length>1)
+            {
+                widgets.Paragraph(content,ref y,"Ways",variants.Any(v=>v.CustomPremise.Length>0)?"选择前情":"选择来路",26,true);
+                var match=model.MatchedRoute;var generation=detailGeneration;
+                foreach(var variant in variants)
+                {
+                    var chosen=variant;var label=model.Routes.ViaCaption(variant);
+                    var button=TextAction(content,"Via",ref y,(variant==route?"已选 · ":variant==match?"所寻 · ":"")+label,()=>Guard(()=>
+                    {if(generation==detailGeneration && !PopupOpen && !returnReview && model.Draft==null && model.SelectedRoute?.Mission==chosen.Mission && model.Select(chosen.Id))
+                        {
+                            // 同一段换来路，返回时仍回到翻进来的那一页。
+                            if(returnBook!=null && returnBook.Destination==route.Id)returnBook.Destination=chosen.Id;
+                            if(model.ShowRouteIndex && chosen.TimeLabel!=route.TimeLabel)DrawIndex(keepScroll:true);
+                            DrawDetails(true);
+                        }
+                    }));
+                    button.GetComponent<JournalButtonFx>().SetCurrent(variant==route);
+                }
+            }
+            DrawRoutePresets(content,ref y,route,captionVisible:variants.Length>1 || route.Via.Length>0);
+            if(InkOverviewEnabled && model.AllowedEntryMode==EntryMode.NewRole && !string.IsNullOrEmpty(model.NewRoleIssue))
+            {
+                // 只提示新建人物缺少的前情。本局人物仍由实时状态判定。
+                inlineRoleIssue=model.NewRoleIssue;
+                var width=content.rect.width-32;
+                // 短句优先一行，长条件按正文大小折行，保留原文。
+                var message=BeaconDetailText.Prerequisite(inlineRoleIssue);
+                int size=Mathf.Clamp(Mathf.FloorToInt((width-6)/message.Length),24,27);
+                var reason=Text(content,"NewRoleCondition",new JournalBox(24,y+16,width,60),message,size,Cinnabar,false);
+                float height=JournalTypography.PreferredHeight(reason,width)+14;
+                reason.rectTransform.sizeDelta=new Vector2(width,height);
+                Block(content,"ConditionSeal",new JournalBox(0,y+20,6,height-10),Cinnabar);
+                y+=height+34;
+            }
+            if(illustrated)
+            {
+                var box=new JournalBox(beside?page.rect.width-artWidth:0,beside?0:y,artWidth,artHeight);
+                if(scene!=null)
+                {
+                    var panel=JournalWidgets.Box(page,"RouteLandscape",box);
+                    Landscape(panel.gameObject.AddComponent<NativePortraitLoader>(),panel,scene,box.Width,box.Height);
+                }
+                else if(storyScene)DrawStoryScene(page,box,route.Mission);
+                else if(picnic)DrawPicnic(page,box);
+                else DrawWoodenSword(page,box);
+                y=(beside?Mathf.Max(y,artHeight):y+artHeight)+12;
+            }
+            PageNotice("");
+        }
+        private static void DrawStoryScene(RectTransform page,JournalBox box,string mission)
+        {
+            bool inn=mission=="S0018_02",pinball=mission=="S0032_01";
+            bool creek=mission=="S0206_01";
+            var art=mission switch
+            {
+                "M2007_02"=>("JianglingGuesthouse","screen_guesthouse"),
+                "M2008_02"=>("MasterInquiry","screen_tang_mall"),
+                "M2008_01"=>("NangongHall","screen_mall_1"),
+                "S2300_01"=>("TangmenCourtyard","screen_center"),
+                "S2902_01"=>("ZhuChest","screen_guesthouse"),
+                "S0213_01"=>("YeFortress","screen_fortress_day"),
+                "S0018_02"=>("YeInn","screen_inn_1"),
+                "S0032_01"=>("PinballInvite","screen_center"),
+                "S0206_01"=>("YeCreek","screen_room"),
+                "S0207_01"=>("YeReunion","screen_room"),
+                "S1306_01"=>("SnowMeeting","screen_tang_mall"),
+                "S2500_01"=>("SnowInvitation","screen_kitchen"),
+                "S2500_02"=>("SnowMeal","screen_kitchen"),
+                "S2504_02_04"=>("SnowAcupoint","screen_snow_mountain_night"),
+                _=>("LanScarecrow","screen_farm1_dust")
+            };
+            var stage=JournalWidgets.Box(page,art.Item1,box);
+            stage.gameObject.AddComponent<UnityEngine.UI.RectMask2D>();
+            var loader=stage.gameObject.AddComponent<NativePortraitLoader>();
+            Landscape(loader,stage,art.Item2,box.Width,box.Height);
+            void PlayInView(System.Collections.IEnumerator beat)=>loader.Opening=WaitForView(beat);
+            System.Collections.IEnumerator WaitForView(System.Collections.IEnumerator beat)
+            {
+                // 详情可能才刚展开，先等布局与滚动位置确定。屏外的场景保留起势。
+                yield return null;
+                while(loader.Loaded<loader.Requested && loader.Failed==0)yield return null;
+                if(loader.Failed!=0)yield break;
+                var view=stage.GetComponentInParent<UnityEngine.UI.ScrollRect>()?.viewport;
+                while(view!=null && !view.rect.Contains(view.InverseTransformPoint(stage.TransformPoint(stage.rect.center))))yield return null;
+                yield return beat;
+            }
+            // 保留原立绘的透明边缘、纵横比和脚下基线。
+            RectTransform Actor(string name,string portrait,float center,float scale,bool flip,float light)
+            {
+                float height=box.Height*scale;
+                var holder=JournalWidgets.Box(stage,name,new JournalBox(center*box.Width,box.Height-height,0,height));
+                loader.Request(NativePortraitLoader.Prefix+portrait+".png",texture=>
+                {
+                    if(texture==null || holder==null)return;
+                    float width=height*texture.width/texture.height;
+                    var image=JournalWidgets.Box(holder,"Image",new JournalBox(-width/2,0,width,height)).gameObject.AddComponent<UnityEngine.UI.RawImage>();
+                    image.raycastTarget=false;image.texture=texture;image.color=new Color(light,light,light,1);
+                    if(flip)image.uvRect=new Rect(1,0,-1,1);
+                });
+                return holder;
+            }
+            RectTransform StageActor(string name,string portrait,int originalX,bool faceRight,float light=1)
+            {
+                var holder=Actor(name,portrait,.5f+originalX/1920f,1,faceRight,light);
+                holder.anchoredPosition+=Vector2.down*(box.Height*3/1080);
+                return holder;
+            }
+            if(mission=="S0207_01")
+            {
+                // 云裳已从左边闯到 L1。赵活听她问话，从下方 MB 起身至 M 回答。
+                var yun=StageActor("Yunshang","Girl2_葉雲裳/angry1",-681,true);
+                var zhao=StageActor("ZhaoHuo","Player_主角/nervous1",0,false,.5f);
+                var standing=zhao.anchoredPosition;
+                zhao.anchoredPosition+=Vector2.down*(box.Height*(2169.73f-1083)/1080);
+                PlayInView(AnswerYunshang());
+                return;
+
+                System.Collections.IEnumerator AnswerYunshang()
+                {
+                    yield return new WaitForSecondsRealtime(1);
+                    yield return StandingPortrait.WalkStage(zhao,zhao.anchoredPosition,standing,1);
+                    yun.GetComponentInChildren<UnityEngine.UI.RawImage>().color=new Color(.5f,.5f,.5f,1);
+                    zhao.GetComponentInChildren<UnityEngine.UI.RawImage>().color=Color.white;
+                }
+            }
+            if(mission=="S2902_01")
+            {
+                // 赵活问衣箱可有损失。小竹答罢「不……」，向右张望一秒，再转左向他靠近。
+                StageActor("ZhaoHuo","Player_主角/nervous1",-481,true,.5f);
+                var zhu=StageActor("YuZhu","Girl7_小竹/nervous1",481,false);
+                Texture2D nextFace=null;
+                loader.Request(NativePortraitLoader.Prefix+"Girl7_小竹/nervous3.png",texture=>nextFace=texture);
+                PlayInView(LookAndApproach());
+                return;
+
+                System.Collections.IEnumerator LookAndApproach()
+                {
+                    var face=zhu.GetComponentInChildren<UnityEngine.UI.RawImage>();
+                    yield return new WaitForEndOfFrame();
+                    face.uvRect=new Rect(1,0,-1,1);
+                    yield return new WaitForSecondsRealtime(1);
+                    face.uvRect=new Rect(0,0,1,1);
+                    var from=zhu.anchoredPosition;
+                    yield return StandingPortrait.WalkStage(zhu,from,new Vector2(box.Width*.5f,from.y),1);
+                    face.texture=nextFace;
+                }
+            }
+            if(mission=="M2008_02")
+            {
+                // ch4_1_1：二师兄从堂外进来。赵活原本朝着三师兄，此时转向二师兄问掌门的病情。
+                StageActor("ThirdBrother","Brother3/normal",481,false,.5f);
+                var second=StageActor("SecondBrother","Brother2/normal",-1920,true,.5f);
+                var zhao=StageActor("ZhaoHuo","Player_主角/normal",0,true,.5f);
+                Texture2D worried=null;
+                loader.Request(NativePortraitLoader.Prefix+"Player_主角/nervous1.png",texture=>worried=texture);
+                PlayInView(AskAfterMaster());
+                return;
+
+                System.Collections.IEnumerator AskAfterMaster()
+                {
+                    var start=second.anchoredPosition;
+                    yield return StandingPortrait.WalkStage(second,start,new Vector2(box.Width*(.5f-481f/1920),start.y),2);
+                    var face=zhao.GetComponentInChildren<UnityEngine.UI.RawImage>();
+                    face.uvRect=new Rect(0,0,1,1);
+                    face.texture=worried;
+                    face.color=Color.white;
+                }
+            }
+            if(mission=="M2008_01" || mission=="S2300_01")
+            {
+                // level2 中央站位的脚线在 1083，R2 距中央 481，SR 距中央 1920。
+                bool hall=mission=="M2008_01";
+                var moving=hall?StageActor("Attendant","Trainee_@@LOM:O_3_6_3_002:5112c8274e11fb095cfecd540839473b402ef0c5b7a322e6dbff7ee1a568189d@@/trainee2_normal",481,false):
+                    StageActor("ZhaoHuo","Player_主角/normal",0,false);
+                if(hall)StageActor("NangongShen","Special_102_南宮深/normal",0,false);
+                PlayInView(OpeningBeat());
+                return;
+
+                System.Collections.IEnumerator OpeningBeat()
+                {
+                    if(hall)
+                    {
+                        // ch3_7_1：南宫深留在中央，家丁转向右侧，一秒退到画外。
+                        yield return new WaitForEndOfFrame();
+                        moving.GetComponentInChildren<UnityEngine.UI.RawImage>().uvRect=new Rect(1,0,-1,1);
+                        var from=moving.anchoredPosition;
+                        yield return StandingPortrait.WalkStage(moving,from,new Vector2(box.Width*1.5f,from.y),1);
+                    }
+                    else
+                    {
+                        // S2300_01：赵活扫院，半秒后转身；小竹是否进场取决于本局。
+                        yield return new WaitForSecondsRealtime(.5f);
+                        moving.GetComponentInChildren<UnityEngine.UI.RawImage>().uvRect=new Rect(1,0,-1,1);
+                    }
+                }
+            }
+            if(mission=="M2007_02")
+            {
+                // ch3_2_1 开头：雨中的客舍，赵活两秒从左入中，面向右方。
+                var actor=Actor("ZhaoHuo","Player_主角/normal",-.5f,1,true,1);
+                PlayInView(EnterCenter(actor));
+                return;
+            }
+            if(mission=="S0213_01")
+            {
+                // 外堡赴约：从 SR 走到中央，用两秒。向右张望一秒，再转回左边。
+                var actor=Actor("ZhaoHuo","Player_主角/normal",1.5f,1,false,1);
+                PlayInView(LookAround());
+                return;
+
+                System.Collections.IEnumerator LookAround()
+                {
+                    yield return EnterCenter(actor);
+                    var portrait=actor.GetComponentInChildren<UnityEngine.UI.RawImage>();
+                    if(portrait==null || loader.Failed>0)yield break;
+                    portrait.uvRect=new Rect(1,0,-1,1);
+                    yield return new WaitForSecondsRealtime(1);
+                    portrait.uvRect=new Rect(0,0,1,1);
+                }
+            }
+            if(mission=="S2504_02_04")
+            {
+                // 冰川拂穴手：原版 1920 画宽，赵活留在 L2，师父从 R2 向 L3 迈一步，再退回原处。
+                Actor("ZhaoHuo","Player_主角/nervous3",.5f-481f/1920,1,true,.65f);
+                var teacher=Actor("XiahouLan","Girl6_小蘭/normal",.5f+481f/1920,1,false,1);
+                PlayInView(TouchAcupoint());
+                return;
+
+                System.Collections.IEnumerator TouchAcupoint()
+                {
+                    yield return new WaitForSecondsRealtime(.65f);
+                    var start=teacher.anchoredPosition;
+                    var close=new Vector2(box.Width*(.5f-281f/1920),start.y);
+                    yield return StandingPortrait.WalkStage(teacher,start,close,1);
+                    yield return new WaitForSecondsRealtime(1);
+                    yield return StandingPortrait.WalkStage(teacher,close,start,1);
+                }
+            }
+            if(mission=="S1306_01")
+            {
+                // 三师兄听赵活辞行。原版让两人在厅中左右同时淡入。
+                var zhao=Actor("ZhaoHuo","Player_主角/nervous1",.25f,1,true,1);
+                var senior=Actor("ThirdBrother","Brother3/normal",.75f,1,false,.65f);
+                var left=zhao.gameObject.AddComponent<CanvasGroup>();
+                var right=senior.gameObject.AddComponent<CanvasGroup>();
+                left.alpha=0;right.alpha=0;
+                PlayInView(MeetingFade());
+                return;
+
+                System.Collections.IEnumerator MeetingFade()
+                {
+                    float start=Time.unscaledTime;
+                    while(left.alpha<1)
+                    {
+                        left.alpha=Mathf.Clamp01(Time.unscaledTime-start);right.alpha=left.alpha;
+                        yield return null;
+                    }
+                }
+            }
+            if(mission=="S2500_01")
+            {
+                // 师父在画外传音。赵活听见，转身应她。
+                var zhao=Actor("ZhaoHuo","Player_主角/normal",.25f,1,false,.6f);
+                Texture2D startled=null,smile=null;
+                loader.Request(NativePortraitLoader.Prefix+"Player_主角/nervous1.png",t=>startled=t);
+                loader.Request(NativePortraitLoader.Prefix+"Player_主角/laugh1.png",t=>smile=t);
+                PlayInView(HearMaster());
+                return;
+
+                System.Collections.IEnumerator HearMaster()
+                {
+                    yield return new WaitForSecondsRealtime(1.5f);
+                    var face=zhao.GetComponentInChildren<UnityEngine.UI.RawImage>();
+                    face.uvRect=new Rect(1,0,-1,1);
+                    face.color=Color.white;
+                    face.texture=startled;
+                    yield return new WaitForSecondsRealtime(1);
+                    face.texture=smile;
+                }
+            }
+            if(mission=="S2500_02")
+            {
+                // 灶房里火开大了。赵活先被烫到，又惦记着给师父送饭。
+                var zhao=Actor("ZhaoHuo","Player_主角/shock",.25f,1,false,1);
+                Texture2D worried=null;
+                loader.Request(NativePortraitLoader.Prefix+"Player_主角/nervous1.png",texture=>worried=texture);
+                PlayInView(MindTheStove());
+                return;
+
+                System.Collections.IEnumerator MindTheStove()
+                {
+                    yield return new WaitForSecondsRealtime(1.4f);
+                    zhao.GetComponentInChildren<UnityEngine.UI.RawImage>().texture=worried;
+                }
+            }
+            if(creek)
+            {
+                // 弟子房。赵活走到房中，云裳从左侧赶来，开口嚷着要玩。
+                var zhao=Actor("ZhaoHuo","Player_主角/normal",-.5f,1,true,1);
+                var yunshang=Actor("Yunshang","Girl2_葉雲裳/normal",-.5f,1,true,1);
+                Texture2D speaking=null;
+                loader.Request(NativePortraitLoader.Prefix+"Girl2_葉雲裳/angry1.png",texture=>speaking=texture);
+                PlayInView(InviteToCreek());
+                return;
+
+                System.Collections.IEnumerator InviteToCreek()
+                {
+                    var origin=zhao.anchoredPosition;
+                    yield return StandingPortrait.WalkStage(zhao,origin,new Vector2(box.Width*.5f,origin.y),2);
+                    yield return new WaitForSecondsRealtime(.8f);
+                    origin=yunshang.anchoredPosition;
+                    yield return StandingPortrait.WalkStage(yunshang,origin,new Vector2(box.Width*.25f,origin.y),1);
+                    yunshang.GetComponentInChildren<UnityEngine.UI.RawImage>().texture=speaking;
+                    zhao.GetComponentInChildren<UnityEngine.UI.RawImage>().color=new Color(.65f,.65f,.65f,1);
+                }
+            }
+            if(!inn)
+            {
+                // S0014_01_01：去田里找衣裳，赵活独自从右侧走至中央，尚无人现身。
+                // S0032_01 开场四师兄先独自从右侧到中央，左右张望，随后才招呼其他人。
+                var actor=pinball?Actor("FourthBrother","Brother4/normal",1.25f,1,false,1):
+                    Actor("ZhaoHuo","Player_主角/normal",1.25f,1,false,1);
+                PlayInView(EnterCenter(actor));
+                return;
+            }
+            Actor("RedRanger","Ranger_路人俠A/ranger_A_2_normal",.50f,.94f,true,.68f);
+            Actor("BlueRanger","Ranger_路人俠A/ranger_A_1_normal",.64f,.72f,false,.68f);
+            Actor("LeftFighter","Artist_@@LOM:O_Section_01_Free_06_03_02_002:ef9a4c159065cd68f82fcda89e3f38e0d0fa15ab742d2c05968f7f47010045cd@@/artist1_normal",.36f,.95f,true,.67f);
+            Actor("RightFighter","Artist_@@LOM:O_Section_01_Free_06_03_02_002:ef9a4c159065cd68f82fcda89e3f38e0d0fa15ab742d2c05968f7f47010045cd@@/artist2_normal",.75f,.95f,false,.67f);
+            var player=Actor("ZhaoHuo","Player_主角/normal",1.25f,1,false,.85f);
+            var waiter=Actor("Waiter","Waiter_店小二/normal",.145f,1,true,1);
+            PlayInView(InnEntrance());
+
+            System.Collections.IEnumerator EnterCenter(RectTransform actor)
+            {
+                var from=actor.anchoredPosition;
+                yield return StandingPortrait.WalkStage(actor,from,new Vector2(box.Width*.5f,from.y),pinball?1:2);
+                if(!pinball)yield break;
+                var portrait=actor.GetComponentInChildren<UnityEngine.UI.RawImage>();
+                portrait.uvRect=new Rect(1,0,-1,1);
+                yield return new WaitForSecondsRealtime(1);
+                portrait.uvRect=new Rect(0,0,1,1);
+                yield return new WaitForSecondsRealtime(1);
+                portrait.uvRect=new Rect(1,0,-1,1);
+            }
+            System.Collections.IEnumerator InnEntrance()
+            {
+                yield return new WaitForSecondsRealtime(1.2f);
+                var origin=player.anchoredPosition;
+                var to=new Vector2(box.Width*.90f,origin.y);
+                yield return StandingPortrait.WalkStage(player,origin,to,1);
+                yield return new WaitForSecondsRealtime(.7f);
+                origin=waiter.anchoredPosition;
+                yield return StandingPortrait.WalkStage(waiter,origin,new Vector2(box.Width*.50f,origin.y),3);
+            }
+        }
+        // 原版 S0211_01 的房中一幕：默铃立在房内，云裳笑着从左侧走近，用时一秒。
+        private void DrawPicnic(RectTransform content,JournalBox box)
+        {
+            var stage=JournalWidgets.Box(content,"YePicnic",box);
+            stage.gameObject.AddComponent<UnityEngine.UI.RectMask2D>();
+            var loader=stage.gameObject.AddComponent<NativePortraitLoader>();
+            Landscape(loader,stage,"screen_room",box.Width,box.Height);
+            void Actor(string folder,string expression,float left,float width,bool enters)
+            {
+                var holder=JournalWidgets.Box(stage,enters?"Yunshang":"Moling",new JournalBox(left,0,width,box.Height));
+                loader.Request(NativePortraitLoader.Prefix+folder+"/"+expression+".png",texture=>
+                {
+                    if(texture==null || holder==null)return;
+                    var image=JournalWidgets.Box(holder,"Image",new JournalBox(0,0,width,box.Height)).gameObject.AddComponent<StandingPortrait>();
+                    image.Pose(texture,PortraitBounds[folder],width,box.Height,false,true,false);
+                    if(enters)
+                    {
+                        // 原画朝左；房中云裳从画面左边走向默铃，原版令她朝右。
+                        var uv=image.uvRect;
+                        image.uvRect=new Rect(uv.xMax,uv.y,-uv.width,uv.height);
+                        image.EnterFromLeft(holder);
+                    }
+                });
+            }
+            Actor("Sister","normal",box.Width*.47f,box.Width*.48f,false);
+            Actor("Girl2_葉雲裳","laugh1",box.Width*.06f,box.Width*.49f,true);
+        }
+        // S0212_01：云裳从右侧走近，亮出哥哥削的木剑，随后退回原位。
+        private void DrawWoodenSword(RectTransform page,JournalBox box)
+        {
+            var stage=JournalWidgets.Box(page,"YeSpar",box);
+            stage.gameObject.AddComponent<UnityEngine.UI.RectMask2D>();
+            var loader=stage.gameObject.AddComponent<NativePortraitLoader>();
+            Landscape(loader,stage,"screen_mountain1_dust",box.Width,box.Height);
+            var brother=JournalWidgets.Box(stage,"Yunzhou",new JournalBox(box.Width*.04f,0,box.Width*.5f,box.Height));
+            var sister=JournalWidgets.Box(stage,"Yunshang",new JournalBox(box.Width*.54f,0,box.Width*.44f,box.Height));
+            var sword=JournalWidgets.Box(stage,"WoodenSword",new JournalBox(box.Width*.32f,box.Height*.53f,box.Width*.31f,box.Width*.31f*300/312))
+                .gameObject.AddComponent<UnityEngine.UI.RawImage>();
+            sword.raycastTarget=false;sword.enabled=false;
+            loader.Request("pic_wood_sword_003",t=>{if(sword!=null)sword.texture=t;});
+            Actor(brother,"Special_003_葉雲舟","nervous3",true);
+            Actor(sister,"Girl2_葉雲裳","normal",false);
+            void Actor(RectTransform holder,string folder,string expression,bool isBrother)
+            {
+                loader.Request(NativePortraitLoader.Prefix+folder+"/"+expression+".png",texture=>
+                {
+                    if(texture==null || holder==null)return;
+                    var image=JournalWidgets.Box(holder,"Image",new JournalBox(0,0,holder.rect.width,box.Height)).gameObject.AddComponent<StandingPortrait>();
+                    image.Pose(texture,PortraitBounds[folder],holder.rect.width,box.Height,false,isBrother,false);
+                    if(isBrother)
+                    {
+                        var uv=image.uvRect;image.uvRect=new Rect(uv.xMax,uv.y,-uv.width,uv.height);
+                    }
+                    else image.ShowWoodenSword(holder,box.Width*.16f,sword);
+                });
+            }
+        }
+        private void DrawRoutePresets(RectTransform content,ref float y,RouteJumpEntry route,bool captionVisible=false)
+        {
+            var notes=route.Flags.Select(f=>f.Note).Where(note=>!captionVisible || note!=route.CustomPremise).Distinct().ToArray();
+            if(notes.Length>0)widgets.Paragraph(content,ref y,"PresetTitle","前情",26,true);
+            foreach(var note in notes)widgets.Paragraph(content,ref y,"Preset","· "+note,24);
+            // 通用备注重复了来路和日期；有额外条件的备注仍显示。
+            var origin=route.Via.Length>0?"从「"+route.ViaTitle+"」来。":route.Mission=="M0001"?"从故事开端进入。":"从本段起。";
+            var generic=origin+"故事时点："+route.TimeLabel+"。";
+            if(route.Id=="route:M2009_01@M2007_03")
+                widgets.Paragraph(content,ref y,"TempleDate","若要回山报信，须在二年八月中旬赶到正心堂。",24);
+            if(route.Id=="route:M0003@M0002" && model.ShowSpoilers)
+                widgets.Paragraph(content,ref y,"Awakening","若选「@@LOM:O_1_2_4_003~3~8:f0872265e0ef7d8261e2262aa2e1febb40fad5a20554844574b1182a96796f4c@@」，一觉醒来，已是第三年十一月。",24);
+            if(route.Id=="route:M2007_03@M2007_01")
+                widgets.Paragraph(content,ref y,"TempleStay",model.RouteDestination?.Id=="tangmen-study-temple"
+                    ?"离家那晚选「住破庙」。二年八月中旬，庙里另有一场风波。"
+                    :Lodging?.Hint(model.ShowSpoilers)??"二年八月，客栈的风波在上旬，破庙的在中旬。",24);
+            if(route.Note!=generic)widgets.Paragraph(content,ref y,"RouteNote",route.Note,24);
+        }
+    }
+}

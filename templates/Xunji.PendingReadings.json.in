@@ -1,0 +1,294 @@
+{
+ "schema": 1,
+ "scope": "pending-character-reading",
+ "build": "27412509",
+ "runtimeAccepted": false,
+ "items": [
+  {
+   "id": "wei-alliance-counsel",
+   "characterId": "girl8",
+   "eventId": "tangmen-fate",
+   "detailId": "fate-wei-counsel",
+   "script": "ch7_3_2_6",
+   "sourceHash": "cf665634f28ab1114d6c95df6e4bc238281b8fbca688d16137e5d9a9d41fc043",
+   "kind": "common-dialogue",
+   "entryAllowed": false,
+   "title": "小菊献策",
+   "premise": "魏菊在唐门，心相高于二十，集思广益时可去找她。听过她的上策，议事时便可提议结盟。",
+   "speech": [
+    {
+     "key": "D_7_3_2_6_010",
+     "text": "@@LOM:D_7_3_2_6_010:e8f6ded9a7072d5145c31ff59935e742535758f9bbd135e2ffa89889a5ab6899@@"
+    },
+    {
+     "key": "D_7_3_2_6_013",
+     "text": "@@LOM:D_7_3_2_6_013:06b1bba128fd99ad2595fab4d0c0e1a669ee75473ea2f188deb5ba937fd1a5ea@@"
+    }
+   ]
+  },
+  {
+   "id": "wei-before-meeting",
+   "characterId": "girl8",
+   "eventId": "tangmen-fate",
+   "detailId": "fate-call",
+   "script": "ch7_2_1",
+   "sourceHash": "8afe70b8f7a48d84feca9c3bbae43e43dd606d3a7f9b1df2a5d4c75c7ea70d4e",
+   "kind": "common-dialogue",
+   "entryAllowed": false,
+   "title": "正心堂旁听",
+   "speech": [
+    {
+     "key": "D_7_2_1_019",
+     "text": "@@LOM:D_7_2_1_019:c619ec22fb0853343d6becb1ec7e4bccbe2a5ba684b140824407e35609939338@@"
+    },
+    {
+     "key": "D_7_2_1_022",
+     "text": "@@LOM:D_7_2_1_022:9f2820aca4143c24e2b2347b955f9373b1e70079089302ed83958568d99ce37f@@"
+    }
+   ]
+  },
+  {
+   "id": "shangguan-before-meeting",
+   "characterId": "girl9",
+   "eventId": "tangmen-fate",
+   "detailId": "fate-call",
+   "script": "ch7_2_1",
+   "sourceHash": "8afe70b8f7a48d84feca9c3bbae43e43dd606d3a7f9b1df2a5d4c75c7ea70d4e",
+   "kind": "common-dialogue",
+   "entryAllowed": false,
+   "title": "赴会前整衣",
+   "speech": [
+    {
+     "key": "D_7_2_1_003",
+     "text": "@@LOM:D_7_2_1_003:6371ee4132cbe223d197fe93517e3912b0d0141564cd62baef5b634a8e8ababe@@"
+    },
+    {
+     "key": "D_7_2_1_004",
+     "text": "@@LOM:D_7_2_1_004:75fea503a1385b3c563fb99625dee58d6e6a020410a24fc1ada4cb39e10d9019@@"
+    }
+   ]
+  },
+  {
+   "id": "wei-jiangling",
+   "characterId": "girl8",
+   "eventId": "jiangling-journey",
+   "detailId": "jiangling-lan-farewell",
+   "script": "ch3_2_2",
+   "sourceHash": "1671f471442607e20de4c1a5b66402eb3b33fb2ba738ff5269b94520545db0e9",
+   "kind": "common-dialogue",
+   "entryAllowed": false,
+   "title": "议江陵守军",
+   "speech": [
+    {
+     "key": "D_3_2_2_039",
+     "text": "@@LOM:D_3_2_2_039:34b2c61147d63797032279cc780dd3720d76cbed202b674b4a30d4e83fdc20b6@@"
+    }
+   ]
+  },
+  {
+   "id": "wei-greet-master",
+   "characterId": "girl8",
+   "eventId": "sister-marriage",
+   "detailId": "mei-rescue-turn",
+   "script": "ch5_6_6_4",
+   "sourceHash": "a5ba1fbd7e4167d9699b213ee19b4ebda0de2148d0ce1cd0d952950747bc184e",
+   "kind": "common-dialogue",
+   "entryAllowed": false,
+   "title": "迎掌派人",
+   "speech": [
+    {
+     "key": "D_5_6_6_4_026",
+     "text": "@@LOM:D_5_6_6_4_026:58e1548157da2a7b0bd6074e903195a6269c7e418e03daa7b098392f9764e583@@"
+    }
+   ]
+  },
+  {
+   "id": "wei-amnesty",
+   "characterId": "girl8",
+   "eventId": "sister-marriage",
+   "detailId": "meizhu-vows",
+   "script": "ch5_6_8_3_6",
+   "sourceHash": "82dc10b48843fde91dd8283d52f180d9cb56793e6d8740a62fae42fc301561a1",
+   "kind": "common-dialogue",
+   "entryAllowed": false,
+   "title": "请赦崆峒门人",
+   "speech": [
+    {
+     "key": "D_5_6_8_3_6_102",
+     "text": "@@LOM:D_5_6_8_3_6_102:e1f2753b4d14238f9826d2cb06a0c17a36cc14e0f59d7b2ef3f04d289779cc92@@"
+    }
+   ]
+  },
+  {
+   "id": "wei-proclamation",
+   "characterId": "girl8",
+   "eventId": "tangmen-fate",
+   "detailId": "fate-response",
+   "script": "ch7_3_1",
+   "sourceHash": "6bea95f4032e0aad7b03137647d827a4cf619ec1fe8a0c15ce9575dec8ffb5d7",
+   "kind": "common-dialogue",
+   "entryAllowed": false,
+   "title": "为赵郎分忧",
+   "speech": [
+    {
+     "key": "D_7_3_1_012",
+     "text": "@@LOM:D_7_3_1_012:20179c47571beecc2caddd8a34138e474f198041a59946c06e4f8d70641824c8@@"
+    }
+   ]
+  },
+  {
+   "id": "wei-reinforcement",
+   "characterId": "girl8",
+   "eventId": "west-congress",
+   "detailId": "west-proclamation",
+   "script": "ch7_5_3_1",
+   "sourceHash": "19820933afe3b70e6c03ba50e9d083241c535a53657d2c531c64b2f5e386dc59",
+   "kind": "common-dialogue",
+   "entryAllowed": false,
+   "title": "崆峒待援",
+   "speech": [
+    {
+     "key": "D_7_5_3_1_112",
+     "text": "@@LOM:D_7_5_3_1_112:88f76a3514ffe359fff89a2043ec6211fb6dc49d8ccca9263e8f0abe74728fc6@@"
+    }
+   ]
+  },
+  {
+   "id": "wei-stands-by-zhao",
+   "characterId": "girl8",
+   "eventId": "tangmen-battle",
+   "detailId": "battle-allies",
+   "script": "ch8_1_1_1",
+   "sourceHash": "e9f204afd542dcae9b35e1d2536346c5d7e2eb5934a728a87bf308451ebbd634",
+   "kind": "common-dialogue",
+   "entryAllowed": false,
+   "title": "战前明心",
+   "speech": [
+    {
+     "key": "D_8_1_1_1_174",
+     "text": "@@LOM:D_8_1_1_1_174:28d34dcc1179e46a9ae47aec619cf734f3f9679f155d45d4e38e5757e57f106d@@"
+    }
+   ]
+  },
+  {
+   "id": "wei-huolong",
+   "characterId": "girl8",
+   "eventId": "tangmen-battle",
+   "detailId": "three-postwar",
+   "script": "ch8_8_1",
+   "sourceHash": "29ed110c559dad275a15d808e8e66360c181c2ba94e71f3a16579859fea7d6e0",
+   "kind": "common-dialogue",
+   "entryAllowed": false,
+   "title": "魏菊谏火龙",
+   "speech": [
+    {
+     "key": "D_8_8_1_195",
+     "text": "@@LOM:D_8_8_1_195:2bfdbe4dc2b0fbbcf140a805bd8d4c4b5a7e6b82c10264721f70ebbf9e5fec35@@"
+    }
+   ]
+  },
+  {
+   "id": "shangguan-visits",
+   "characterId": "girl9",
+   "eventId": "tangmen-civil-war",
+   "detailId": "civil-war-start",
+   "script": "ch4_3_1",
+   "sourceHash": "93e681775e866950c08f4cc1435c9613e50b4870e4e063e1ed16970cacae007a",
+   "kind": "common-dialogue",
+   "entryAllowed": false,
+   "title": "拜见唐世伯",
+   "speech": [
+    {
+     "key": "D_4_3_1_046",
+     "text": "@@LOM:D_4_3_1_046:a194ba41006b8620512b0a1df748ac04b803d475aa13ee5cce7a023fc8604fc1@@"
+    }
+   ]
+  },
+  {
+   "id": "shangguan-proclamation",
+   "characterId": "girl9",
+   "eventId": "tangmen-fate",
+   "detailId": "fate-response",
+   "script": "ch7_3_1",
+   "sourceHash": "6bea95f4032e0aad7b03137647d827a4cf619ec1fe8a0c15ce9575dec8ffb5d7",
+   "kind": "common-dialogue",
+   "entryAllowed": false,
+   "title": "问起檄文",
+   "speech": [
+    {
+     "key": "D_7_3_1_001",
+     "text": "@@LOM:D_7_3_1_001:ad3ffd0db40c94c7b74ba0e9054005b934ef9596b40e3f671a67bc911b223a01@@"
+    }
+   ]
+  },
+  {
+   "id": "shangguan-letter",
+   "characterId": "girl9",
+   "eventId": "west-congress",
+   "detailId": "west-proclamation",
+   "script": "ch7_5_3_1",
+   "sourceHash": "19820933afe3b70e6c03ba50e9d083241c535a53657d2c531c64b2f5e386dc59",
+   "kind": "common-dialogue",
+   "entryAllowed": false,
+   "title": "修书邀魏菊",
+   "premise": "西武林盟议事时，赵活未任@@LOM:O_8_7_2_1_002:0e64785cfe6f8db2b6839c27089040e99223930259d694c1a554731a12c04adf@@，@@LOM:O_4_8_6_001:5a22df25a971fedd4bbaf3774a1ea758caa62fa26d368ae1789e90b3caf0081b@@已死，上官萤的感情线已开启，她才会提笔邀魏菊。",
+   "speech": [
+    {
+     "key": "D_7_5_3_1_117",
+     "text": "@@LOM:D_7_5_3_1_117:5d93ff8550b8e36efbfc3f92ffe14f3edd1c3d38c739b0f74958ac0f6303e4ab@@"
+    }
+   ]
+  },
+  {
+   "id": "shangguan-stays",
+   "characterId": "girl9",
+   "eventId": "tangmen-battle",
+   "detailId": "battle-allies",
+   "script": "ch8_1_1_1",
+   "sourceHash": "e9f204afd542dcae9b35e1d2536346c5d7e2eb5934a728a87bf308451ebbd634",
+   "kind": "common-dialogue",
+   "entryAllowed": false,
+   "title": "战前去留",
+   "speech": [
+    {
+     "key": "D_8_1_1_1_269",
+     "text": "@@LOM:D_8_1_1_1_269:2151b1dea72cf7650139a3f12e07dbecf8b9948bc7b5f3fe1d919c145197f9b2@@"
+    }
+   ]
+  },
+  {
+   "id": "shangguan-battle",
+   "characterId": "girl9",
+   "eventId": "tangmen-battle",
+   "detailId": "battle-after",
+   "script": "ch8_1_1_2",
+   "sourceHash": "02de1285570949f0fe966c752dc62f9a908a6fb6f7b852fc20959069c9121897",
+   "kind": "common-dialogue",
+   "entryAllowed": false,
+   "title": "临阵应战",
+   "speech": [
+    {
+     "key": "D_8_1_1_2_059",
+     "text": "@@LOM:D_8_1_1_2_059:41459107bbc231111c2b478c2131731d91a0edb975d52d7f842a96d215c013fd@@"
+    }
+   ]
+  },
+  {
+   "id": "shangguan-after-battle",
+   "characterId": "girl9",
+   "eventId": "tangmen-battle",
+   "detailId": "ye-battle-ending",
+   "script": "ch8_2_5_9",
+   "sourceHash": "9025a952223fc09d5e767fc2cd68d6f2d2f0aaacd203bed8576d8eac4f230d38",
+   "kind": "common-dialogue",
+   "entryAllowed": false,
+   "title": "战后强忍泪意",
+   "speech": [
+    {
+     "key": "D_8_2_5_9_035",
+     "text": "@@LOM:D_8_2_5_9_035:96ac50b0f77fc00901970250e60487467bae7e7e7fca2aded1849dfe70744f82@@"
+    }
+   ]
+  }
+ ]
+}

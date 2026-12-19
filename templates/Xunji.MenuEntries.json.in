@@ -1,0 +1,167 @@
+{
+ "schema": 1,
+ "scope": "isolated-menu-entry-contracts",
+ "build": "27412509",
+ "runtimeAccepted": false,
+ "entries": [
+  {
+   "eventId": "nangong-birthday",
+   "script": "ch2_2_1",
+   "title": "南宫祝寿大会 · 唐门家会",
+   "scriptHash": "011e47e3234467855147f7838c266c75733ab15c240fb5117281b2a547156210",
+   "source": "FreeStable",
+   "return": "FreeStable",
+   "note": "从唐门家会商议贺寿开始。"
+  },
+  {
+   "eventId": "sister-marriage",
+   "script": "ch5_2_1",
+   "title": "小师妹招亲 · 议事开场",
+   "scriptHash": "588c590f8b82e99ad8af4fe11614d4b849540f67d18be9a98fb026cbc6611f6b",
+   "source": "FreeStable",
+   "return": "FreeStable",
+   "note": "从代掌门召人议事开始。能否出言抗议，要看你此时的心意。"
+  },
+  {
+   "eventId": "tangmen-exam",
+   "script": "ch1_2_1",
+   "title": "唐门段考 · 校场开场",
+   "scriptHash": "8629a0f05c510033479ec16ef036891d0144f3212e76366a33d15db659d355c2",
+   "source": "FreeStable",
+   "return": "FreeStable",
+   "note": "掌门一声令下，校场开考。"
+  },
+  {
+   "eventId": "kongtong-study",
+   "script": "ch2_3_2",
+   "title": "崆峒留学 · 商议留学",
+   "scriptHash": "a111e12f5fa44e9826119e73ea8b7695b3d915f2fc63fdb6f92c525d4406e53d",
+   "source": "FreeStable",
+   "return": "FreeStable",
+   "note": "掌门召集弟子，商@@LOM:D_2_3_2_001~4~9:5631c3460cf1f4e4f46ea1fd4d1abb264970f8154a4aaa5c0ea48373d4d4642d@@的留学之事。"
+  },
+  {
+   "eventId": "tangmen-study",
+   "script": "ch2_4_1",
+   "title": "唐门留学与离家",
+   "scriptHash": "811a91092fa545821c1e841acb6bb5d891ca8371910ad9a302da3d948347455f",
+   "source": "FreeStable",
+   "return": "FreeStable",
+   "note": "你端着早膳经过练武场，三师兄叫住了你。"
+  },
+  {
+   "eventId": "qingcheng-journey",
+   "script": "ch3_1_2_1",
+   "title": "青城之行",
+   "scriptHash": "4837752f79431823c4fec5e7aa2d482d40561c7d9fca2a1871a10bab2d3cc207",
+   "source": "FreeStable",
+   "return": "FreeStable",
+   "note": "从旱天雷响起的那一段开始。"
+  },
+  {
+   "eventId": "martial-congress",
+   "script": "ch6_4_4_1",
+   "title": "@@LOM:O_6_2_2_Break_01_001:9c65ff99d86850548ac4bf55c16106c16cdffb08908dc01b4fecd53aa1c49ba0@@",
+   "scriptHash": "fdbb04013705c879580a6612ca545a7b63677e885269f71a5483670c2339cd4f",
+   "source": "FreeStable",
+   "return": "FreeStable",
+   "note": "离@@LOM:O_6_2_2_Break_01_001:9c65ff99d86850548ac4bf55c16106c16cdffb08908dc01b4fecd53aa1c49ba0@@还有两日。"
+  },
+  {
+   "eventId": "tangmen-fate",
+   "script": "ch7_2_1",
+   "title": "唐门存亡议事",
+   "scriptHash": "8afe70b8f7a48d84feca9c3bbae43e43dd606d3a7f9b1df2a5d4c75c7ea70d4e",
+   "source": "FreeStable",
+   "return": "FreeStable",
+   "note": "代掌门遣人来请你，正心堂议事就缺你一席。"
+  }
+ ],
+ "unavailable": [],
+ "routeLinks": [
+  {
+   "eventId": "tangmen-battle",
+   "routes": [
+    "route:M6002_02@M6001_03",
+    "route:M6003_04@M6003_03",
+    "route:M7002_01@M6003_04"
+   ]
+  },
+  {
+   "eventId": "jiangling-journey",
+   "routes": [
+    "route:M2007_02@M2006_03"
+   ]
+  },
+  {
+   "eventId": "tangmen-civil-war",
+   "routes": [
+    "route:M3001_01@M2008_02",
+    "route:M3002_01@M3001_01",
+    "route:M3002_01@M3001_02",
+    "route:M3002_01@M3001_03"
+   ]
+  },
+  {
+   "eventId": "woyungang-lantern",
+   "routes": [
+    "route:M3003_01@M3002_01"
+   ]
+  },
+  {
+   "eventId": "west-congress",
+   "routes": [
+    "route:M6003_02@M6003_01",
+    "route:M6003_01_01",
+    "route:M6004_01_01",
+    "route:M6004_02_01",
+    "route:M6004_03_01",
+    "route:M6004_04_01",
+    "route:M6004_05_01",
+    "route:M6002_02@M6001_03",
+    "route:M6003_04@M6003_03"
+   ]
+  },
+  {
+   "eventId": "rain-encounter",
+   "routes": [
+    "route:S0017_01"
+   ]
+  },
+  {
+   "eventId": "snow-journey",
+   "routes": [
+    "route:S2500_01",
+    "route:S1306_01"
+   ]
+  },
+  {
+   "eventId": "ye-tangmen",
+   "routes": [
+    "route:S0210_01",
+    "route:S0211_01",
+    "route:S0212_01"
+   ]
+  },
+  {
+   "eventId": "ye-treatment",
+   "routes": [
+    "route:S0204_01",
+    "route:S0209_01"
+   ]
+  },
+  {
+   "eventId": "kongtong-meizhu",
+   "routes": [
+    "route:S2310_01",
+    "route:S2913_01"
+   ]
+  },
+  {
+   "eventId": "zhu-homecoming",
+   "routes": [
+    "route:S2901_01"
+   ]
+  }
+ ]
+}

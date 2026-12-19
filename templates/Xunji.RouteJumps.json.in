@@ -1,0 +1,2070 @@
+{
+ "schema": 1,
+ "scope": "isolated-route-jump-presets",
+ "build": "27412509",
+ "runtimeAccepted": false,
+ "entries": [
+  {
+   "id": "route:M0001",
+   "mission": "M0001",
+   "title": "开局",
+   "via": "",
+   "viaTitle": "",
+   "script": "ch1_1_break",
+   "scriptHash": "f5ae217e05141cb86499243687d6a72a33178830d9add8e219e3a55251d095ed",
+   "year": 1,
+   "month": 4,
+   "stage": 1,
+   "flags": [],
+   "note": "从故事开端进入。故事时点：第1年4月上旬。"
+  },
+  {
+   "id": "route:M0002@M0001",
+   "mission": "M0002",
+   "title": "唐门段考",
+   "via": "M0001",
+   "viaTitle": "开局",
+   "script": "ch1_2_1",
+   "scriptHash": "8629a0f05c510033479ec16ef036891d0144f3212e76366a33d15db659d355c2",
+   "year": 1,
+   "month": 5,
+   "stage": 3,
+   "flags": [],
+   "note": "从「开局」来。故事时点：第1年5月下旬。"
+  },
+  {
+   "id": "route:M0003@M0002",
+   "mission": "M0003",
+   "title": "召唤",
+   "via": "M0002",
+   "viaTitle": "唐门段考",
+   "script": "ch1_1_1",
+   "scriptHash": "67d4af10a267b6714b1b33f683d52b83c691c438e63aeebbf13835a2651e2013",
+   "year": 1,
+   "month": 6,
+   "stage": 1,
+   "flags": [],
+   "note": "从「唐门段考」来。故事时点：第1年6月上旬。"
+  },
+  {
+   "id": "route:M2000_01@M0003",
+   "mission": "M2000_01",
+   "title": "@@LOM:P_Party_01:cdb0d6d654ea1b04287011aa1285b650e84bcd47c2110a5414f45b733ed0e0ae@@ · 事前议事",
+   "via": "M0003",
+   "viaTitle": "召唤",
+   "script": "ch2_2_1",
+   "scriptHash": "011e47e3234467855147f7838c266c75733ab15c240fb5117281b2a547156210",
+   "year": 1,
+   "month": 10,
+   "stage": 1,
+   "flags": [],
+   "note": "从「召唤」来。故事时点：第1年10月上旬。"
+  },
+  {
+   "id": "route:M2003_01@M2000_01",
+   "mission": "M2003_01",
+   "title": "谭霸刀",
+   "via": "M2000_01",
+   "viaTitle": "@@LOM:P_Party_01:cdb0d6d654ea1b04287011aa1285b650e84bcd47c2110a5414f45b733ed0e0ae@@ · 事前议事",
+   "script": "ch2_2_3_1",
+   "scriptHash": "2d8f93514c8f8a0ceeab9c628c84897a49f9cd82ded5ca21bd3e01b75b7e1bac",
+   "year": 1,
+   "month": 10,
+   "stage": 2,
+   "flags": [
+    {
+     "name": "M20003",
+     "state": 1,
+     "note": "依大师兄之议，替南宫家寻仇"
+    }
+   ],
+   "note": "从「@@LOM:P_Party_01:cdb0d6d654ea1b04287011aa1285b650e84bcd47c2110a5414f45b733ed0e0ae@@ · 事前议事」来。故事时点：第1年10月中旬。"
+  },
+  {
+   "id": "route:M2003_02@M2000_01",
+   "mission": "M2003_02",
+   "title": "二师兄炼丹",
+   "via": "M2000_01",
+   "viaTitle": "@@LOM:P_Party_01:cdb0d6d654ea1b04287011aa1285b650e84bcd47c2110a5414f45b733ed0e0ae@@ · 事前议事",
+   "script": "ch2_2_3_2",
+   "scriptHash": "98369368e280a9d6ce22a7822043912d9e968ae82912933adec196a59db7ef2f",
+   "year": 1,
+   "month": 10,
+   "stage": 1,
+   "flags": [
+    {
+     "name": "M20003",
+     "state": 2,
+     "note": "依二师兄之议，献丹祝寿"
+    }
+   ],
+   "note": "从「@@LOM:P_Party_01:cdb0d6d654ea1b04287011aa1285b650e84bcd47c2110a5414f45b733ed0e0ae@@ · 事前议事」来。故事时点：第1年10月上旬。"
+  },
+  {
+   "id": "route:M2004_01@M2000_01",
+   "customPremise": "三师兄献耕阳字画",
+   "mission": "M2004_01",
+   "title": "出发@@LOM:P_Party_01:cdb0d6d654ea1b04287011aa1285b650e84bcd47c2110a5414f45b733ed0e0ae@@",
+   "via": "M2000_01",
+   "viaTitle": "@@LOM:P_Party_01:cdb0d6d654ea1b04287011aa1285b650e84bcd47c2110a5414f45b733ed0e0ae@@ · 事前议事",
+   "script": "ch2_2_4_1",
+   "scriptHash": "12374c953f16433c95285cb5743c79ee1e3d37a4cc024819cb22ff1d54e91aa4",
+   "year": 1,
+   "month": 11,
+   "stage": 1,
+   "flags": [
+    {
+     "name": "M20003",
+     "state": 3,
+     "note": "三师兄献耕阳字画"
+    }
+   ],
+   "note": "从「@@LOM:P_Party_01:cdb0d6d654ea1b04287011aa1285b650e84bcd47c2110a5414f45b733ed0e0ae@@ · 事前议事」来。故事时点：第1年11月上旬。"
+  },
+  {
+   "id": "route:M2004_01@M2003_02",
+   "customPremise": "二师兄献灵丹",
+   "mission": "M2004_01",
+   "title": "出发@@LOM:P_Party_01:cdb0d6d654ea1b04287011aa1285b650e84bcd47c2110a5414f45b733ed0e0ae@@",
+   "via": "M2003_02",
+   "viaTitle": "二师兄炼丹",
+   "script": "ch2_2_4_1",
+   "scriptHash": "12374c953f16433c95285cb5743c79ee1e3d37a4cc024819cb22ff1d54e91aa4",
+   "year": 1,
+   "month": 11,
+   "stage": 1,
+   "flags": [
+    {
+     "name": "M20003",
+     "state": 2,
+     "note": "二师兄献灵丹"
+    }
+   ],
+   "note": "从「二师兄炼丹」来。故事时点：第1年11月上旬。"
+  },
+  {
+   "id": "route:M2005_01@M2003_01",
+   "mission": "M2005_01",
+   "title": "过年",
+   "via": "M2003_01",
+   "viaTitle": "谭霸刀",
+   "script": "ch2_3_2",
+   "scriptHash": "a111e12f5fa44e9826119e73ea8b7695b3d915f2fc63fdb6f92c525d4406e53d",
+   "year": 2,
+   "month": 2,
+   "stage": 1,
+   "flags": [],
+   "note": "从「谭霸刀」来。故事时点：第2年2月上旬。"
+  },
+  {
+   "id": "route:M2005_01@M2004_01",
+   "mission": "M2005_01",
+   "title": "过年",
+   "via": "M2004_01",
+   "viaTitle": "出发@@LOM:P_Party_01:cdb0d6d654ea1b04287011aa1285b650e84bcd47c2110a5414f45b733ed0e0ae@@",
+   "script": "ch2_3_2",
+   "scriptHash": "a111e12f5fa44e9826119e73ea8b7695b3d915f2fc63fdb6f92c525d4406e53d",
+   "year": 2,
+   "month": 2,
+   "stage": 1,
+   "flags": [],
+   "note": "从「出发@@LOM:P_Party_01:cdb0d6d654ea1b04287011aa1285b650e84bcd47c2110a5414f45b733ed0e0ae@@」来。故事时点：第2年2月上旬。"
+  },
+  {
+   "id": "route:M2006_01@M2005_01",
+   "mission": "M2006_01",
+   "title": "南宫来客",
+   "via": "M2005_01",
+   "viaTitle": "过年",
+   "script": "ch2_3_3",
+   "scriptHash": "77cb4f3f27fb2e9e86c17edc72f8f40f885ff51130e5228b24abc4d50fbf6a72",
+   "year": 2,
+   "month": 3,
+   "stage": 1,
+   "flags": [],
+   "note": "从「过年」来。故事时点：第2年3月上旬。"
+  },
+  {
+   "id": "route:M2006_03@M2005_01",
+   "mission": "M2006_03",
+   "title": "小梅邀请",
+   "via": "M2005_01",
+   "viaTitle": "过年",
+   "script": "ch2_5_3_1",
+   "scriptHash": "17671af1b6929ad7c8da6a154aacc0ff62c5e694def4e6472a3684fa0f6aa2bf",
+   "year": 2,
+   "month": 3,
+   "stage": 2,
+   "flags": [
+    {
+     "name": "M20008",
+     "state": 2,
+     "note": "赴崆峒留学"
+    }
+   ],
+   "note": "从「过年」来。故事时点：第2年3月中旬。"
+  },
+  {
+   "id": "route:M2007_01@M2005_01",
+   "mission": "M2007_01",
+   "title": "唐门留学 · 人数",
+   "via": "M2005_01",
+   "viaTitle": "过年",
+   "script": "ch2_4_1",
+   "scriptHash": "811a91092fa545821c1e841acb6bb5d891ca8371910ad9a302da3d948347455f",
+   "year": 2,
+   "month": 5,
+   "stage": 1,
+   "customPremise": "从铁拳门归唐",
+   "flags": [
+    {
+     "name": "M20011",
+     "state": 4,
+     "note": "留学门派 · 铁拳门",
+     "keepIf": [
+      {
+       "name": "M20011",
+       "state": 4
+      }
+     ]
+    },
+    {
+     "name": "E11000",
+     "state": 0,
+     "note": "赵活已回唐门",
+     "keepIf": [
+      {
+       "name": "E11000",
+       "state": 0
+      }
+     ]
+    },
+    {
+     "name": "M20008",
+     "state": 0,
+     "note": "崆峒留学已结束",
+     "keepIf": [
+      {
+       "name": "M20008",
+       "state": 0
+      }
+     ]
+    }
+   ],
+   "note": "在铁拳门受了气，你说要回去告诉师父，便独自下山，月余后回到唐门。"
+  },
+  {
+   "id": "route:M2007_01@M2006_01",
+   "mission": "M2007_01",
+   "title": "唐门留学 · 人数",
+   "via": "M2006_01",
+   "viaTitle": "南宫来客",
+   "script": "ch2_4_1",
+   "scriptHash": "811a91092fa545821c1e841acb6bb5d891ca8371910ad9a302da3d948347455f",
+   "year": 2,
+   "month": 5,
+   "stage": 1,
+   "flags": [],
+   "note": "从「南宫来客」来。故事时点：第2年5月上旬。"
+  },
+  {
+   "id": "route:M2007_02@M2006_03",
+   "mission": "M2007_02",
+   "title": "崆峒留学 · 其三",
+   "via": "M2006_03",
+   "viaTitle": "小梅邀请",
+   "script": "ch3_2_1",
+   "scriptHash": "57f6ef54ceb4ad49614b4844ab6f2494d3259ec792ea3981bde6ded74fbcd02b",
+   "year": 2,
+   "month": 8,
+   "stage": 1,
+   "flags": [
+    {
+     "name": "M20008",
+     "state": 2,
+     "note": "赴崆峒留学"
+    }
+   ],
+   "note": "从「小梅邀请」来。故事时点：第2年8月上旬。"
+  },
+  {
+   "id": "route:M2007_03@M2007_01",
+   "mission": "M2007_03",
+   "title": "唐门留学 · 离家出走",
+   "via": "M2007_01",
+   "viaTitle": "唐门留学 · 人数",
+   "script": "ch2_4_2",
+   "scriptHash": "76e4250564524a7479142fed61bbedadf7c81b5cc17753c42684ba1cea22b28a",
+   "year": 2,
+   "month": 6,
+   "stage": 1,
+   "flags": [],
+   "note": "从「唐门留学 · 人数」来。故事时点：第2年6月上旬。"
+  },
+  {
+   "id": "route:M2007_04@M2007_03",
+   "mission": "M2007_04",
+   "title": "唐门留学 · 传闻",
+   "via": "M2007_03",
+   "viaTitle": "唐门留学 · 离家出走",
+   "script": "ch2_4_4_1",
+   "scriptHash": "23b97005b59344b05179fb4757796e6b5e045bb38c6c1fe00c05fdf19f0dd549",
+   "year": 2,
+   "month": 8,
+   "stage": 1,
+   "flags": [
+    {
+     "name": "E11000",
+     "state": 1,
+     "note": "赵活不在唐门"
+    },
+    {
+     "name": "M20028",
+     "state": 2,
+     "note": "离家后投宿客栈"
+    }
+   ],
+   "note": "从「唐门留学 · 离家出走」来。故事时点：第2年8月上旬。"
+  },
+  {
+   "id": "route:M2007_05@M2007_04",
+   "mission": "M2007_05",
+   "title": "唐门留学 · 客栈中篇",
+   "via": "M2007_04",
+   "viaTitle": "唐门留学 · 传闻",
+   "script": "ch2_4_5_1",
+   "scriptHash": "f89bfcc1df11118af5d6563d7189ac6a62cccd7801b83dc861239e57678221e1",
+   "year": 2,
+   "month": 8,
+   "stage": 3,
+   "flags": [
+    {
+     "name": "E11000",
+     "state": 1,
+     "note": "赵活不在唐门"
+    },
+    {
+     "name": "M20028",
+     "state": 2,
+     "note": "离家后投宿客栈"
+    }
+   ],
+   "note": "从「唐门留学 · 传闻」来。故事时点：第2年8月下旬。"
+  },
+  {
+   "id": "route:M2008_01@M2007_02",
+   "mission": "M2008_01",
+   "title": "总攻击",
+   "via": "M2007_02",
+   "viaTitle": "崆峒留学 · 其三",
+   "script": "ch3_7_1",
+   "scriptHash": "f9bd694d089a9b240ca050e3c79ae47de0ec17ad1d34aec62da6ddb6de40c07b",
+   "year": 2,
+   "month": 10,
+   "stage": 1,
+   "flags": [
+    {
+     "name": "M20008",
+     "state": 2,
+     "note": "赴崆峒留学"
+    }
+   ],
+   "note": "从「崆峒留学 · 其三」来。故事时点：第2年10月上旬。"
+  },
+  {
+   "id": "route:M2008_02@M2007_05",
+   "mission": "M2008_02",
+   "title": "每况愈下",
+   "via": "M2007_05",
+   "viaTitle": "唐门留学 · 客栈中篇",
+   "script": "ch4_1_1",
+   "scriptHash": "ef09c27c26a73b8022ffa4ce2689fd18ceb0d7de5f64611701e49ed6b75d2abf",
+   "year": 2,
+   "month": 12,
+   "stage": 2,
+   "flags": [
+    {
+     "name": "E11000",
+     "state": 1,
+     "note": "赵活不在唐门"
+    },
+    {
+     "name": "M20028",
+     "state": 2,
+     "note": "离家后投宿客栈"
+    }
+   ],
+   "note": "从「唐门留学 · 客栈中篇」来。故事时点：第2年12月中旬。"
+  },
+  {
+   "id": "route:M2008_02@M2008_01",
+   "mission": "M2008_02",
+   "title": "每况愈下",
+   "via": "M2008_01",
+   "viaTitle": "总攻击",
+   "script": "ch4_1_1",
+   "scriptHash": "ef09c27c26a73b8022ffa4ce2689fd18ceb0d7de5f64611701e49ed6b75d2abf",
+   "year": 2,
+   "month": 12,
+   "stage": 2,
+   "flags": [
+    {
+     "name": "M20008",
+     "state": 2,
+     "note": "赴崆峒留学"
+    }
+   ],
+   "note": "从「总攻击」来。故事时点：第2年12月中旬。"
+  },
+  {
+   "id": "route:M2008_02@M2010_04",
+   "mission": "M2008_02",
+   "title": "每况愈下",
+   "via": "M2010_04",
+   "viaTitle": "四师兄归来",
+   "script": "ch4_1_1",
+   "scriptHash": "ef09c27c26a73b8022ffa4ce2689fd18ceb0d7de5f64611701e49ed6b75d2abf",
+   "year": 2,
+   "month": 12,
+   "stage": 2,
+   "flags": [],
+   "note": "从「四师兄归来」来。故事时点：第2年12月中旬。"
+  },
+  {
+   "id": "route:M2009_01@M2007_03",
+   "mission": "M2009_01",
+   "title": "破庙下",
+   "via": "M2007_03",
+   "viaTitle": "唐门留学 · 离家出走",
+   "script": "ch2_4_6_1",
+   "scriptHash": "e2b72c60e62995d236663f451e74f39190b928dc1e8770d634d7546439111aae",
+   "year": 2,
+   "month": 8,
+   "stage": 2,
+   "flags": [],
+   "note": "从「唐门留学 · 离家出走」来。故事时点：第2年8月中旬。"
+  },
+  {
+   "id": "route:M2010_02",
+   "mission": "M2010_02",
+   "title": "看守盗贼头目",
+   "via": "",
+   "viaTitle": "",
+   "script": "ch2_4_10_2",
+   "scriptHash": "c540ea5a8c101a33292d55282b274f0c6618898e3bcec649de3fc3f030543ed3",
+   "year": 2,
+   "month": 8,
+   "stage": 2,
+   "flags": [],
+   "note": "从本段起。故事时点：第2年8月中旬。"
+  },
+  {
+   "id": "route:M2010_03@M2010_02",
+   "mission": "M2010_03",
+   "title": "拷问",
+   "via": "M2010_02",
+   "viaTitle": "看守盗贼头目",
+   "script": "ch2_6_1",
+   "scriptHash": "b64e15983cd7dde85ab2f32651f4f7645031bf0a0f6a0c55545d46e119573490",
+   "year": 2,
+   "month": 9,
+   "stage": 1,
+   "flags": [],
+   "note": "从「看守盗贼头目」来。故事时点：第2年9月上旬。"
+  },
+  {
+   "id": "route:M2010_04@M2010_03",
+   "mission": "M2010_04",
+   "title": "四师兄归来",
+   "via": "M2010_03",
+   "viaTitle": "拷问",
+   "script": "ch2_8_2",
+   "scriptHash": "448794bc3f4b6793486d8d4aecdaf2e8d52eb9d56b08c8eb67dfc54b68c90b25",
+   "year": 2,
+   "month": 10,
+   "stage": 2,
+   "flags": [],
+   "note": "从「拷问」来。故事时点：第2年10月中旬。",
+   "setsDateOnEntry": true
+  },
+  {
+   "id": "route:M2011_01",
+   "mission": "M2011_01",
+   "title": "邹博归来",
+   "via": "",
+   "viaTitle": "",
+   "script": "ch3_1_1",
+   "scriptHash": "3138a36ef71dea640c68b5bd2a6a9bfa9cc9880eb93bddc57779f43e68fd8dd5",
+   "year": 2,
+   "month": 9,
+   "stage": 3,
+   "flags": [],
+   "note": "从本段起。故事时点：第2年9月下旬。"
+  },
+  {
+   "id": "route:M2011_02@M2011_01",
+   "mission": "M2011_02",
+   "title": "比试人选",
+   "via": "M2011_01",
+   "viaTitle": "邹博归来",
+   "script": "ch3_1_2_1",
+   "scriptHash": "4837752f79431823c4fec5e7aa2d482d40561c7d9fca2a1871a10bab2d3cc207",
+   "year": 2,
+   "month": 10,
+   "stage": 2,
+   "flags": [],
+   "note": "从「邹博归来」来。故事时点：第2年10月中旬。"
+  },
+  {
+   "id": "route:M2011_03@M2011_02",
+   "mission": "M2011_03",
+   "title": "江湖救急",
+   "via": "M2011_02",
+   "viaTitle": "比试人选",
+   "script": "ch3_1_3",
+   "scriptHash": "bbf9d1a1bed706a4a3e4d8c543e9939b21979db6c39134d25cfe22b23dd3b6d9",
+   "year": 2,
+   "month": 10,
+   "stage": 2,
+   "flags": [],
+   "note": "从「比试人选」来。故事时点：第2年10月中旬。"
+  },
+  {
+   "id": "route:M2011_04@M2011_03",
+   "mission": "M2011_04",
+   "title": "笑着死去",
+   "via": "M2011_03",
+   "viaTitle": "江湖救急",
+   "script": "ch3_1_4_1",
+   "scriptHash": "e30f7330225dc251efb8214a1d61886a1ed9be0a5a495f408ba01e97c90a281f",
+   "year": 2,
+   "month": 11,
+   "stage": 1,
+   "flags": [],
+   "note": "从「江湖救急」来。故事时点：第2年11月上旬。"
+  },
+  {
+   "id": "route:M2011_05@M2011_04",
+   "mission": "M2011_05",
+   "title": "青城段考",
+   "via": "M2011_04",
+   "viaTitle": "笑着死去",
+   "script": "ch3_1_5_1",
+   "scriptHash": "a14645aae94b815da520f368597bac4474ea9ec58b6b613c0d308f5f8a961354",
+   "year": 2,
+   "month": 11,
+   "stage": 3,
+   "flags": [],
+   "note": "从「笑着死去」来。故事时点：第2年11月下旬。"
+  },
+  {
+   "id": "route:M3001_01@M2008_02",
+   "mission": "M3001_01",
+   "title": "掌门苏醒",
+   "via": "M2008_02",
+   "viaTitle": "每况愈下",
+   "script": "ch4_2_1",
+   "scriptHash": "3fdf785eb8e0423e9b5a891a9850442cf409114d7f2f2f40dbaf0f6a80aeb478",
+   "year": 2,
+   "month": 12,
+   "stage": 3,
+   "flags": [],
+   "note": "从「每况愈下」来。故事时点：第2年12月下旬。"
+  },
+  {
+   "id": "route:M3001_02@M3001_01",
+   "mission": "M3001_02",
+   "title": "炼丹房中悠闲的一天",
+   "via": "M3001_01",
+   "viaTitle": "掌门苏醒",
+   "script": "ch4_2_4_1",
+   "scriptHash": "332825c6f36b7bb378430d5fed72c9a61a41b86890186d8a82447f3e2936334f",
+   "year": 2,
+   "month": 12,
+   "stage": 3,
+   "flags": [
+    {
+     "name": "ActionCheck01",
+     "state": 2,
+     "note": "任务行动计数：2"
+    }
+   ],
+   "note": "唐中翎好感不足四十、唐铮好感至少三十时，答二师兄「@@LOM:O_4_2_2_002~4~8:afe2878706262b8f8c59dd02e23702da4fb53ceddfbfbe04406437d2c7b6c2fc@@」，便能留在炼丹房。"
+  },
+  {
+   "id": "route:M3001_03@M3001_01",
+   "mission": "M3001_03",
+   "title": "下山找人",
+   "via": "M3001_01",
+   "viaTitle": "掌门苏醒",
+   "script": "ch4_2_3_1",
+   "scriptHash": "6a53f72ad0a0d35b28a04c92dd4dd1a01f68a78bc1e58ecb537e26e6b1f9e874",
+   "year": 2,
+   "month": 12,
+   "stage": 3,
+   "flags": [
+    {
+     "name": "ActionCheck01",
+     "state": 2,
+     "note": "任务行动计数：2"
+    }
+   ],
+   "note": "唐中翎好感不足四十、唐铮好感至少二十时，答「@@LOM:O_4_2_2_001:0342f25a9919f107696ef1846b95b2f3af13742d7c4e55dfe4575d28b885191c@@」，便能下山。"
+  },
+  {
+   "id": "route:M3002_01@M3001_01",
+   "mission": "M3002_01",
+   "title": "唐门内战",
+   "via": "M3001_01",
+   "viaTitle": "掌门苏醒",
+   "script": "ch4_3_1",
+   "scriptHash": "93e681775e866950c08f4cc1435c9613e50b4870e4e063e1ed16970cacae007a",
+   "year": 2,
+   "month": 12,
+   "stage": 3,
+   "flags": [],
+   "note": "唐中翎好感至少四十，可由掌门苏醒直入内战。好感未到，若请缨下山而唐铮好感不足二十，或要顾炉火而不足三十，也会走到这里。按原作时序，本旬行动剩两次或更少时起事。"
+  },
+  {
+   "id": "route:M3002_01@M3001_02",
+   "mission": "M3002_01",
+   "title": "唐门内战",
+   "via": "M3001_02",
+   "viaTitle": "炼丹房中悠闲的一天",
+   "script": "ch4_3_1",
+   "scriptHash": "93e681775e866950c08f4cc1435c9613e50b4870e4e063e1ed16970cacae007a",
+   "year": 2,
+   "month": 12,
+   "stage": 3,
+   "flags": [],
+   "note": "按原作时序，本旬行动剩两次或更少时触发。"
+  },
+  {
+   "id": "route:M3002_01@M3001_03",
+   "mission": "M3002_01",
+   "title": "唐门内战",
+   "via": "M3001_03",
+   "viaTitle": "下山找人",
+   "script": "ch4_3_1",
+   "scriptHash": "93e681775e866950c08f4cc1435c9613e50b4870e4e063e1ed16970cacae007a",
+   "year": 2,
+   "month": 12,
+   "stage": 3,
+   "flags": [],
+   "note": "按原作时序，本旬行动剩两次或更少时触发。"
+  },
+  {
+   "id": "route:M3003_01@M3002_01",
+   "mission": "M3003_01",
+   "title": "飞侠归来",
+   "via": "M3002_01",
+   "viaTitle": "唐门内战",
+   "script": "ch4_4_1",
+   "scriptHash": "3e28c443464d7b392fe01b8d96fc664727bb774384060fdbe5be3dfc1353db27",
+   "year": 3,
+   "month": 1,
+   "stage": 1,
+   "flags": [],
+   "note": "从「唐门内战」来。故事时点：第3年1月上旬。"
+  },
+  {
+   "id": "route:M3003_02@M3003_01",
+   "mission": "M3003_02",
+   "title": "隐患 · 出行",
+   "via": "M3003_01",
+   "viaTitle": "飞侠归来",
+   "script": "ch4_5_1",
+   "scriptHash": "3c087e4a8de943d52a1d257a87eb361e9e1dc14d91f8d488c4c0d023645f0ff3",
+   "year": 3,
+   "month": 1,
+   "stage": 2,
+   "flags": [],
+   "note": "从「飞侠归来」来。故事时点：第3年1月中旬。"
+  },
+  {
+   "id": "route:M3004_01@M3003_02",
+   "mission": "M3004_01",
+   "title": "不随大师兄 · 来信",
+   "via": "M3003_02",
+   "viaTitle": "隐患 · 出行",
+   "script": "ch4_6_4_1",
+   "scriptHash": "694599a9b92326c88bfccc0a797ef16afdbd145e3c1696488cd213381d72d649",
+   "year": 3,
+   "month": 1,
+   "stage": 2,
+   "flags": [
+    {
+     "name": "ActionCheck01",
+     "state": 2,
+     "note": "任务行动计数：2"
+    }
+   ],
+   "note": "按原作时序，本旬行动剩两次或更少时触发。"
+  },
+  {
+   "id": "route:M3004_02@M3004_01",
+   "mission": "M3004_02",
+   "title": "不随大师兄 · 呼救",
+   "via": "M3004_01",
+   "viaTitle": "不随大师兄 · 来信",
+   "script": "ch4_6_4_2",
+   "scriptHash": "2a11ce7c9a297a8a3300ae13ac976c8b7854b431aae8679157936df11468a6f0",
+   "year": 3,
+   "month": 1,
+   "stage": 3,
+   "flags": [],
+   "note": "从「不随大师兄 · 来信」来。故事时点：第3年1月下旬。"
+  },
+  {
+   "id": "route:M3005_01@M3003_02",
+   "mission": "M3005_01",
+   "title": "尾声",
+   "via": "M3003_02",
+   "viaTitle": "隐患 · 出行",
+   "script": "ch4_9_1",
+   "scriptHash": "e41d9cc1aed9d0e21561ceb8ab97896b95ba2bad771a33118c8b723b54471bd9",
+   "year": 3,
+   "month": 2,
+   "stage": 1,
+   "flags": [],
+   "note": "从「隐患 · 出行」来。故事时点：第3年2月上旬。"
+  },
+  {
+   "id": "route:M3005_01@M3004_02",
+   "mission": "M3005_01",
+   "title": "尾声",
+   "via": "M3004_02",
+   "viaTitle": "不随大师兄 · 呼救",
+   "script": "ch4_9_1",
+   "scriptHash": "e41d9cc1aed9d0e21561ceb8ab97896b95ba2bad771a33118c8b723b54471bd9",
+   "year": 3,
+   "month": 2,
+   "stage": 1,
+   "flags": [
+    {
+     "name": "M40065",
+     "state": 1,
+     "note": "已历「晚安」一节"
+    }
+   ],
+   "note": "从「不随大师兄 · 呼救」来。故事时点：第3年2月上旬。"
+  },
+  {
+   "id": "route:M3005_02@M3005_01",
+   "mission": "M3005_02",
+   "title": "尾声 · 第三节",
+   "via": "M3005_01",
+   "viaTitle": "尾声",
+   "script": "ch4_9_3_1",
+   "scriptHash": "3e5dc9bd828c331a977d2730f80c3986b6330b7916c656e85d02b0391fb960f6",
+   "year": 3,
+   "month": 2,
+   "stage": 1,
+   "flags": [],
+   "note": "按原作时序，本旬行动剩两次或更少时触发。"
+  },
+  {
+   "id": "route:M4001_01@M3005_02",
+   "mission": "M4001_01",
+   "title": "振作",
+   "via": "M3005_02",
+   "viaTitle": "尾声 · 第三节",
+   "script": "ch5_1_1",
+   "scriptHash": "febe366ecf97035d36e1d959c389f5caad3ebc6c665b19718e94c5839b269f6f",
+   "year": 3,
+   "month": 3,
+   "stage": 1,
+   "flags": [],
+   "note": "从「尾声 · 第三节」来。故事时点：第3年3月上旬。"
+  },
+  {
+   "id": "route:M4002_01@M4001_01",
+   "mission": "M4002_01",
+   "title": "小师妹出嫁",
+   "via": "M4001_01",
+   "viaTitle": "振作",
+   "script": "ch5_2_1",
+   "scriptHash": "588c590f8b82e99ad8af4fe11614d4b849540f67d18be9a98fb026cbc6611f6b",
+   "year": 3,
+   "month": 4,
+   "stage": 1,
+   "flags": [],
+   "note": "从「振作」来。故事时点：第3年4月上旬。"
+  },
+  {
+   "id": "route:M4002_02@M4002_01",
+   "mission": "M4002_02",
+   "title": "求亲",
+   "via": "M4002_01",
+   "viaTitle": "小师妹出嫁",
+   "script": "ch5_2_5",
+   "scriptHash": "af6fe3b561ac6f2f0eb7847a805595777e8a85dfb4143d05e9651ae9f3c4f2db",
+   "year": 3,
+   "month": 5,
+   "stage": 1,
+   "flags": [],
+   "note": "从「小师妹出嫁」来。故事时点：第3年5月上旬。"
+  },
+  {
+   "id": "route:M5001_00",
+   "mission": "M5001_00",
+   "title": "四师兄道别",
+   "via": "",
+   "viaTitle": "",
+   "script": "ch6_1_1",
+   "scriptHash": "9b7ca6bc2787b61096e876ef4c553ac0f800f27420c79377eae2dba29df4b56c",
+   "year": 3,
+   "month": 8,
+   "stage": 1,
+   "flags": [],
+   "note": "从本段起。故事时点：第3年8月上旬。"
+  },
+  {
+   "id": "route:M5001_01@M4002_02",
+   "mission": "M5001_01",
+   "title": "四师兄道别",
+   "via": "M4002_02",
+   "viaTitle": "求亲",
+   "script": "ch6_1_1",
+   "scriptHash": "9b7ca6bc2787b61096e876ef4c553ac0f800f27420c79377eae2dba29df4b56c",
+   "year": 3,
+   "month": 8,
+   "stage": 1,
+   "flags": [],
+   "note": "从「求亲」来。故事时点：第3年8月上旬。"
+  },
+  {
+   "id": "route:M5001_02@M5001_00",
+   "mission": "M5001_02",
+   "title": "饯别四师兄",
+   "via": "M5001_00",
+   "viaTitle": "四师兄道别",
+   "script": "ch6_1_2",
+   "scriptHash": "e9cf47f0290faf654679929ea4c82ea4a611b5efd8d8167b76690bac3954f633",
+   "year": 3,
+   "month": 8,
+   "stage": 1,
+   "flags": [],
+   "note": "从「四师兄道别」来。故事时点：第3年8月上旬。"
+  },
+  {
+   "id": "route:M5001_02@M5001_01",
+   "mission": "M5001_02",
+   "title": "饯别四师兄",
+   "via": "M5001_01",
+   "viaTitle": "四师兄道别",
+   "script": "ch6_1_2",
+   "scriptHash": "e9cf47f0290faf654679929ea4c82ea4a611b5efd8d8167b76690bac3954f633",
+   "year": 3,
+   "month": 8,
+   "stage": 1,
+   "flags": [],
+   "note": "从「四师兄道别」来。故事时点：第3年8月上旬。"
+  },
+  {
+   "id": "route:M5001_03@M5001_02",
+   "mission": "M5001_03",
+   "title": "@@LOM:O_6_2_2_Break_01_001:9c65ff99d86850548ac4bf55c16106c16cdffb08908dc01b4fecd53aa1c49ba0@@召开",
+   "via": "M5001_02",
+   "viaTitle": "饯别四师兄",
+   "script": "ch6_2_1",
+   "scriptHash": "b33fc2c55bda24fb807a7219fa1f798433d6e5d7dc31904799764121c3d77377",
+   "year": 3,
+   "month": 8,
+   "stage": 2,
+   "flags": [],
+   "note": "从「饯别四师兄」来。故事时点：第3年8月中旬。"
+  },
+  {
+   "id": "route:M5001_04@M5001_03",
+   "mission": "M5001_04",
+   "title": "前往@@LOM:O_6_2_2_Break_01_001:9c65ff99d86850548ac4bf55c16106c16cdffb08908dc01b4fecd53aa1c49ba0@@",
+   "via": "M5001_03",
+   "viaTitle": "@@LOM:O_6_2_2_Break_01_001:9c65ff99d86850548ac4bf55c16106c16cdffb08908dc01b4fecd53aa1c49ba0@@召开",
+   "script": "ch6_3_1",
+   "scriptHash": "53e1aa7e8ffac3bb1ef125607a160411226691fe9146b9d54c9c7dbff0b61c78",
+   "year": 3,
+   "month": 9,
+   "stage": 1,
+   "flags": [],
+   "note": "从「@@LOM:O_6_2_2_Break_01_001:9c65ff99d86850548ac4bf55c16106c16cdffb08908dc01b4fecd53aa1c49ba0@@召开」来。故事时点：第3年9月上旬。"
+  },
+  {
+   "id": "route:M5001_05@M5001_04",
+   "mission": "M5001_05",
+   "title": "锦香宫行 · 下篇",
+   "via": "M5001_04",
+   "viaTitle": "前往@@LOM:O_6_2_2_Break_01_001:9c65ff99d86850548ac4bf55c16106c16cdffb08908dc01b4fecd53aa1c49ba0@@",
+   "script": "ch6_4_4_1",
+   "scriptHash": "fdbb04013705c879580a6612ca545a7b63677e885269f71a5483670c2339cd4f",
+   "year": 3,
+   "month": 10,
+   "stage": 2,
+   "flags": [],
+   "note": "从「前往@@LOM:O_6_2_2_Break_01_001:9c65ff99d86850548ac4bf55c16106c16cdffb08908dc01b4fecd53aa1c49ba0@@」来。故事时点：第3年10月中旬。"
+  },
+  {
+   "id": "route:M6001_01@M5001_05",
+   "mission": "M6001_01",
+   "title": "不离的决心",
+   "via": "M5001_05",
+   "viaTitle": "锦香宫行 · 下篇",
+   "script": "ch7_1_3_1",
+   "scriptHash": "f3267417fc135a3ef6a35fc4fed2d6168852aa8f3097acc35a635c7fb92880b1",
+   "year": 3,
+   "month": 11,
+   "stage": 1,
+   "flags": [],
+   "note": "按原作时序，本旬行动剩一次或用完时触发。"
+  },
+  {
+   "id": "route:M6001_02@M4002_02",
+   "mission": "M6001_02",
+   "title": "檄文",
+   "via": "M4002_02",
+   "viaTitle": "求亲",
+   "script": "ch7_2_1",
+   "scriptHash": "8afe70b8f7a48d84feca9c3bbae43e43dd606d3a7f9b1df2a5d4c75c7ea70d4e",
+   "year": 3,
+   "month": 12,
+   "stage": 1,
+   "flags": [
+    {
+     "name": "M50009",
+     "state": 0,
+     "note": "迎战崆峒时，小师妹未参战"
+    },
+    {
+     "name": "M50010",
+     "state": 0,
+     "note": "迎战崆峒时，瑞笙未参战"
+    },
+    {
+     "name": "M50011",
+     "state": 0,
+     "note": "迎战崆峒时，叶云舟未参战"
+    },
+    {
+     "name": "M50024",
+     "state": 0,
+     "note": "尚缺叶云裳的结缘前情"
+    }
+   ],
+   "note": "从「求亲」来。故事时点：第3年12月上旬。"
+  },
+  {
+   "id": "route:M6001_02@M6001_01",
+   "mission": "M6001_02",
+   "title": "檄文",
+   "via": "M6001_01",
+   "viaTitle": "不离的决心",
+   "script": "ch7_2_1",
+   "scriptHash": "8afe70b8f7a48d84feca9c3bbae43e43dd606d3a7f9b1df2a5d4c75c7ea70d4e",
+   "year": 3,
+   "month": 12,
+   "stage": 1,
+   "flags": [],
+   "note": "从「不离的决心」来。故事时点：第3年12月上旬。"
+  },
+  {
+   "id": "route:M6001_03@M6001_02",
+   "mission": "M6001_03",
+   "title": "集思广益",
+   "via": "M6001_02",
+   "viaTitle": "檄文",
+   "script": "ch7_3_1",
+   "scriptHash": "6bea95f4032e0aad7b03137647d827a4cf619ec1fe8a0c15ce9575dec8ffb5d7",
+   "year": 3,
+   "month": 12,
+   "stage": 1,
+   "flags": [],
+   "customPremise": "沿用本局",
+   "note": "按原作时序，本旬行动剩一次或用完时触发。"
+  },
+  {
+   "id": "route:M6001_03",
+   "mission": "M6001_03",
+   "title": "集思广益",
+   "via": "",
+   "viaTitle": "",
+   "customPremise": "小菊暂居唐门",
+   "script": "ch7_3_1",
+   "scriptHash": "6bea95f4032e0aad7b03137647d827a4cf619ec1fe8a0c15ce9575dec8ffb5d7",
+   "year": 3,
+   "month": 12,
+   "stage": 1,
+   "flags": [
+    {
+     "name": "E12002",
+     "state": 1,
+     "note": "小菊暂居唐门"
+    }
+   ],
+   "note": "心相高于二十，歇息时可去找她。"
+  },
+  {
+   "id": "route:M6002_02@M6001_03",
+   "mission": "M6002_02",
+   "title": "顽抗 · 决战前夜",
+   "via": "M6001_03",
+   "viaTitle": "集思广益",
+   "script": "ch7_5_6_1",
+   "scriptHash": "e1f8e1c1df8713f26bea437bdb9490c3ac15e2a1239c701d38f56c304cfdca0a",
+   "year": 4,
+   "month": 1,
+   "stage": 2,
+   "flags": [
+    {
+     "name": "M70015",
+     "state": 2,
+     "note": "已选「@@LOM:O_S0105_01_003:6c8ab21a1551534190a17826f435d7c26bd30be08be068b502930b690d3a05ce@@」"
+    },
+    {
+     "name": "M70052",
+     "state": 1,
+     "note": "决意顽抗"
+    }
+   ],
+   "note": "从「集思广益」来。故事时点：第4年1月中旬。"
+  },
+  {
+   "id": "route:M6003_02@M6003_01",
+   "mission": "M6003_02",
+   "title": "西武林盟",
+   "via": "M6003_01",
+   "viaTitle": "西武林盟 · 前情",
+   "script": "ch7_5_3_1",
+   "scriptHash": "19820933afe3b70e6c03ba50e9d083241c535a53657d2c531c64b2f5e386dc59",
+   "year": 3,
+   "month": 12,
+   "stage": 2,
+   "flags": [
+    {
+     "name": "M70015",
+     "state": 4,
+     "note": "已选「西武林盟」"
+    }
+   ],
+   "note": "从「西武林盟 · 前情」来。故事时点：第3年12月中旬。"
+  },
+  {
+   "id": "route:M6003_03@M6003_02",
+   "mission": "M6003_03",
+   "title": "西武林盟 · 该做的事",
+   "via": "M6003_02",
+   "viaTitle": "西武林盟",
+   "script": "ch7_5_5_1",
+   "scriptHash": "22647a620984296ca96a9c9266bc51d3ce5a0bbad9bef462a42e6dec746e54dc",
+   "year": 4,
+   "month": 1,
+   "stage": 1,
+   "flags": [
+    {
+     "name": "M70015",
+     "state": 4,
+     "note": "已选「西武林盟」"
+    }
+   ],
+   "note": "按原作时序，本旬行动剩一次或用完时触发。"
+  },
+  {
+   "id": "route:M6003_04@M6003_03",
+   "mission": "M6003_04",
+   "title": "西武林盟 · 决战前夜",
+   "via": "M6003_03",
+   "viaTitle": "西武林盟 · 该做的事",
+   "script": "ch7_5_6_1",
+   "scriptHash": "e1f8e1c1df8713f26bea437bdb9490c3ac15e2a1239c701d38f56c304cfdca0a",
+   "year": 4,
+   "month": 2,
+   "stage": 2,
+   "flags": [
+    {
+     "name": "M70015",
+     "state": 4,
+     "note": "已选「西武林盟」"
+    }
+   ],
+   "note": "从「西武林盟 · 该做的事」来。故事时点：第4年2月中旬。"
+  },
+  {
+   "id": "route:M7002_01@M6003_04",
+   "mission": "M7002_01",
+   "title": "东西武林盟",
+   "via": "M6003_04",
+   "viaTitle": "西武林盟 · 决战前夜",
+   "script": "ch8_1_2",
+   "scriptHash": "ea5fa9d7dfeac85735cf85f18efc1151558647d59f033e5b7cbb28117609423e",
+   "year": 4,
+   "relativeTime": "决战前夜议定的当旬",
+   "flags": [
+    {
+     "name": "M70015",
+     "state": 4,
+     "note": "已选「西武林盟」"
+    }
+   ],
+   "note": "直接赴东西武林会战，各派援手沿用本局。"
+  },
+  {
+   "id": "route:M7002_01@M6002_02",
+   "mission": "M7002_01",
+   "title": "东西武林盟",
+   "via": "M6002_02",
+   "viaTitle": "顽抗 · 决战前夜",
+   "script": "ch8_1_2",
+   "scriptHash": "ea5fa9d7dfeac85735cf85f18efc1151558647d59f033e5b7cbb28117609423e",
+   "year": 4,
+   "relativeTime": "沿用本局年月",
+   "flags": [
+    {
+     "name": "M70015",
+     "state": 2,
+     "note": "已选「@@LOM:O_S0105_01_003:6c8ab21a1551534190a17826f435d7c26bd30be08be068b502930b690d3a05ce@@」"
+    },
+    {
+     "name": "M70052",
+     "state": 1,
+     "note": "决意顽抗"
+    }
+   ],
+   "note": "带着顽抗的决定，直接进入东西武林会战。",
+   "customPremise": "自选前情 · 唐门决意顽抗"
+  },
+  {
+   "id": "route:S0017_01",
+   "mission": "S0017_01",
+   "title": "山道雨中相遇",
+   "via": "",
+   "viaTitle": "",
+   "script": "S0017_01",
+   "scriptHash": "e341716fa56a933392b77a661c927d93b1cffc31010bdede816d4836c81a77a8",
+   "year": 1,
+   "month": 9,
+   "stage": 1,
+   "flags": [],
+   "note": "晴天出门，先掷一回骰。"
+  },
+  {
+   "id": "route:S0014_01",
+   "mission": "S0014_01",
+   "title": "夺魄门的稻草人",
+   "via": "",
+   "viaTitle": "",
+   "customPremise": "沿用本局",
+   "script": "S0014_01_01",
+   "scriptHash": "6486366858011112b94c7cf7432617811f1b7081ead5398b131b252c7b3b3f2d",
+   "year": 2,
+   "month": 4,
+   "stage": 1,
+   "requirePendingStep": true,
+   "newRoleUnavailable": "请读入在崆峒夺魄门留学的存档。",
+   "requires": [
+    {
+     "name": "E11000",
+     "state": 1,
+     "note": "赵活尚未@@LOM:O_S0204_01_001:27280ba8034e9e1040b59c81329bad8ad491359d445c4e593bf848a811ef58f7@@。"
+    },
+    {
+     "name": "M20011",
+     "state": 2,
+     "note": "须在崆峒夺魄门留学。"
+    }
+   ],
+   "flags": [],
+   "note": "窗外传来笑声。出门一瞧，自己的衣裳竟穿在稻草人身上。"
+  },
+  {
+   "id": "route:S2500_01",
+   "mission": "S2500_01",
+   "title": "雪山行 · 再会邀约",
+   "via": "",
+   "viaTitle": "",
+   "script": "S2500_01",
+   "scriptHash": "b5bc4caa8dc40947b87315540609f5b081724158d122d6ee78e27fe49a60471e",
+   "year": 3,
+   "month": 5,
+   "stage": 3,
+   "flags": [],
+   "note": "还没见到师父的人影，传音倒先到了。"
+  },
+  {
+   "id": "route:S1306_01",
+   "mission": "S1306_01",
+   "title": "家会辞行",
+   "via": "",
+   "viaTitle": "",
+   "script": "meeting_start_01",
+   "scriptHash": "4556570870eaf672f6163b328e3c2cb38add66cd4d7d792616a5776f350425ba",
+   "year": 3,
+   "month": 6,
+   "stage": 1,
+   "newRoleUnavailable": "请读入师父在唐门等你动身的存档。",
+   "note": "三师兄主持家会。要和师父同行，就在席间提「雪山行」。",
+   "requires": [
+    {
+     "name": "E11000",
+     "state": 0,
+     "note": "赵活得先回唐门。"
+    },
+    {
+     "name": "M50021",
+     "state": 1,
+     "note": "师父还没约你同行，或已经离山。"
+    },
+    {
+     "name": "M10017",
+     "state": 0,
+     "note": "这趟已经上过雪山了。"
+    }
+   ],
+   "flags": []
+  },
+  {
+   "id": "route:S2500_02",
+   "mission": "S2500_02",
+   "title": "树屋候人",
+   "via": "",
+   "viaTitle": "",
+   "script": "S2500_02",
+   "scriptHash": "db927d0a959e832cdbe804af465b7c2615dcdf9d08427329858090341f7d2b17",
+   "year": 3,
+   "month": 6,
+   "stage": 2,
+   "requirePendingStep": true,
+   "newRoleUnavailable": "请读入师父来过唐门的存档。",
+   "note": "忙完门中事务，赵活惦记着给师父送饭。",
+   "flags": []
+  },
+  {
+   "id": "route:S0210_01",
+   "mission": "S0210_01",
+   "title": "叶家兄妹与唐门相处",
+   "via": "",
+   "viaTitle": "",
+   "script": "S0210_01",
+   "scriptHash": "0b0fef134b41062fa2c8df71af63f02ca7e45cae0d6512b7361f80e6fbc0bd2c",
+   "year": 2,
+   "month": 3,
+   "stage": 3,
+   "flags": [],
+   "note": "几个唐门弟子凑在一起，正说夜里下山的怪事。"
+  },
+  {
+   "id": "route:S0204_01",
+   "mission": "S0204_01",
+   "title": "云裳求医",
+   "via": "",
+   "viaTitle": "",
+   "script": "S0204_01",
+   "scriptHash": "4af591cf0cf8ddbaa08be620ab49d4aa317429e01e1fe969bdfb6c6ae9176b65",
+   "year": 3,
+   "month": 1,
+   "stage": 1,
+   "flags": [],
+   "note": "默铃攥着一张色纸，半天没折一下。"
+  },
+  {
+   "id": "route:S0032_01",
+   "mission": "S0032_01",
+   "title": "四师兄弹珠台",
+   "via": "",
+   "viaTitle": "",
+   "customPremise": "沿用本局",
+   "script": "S0032_01",
+   "scriptHash": "bf1c3432746a05f8fd903e3b78fa80fb0c23462bfe2f345f08b3f697afd7bf20",
+   "year": 1,
+   "month": 5,
+   "stage": 1,
+   "endTime": {
+    "Year": 2,
+    "Month": 12,
+    "Stage": 3
+   },
+   "requireDateWindow": true,
+   "requirePendingStep": true,
+   "newRoleUnavailable": "读入一份在四师兄处买过五千钱东西的存档。",
+   "requires": [
+    {
+     "name": "E11000",
+     "state": 0,
+     "note": "赵活还没回唐门。"
+    },
+    {
+     "name": "E10005",
+     "state": 0,
+     "note": "四师兄眼下不在唐门。"
+    },
+    {
+     "name": "Shop_02",
+     "state": 5000,
+     "atLeast": true,
+     "note": "在四师兄的铺子里还没花满五千钱。"
+    }
+   ],
+   "flags": [],
+   "note": "四师兄弄来一件新玩意，要你试试手气。"
+  },
+  {
+   "id": "route:S0018_01",
+   "mission": "S0018_01",
+   "title": "宝藏传言",
+   "via": "",
+   "viaTitle": "",
+   "customPremise": "沿用本局",
+   "script": "S0018_01",
+   "scriptHash": "4fb20031d161564602fba768e6504dbae1d9cb06c5daf97f4b31a8661de8f659",
+   "year": 1,
+   "month": 8,
+   "stage": 1,
+   "endTime": {
+    "Year": 2,
+    "Month": 1,
+    "Stage": 3
+   },
+   "requirePendingStep": true,
+   "note": "三师兄与你说起了这期《江湖快报》上的奇闻。",
+   "requires": [
+    {
+     "name": "E11000",
+     "state": 0,
+     "note": "赵活得先回唐门。"
+    },
+    {
+     "name": "M10001",
+     "state": 0,
+     "note": "叶家兄妹已经在唐门落脚。"
+    },
+    {
+     "name": "E00005",
+     "state": 0,
+     "note": "藏宝图一事已有结果。"
+    }
+   ],
+   "flags": []
+  },
+  {
+   "id": "route:S0018_02",
+   "mission": "S0018_02",
+   "title": "客栈围叶",
+   "via": "",
+   "viaTitle": "",
+   "customPremise": "沿用本局",
+   "script": "S0018_02",
+   "scriptHash": "916cbbb9397dc81afc375552d5012a626e8895eea18975f78962d3dce8989859",
+   "deadlineCaption": "听闻宝藏传言后一个月内",
+   "requirePendingStep": true,
+   "newRoleUnavailable": "请读入三师兄说过宝藏传言的存档。",
+   "note": "蜀中客栈楼上动起手来，楼下已经围满了人。",
+   "requires": [
+    {
+     "name": "M10001",
+     "state": 0,
+     "note": "叶家兄妹已经在唐门落脚。"
+    },
+    {
+     "name": "E00005",
+     "state": 0,
+     "note": "藏宝图一事已有结果。"
+    },
+    {
+     "name": "E11000",
+     "state": 0,
+     "note": "赵活得先回唐门。"
+    }
+   ],
+   "flags": []
+  },
+  {
+   "id": "route:S0018_02@S0003_00",
+   "mission": "S0018_02",
+   "title": "客栈围叶",
+   "via": "S0003_00",
+   "viaTitle": "初识叶云舟",
+   "customPremise": "已识叶云舟",
+   "script": "S0018_02",
+   "scriptHash": "916cbbb9397dc81afc375552d5012a626e8895eea18975f78962d3dce8989859",
+   "deadlineCaption": "听闻宝藏传言后一个月内",
+   "requirePendingStep": true,
+   "newRoleUnavailable": "请读入三师兄说过宝藏传言的存档。",
+   "note": "蜀中客栈楼上动起手来，楼下已经围满了人。",
+   "requires": [
+    {
+     "name": "M10001",
+     "state": 0,
+     "note": "叶家兄妹已经在唐门落脚。"
+    },
+    {
+     "name": "E00005",
+     "state": 0,
+     "note": "藏宝图一事已有结果。"
+    },
+    {
+     "name": "E11000",
+     "state": 0,
+     "note": "赵活得先回唐门。"
+    }
+   ],
+   "flags": [
+    {
+     "name": "G30005",
+     "state": 1,
+     "note": "已识叶云舟",
+     "keepIf": [
+      {
+       "name": "G30005",
+       "state": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "route:S0202_01",
+   "mission": "S0202_01",
+   "title": "云裳躲诊",
+   "via": "",
+   "viaTitle": "",
+   "customPremise": "沿用本局",
+   "script": "S0202_01",
+   "scriptHash": "18d724b75a64c25e4761e6a191793dd823cee3027aea7cb7c2951ac3c6b8ef3c",
+   "year": 1,
+   "month": 8,
+   "stage": 3,
+   "endTime": {
+    "Year": 2,
+    "Month": 3,
+    "Stage": 1
+   },
+   "requirePendingStep": true,
+   "newRoleUnavailable": "须用二师兄给云裳看伤之前的存档。",
+   "note": "二师兄要给云裳把脉，赵活却连人都找不着。",
+   "requires": [
+    {
+     "name": "E11000",
+     "state": 0,
+     "note": "赵活得先回唐门。"
+    },
+    {
+     "name": "E14000",
+     "state": 0,
+     "note": "云裳已不在人世。"
+    },
+    {
+     "name": "E00014",
+     "state": 0,
+     "note": "二师兄已经瞧过云裳的伤势了。"
+    },
+    {
+     "name": "M10001",
+     "state": 1,
+     "note": "唐门尚未收留叶家兄妹。"
+    },
+    {
+     "name": "E12000",
+     "state": 1,
+     "note": "云裳不在唐门。"
+    }
+   ],
+   "flags": []
+  },
+  {
+   "id": "route:S0202_01@S0018_02",
+   "mission": "S0202_01",
+   "title": "云裳躲诊",
+   "via": "S0018_02",
+   "viaTitle": "藏宝图",
+   "customPremise": "唐门已收留叶家兄妹",
+   "script": "S0202_01",
+   "scriptHash": "18d724b75a64c25e4761e6a191793dd823cee3027aea7cb7c2951ac3c6b8ef3c",
+   "year": 1,
+   "month": 8,
+   "stage": 3,
+   "endTime": {
+    "Year": 2,
+    "Month": 3,
+    "Stage": 1
+   },
+   "requirePendingStep": true,
+   "newRoleUnavailable": "须用二师兄给云裳看伤之前的存档。",
+   "note": "二师兄要给云裳把脉，赵活却连人都找不着。",
+   "requires": [
+    {
+     "name": "E11000",
+     "state": 0,
+     "note": "赵活得先回唐门。"
+    },
+    {
+     "name": "E14000",
+     "state": 0,
+     "note": "云裳已不在人世。"
+    },
+    {
+     "name": "E00014",
+     "state": 0,
+     "note": "二师兄已经瞧过云裳的伤势了。"
+    },
+    {
+     "name": "M40059",
+     "state": 0,
+     "note": "叶云舟已去金国求医。",
+     "keepIf": [
+      {
+       "name": "E12100",
+       "state": 1
+      }
+     ]
+    }
+   ],
+   "flags": [
+    {
+     "name": "G10002",
+     "state": 1,
+     "note": "唐门已收留叶家兄妹"
+    },
+    {
+     "name": "G30005",
+     "state": 1,
+     "note": "唐门已收留叶家兄妹"
+    },
+    {
+     "name": "M10001",
+     "state": 1,
+     "note": "唐门已收留叶家兄妹"
+    },
+    {
+     "name": "E12000",
+     "state": 1,
+     "note": "唐门已收留叶家兄妹"
+    },
+    {
+     "name": "E12100",
+     "state": 1,
+     "note": "唐门已收留叶家兄妹"
+    },
+    {
+     "name": "E12200",
+     "state": 1,
+     "note": "唐门已收留叶家兄妹"
+    }
+   ]
+  },
+  {
+   "id": "route:S0202_02",
+   "mission": "S0202_02",
+   "title": "云裳与默铃上街",
+   "via": "",
+   "viaTitle": "",
+   "customPremise": "沿用本局",
+   "script": "S0202_02",
+   "scriptHash": "b811aab28434007b1e8efd387be264c5cb83bba944745b0f94a87da8039b0d15",
+   "year": 1,
+   "month": 8,
+   "stage": 3,
+   "endTime": {
+    "Year": 2,
+    "Month": 3,
+    "Stage": 3
+   },
+   "requirePendingStep": true,
+   "newRoleUnavailable": "请读入二师兄给云裳看过诊的存档。",
+   "note": "两个姑娘收拾好了行装，赵活也有差事。",
+   "requires": [
+    {
+     "name": "E11000",
+     "state": 0,
+     "note": "赵活得先回唐门。"
+    },
+    {
+     "name": "E14000",
+     "state": 0,
+     "note": "云裳已不在人世。"
+    },
+    {
+     "name": "M10001",
+     "state": 1,
+     "note": "唐门尚未收留叶家兄妹。"
+    },
+    {
+     "name": "E12000",
+     "state": 1,
+     "note": "云裳不在唐门。"
+    },
+    {
+     "name": "E00014",
+     "state": 1,
+     "note": "二师兄还没给云裳看诊。"
+    }
+   ],
+   "flags": []
+  },
+  {
+   "id": "route:S0206_01",
+   "mission": "S0206_01",
+   "title": "溪边玩水",
+   "via": "",
+   "viaTitle": "",
+   "customPremise": "沿用本局",
+   "script": "S0206_01",
+   "scriptHash": "94839acc964da99db95ccaefe7d6be246a77f37490677a7ff975096bccf75988",
+   "year": 2,
+   "month": 5,
+   "stage": 1,
+   "requirePendingStep": true,
+   "newRoleUnavailable": "请读入云裳还在唐门的存档。",
+   "note": "被子还没晒，云裳已经等不及了。",
+   "requires": [
+    {
+     "name": "E11000",
+     "state": 0,
+     "note": "赵活得先回唐门。"
+    },
+    {
+     "name": "E12000",
+     "state": 1,
+     "note": "云裳不在唐门。"
+    }
+   ],
+   "flags": []
+  },
+  {
+   "id": "route:S2300_01",
+   "mission": "S2300_01",
+   "title": "小梅拜入唐门",
+   "via": "",
+   "viaTitle": "",
+   "script": "S2300_01",
+   "scriptHash": "2fcc866112c2a7f4bff1aa6ab656bcef86dc586c1e5ff7bc5ad97eabdaefea39",
+   "year": 2,
+   "month": 10,
+   "stage": 3,
+   "requires": [
+    {
+     "name": "G10004",
+     "state": 1,
+     "note": "还没在崆峒结识小梅。"
+    }
+   ],
+   "affinity": {
+    "asset": "Relationship_Girl5_虞小梅",
+    "minimum": 35,
+    "note": "和小梅的交情须到三十五。"
+   },
+   "newRoleUnavailable": "须读入已经结识小梅、交情至少三十五的存档。",
+   "flags": [],
+   "note": "讲经楼里挤满了人。来投唐门的姑娘自称阿花，指名要赵活作保。"
+  },
+  {
+   "id": "route:S0213_01",
+   "mission": "S0213_01",
+   "title": "外堡赴约",
+   "via": "",
+   "viaTitle": "",
+   "script": "S0213_01",
+   "scriptHash": "0cfde74321cfcbf10f8255dacf3fb50a216d6b2491e4885ecfaf269a0ef99df3",
+   "year": 4,
+   "month": 2,
+   "stage": 3,
+   "requireDateWindow": true,
+   "requirePendingStep": true,
+   "requires": [
+    {
+     "name": "M80048",
+     "state": 1,
+     "note": "请从收到云裳邀约、还没赴约的存档动身。"
+    }
+   ],
+   "newRoleUnavailable": "须读入已收到云裳邀约、还没赴约的存档。",
+   "flags": [],
+   "note": "赵活起了个大早，趁没人留意，悄悄往外堡旧屋去。"
+  },
+  {
+   "id": "route:S0212_01",
+   "mission": "S0212_01",
+   "title": "兄妹对决",
+   "via": "",
+   "viaTitle": "",
+   "script": "S0212_01",
+   "scriptHash": "34f0ec894a053b50b9af01767bf0eba76e32254b9f0c1349f2070228633f53d6",
+   "year": 3,
+   "month": 7,
+   "stage": 3,
+   "requires": [
+    {
+     "name": "G11002",
+     "state": 1,
+     "note": "须先与云裳结缘。"
+    }
+   ],
+   "affinity": {
+    "asset": "Relationship_Special3_葉雲舟",
+    "minimum": 40,
+    "note": "叶云舟好感须达四十。"
+   },
+   "newRoleUnavailable": "请读入已与云裳结缘、叶云舟好感至少四十的存档。",
+   "flags": [],
+   "note": "云裳这一回当真要和哥哥分个高下，拉了赵活来作陪。"
+  },
+  {
+   "id": "route:S0211_01",
+   "mission": "S0211_01",
+   "title": "云裳的心事",
+   "via": "",
+   "viaTitle": "",
+   "customPremise": "叶家兄妹客居唐门",
+   "script": "S0211_01",
+   "scriptHash": "3e7005aad9a43221bf09661775bdbfe4789c08249213b9c888990df78f85b9fd",
+   "year": 3,
+   "month": 4,
+   "stage": 2,
+   "requires": [
+    {
+     "name": "E14000",
+     "state": 0,
+     "note": "本局云裳已经过世。"
+    },
+    {
+     "name": "M40059",
+     "state": 0,
+     "note": "本局叶云舟已去金国求医。",
+     "keepIf": [
+      {
+       "name": "E12100",
+       "state": 1
+      }
+     ]
+    }
+   ],
+   "flags": [
+    {
+     "name": "G10002",
+     "state": 1,
+     "note": "赵活已结识叶家兄妹"
+    },
+    {
+     "name": "G30005",
+     "state": 1,
+     "note": "赵活已结识叶家兄妹"
+    },
+    {
+     "name": "E12000",
+     "state": 1,
+     "note": "叶家兄妹客居唐门"
+    },
+    {
+     "name": "E12100",
+     "state": 1,
+     "note": "叶家兄妹客居唐门"
+    },
+    {
+     "name": "E12200",
+     "state": 1,
+     "note": "叶家兄妹客居唐门"
+    }
+   ],
+   "note": "云裳约默铃去后山野餐，偏有功课等着她。"
+  },
+  {
+   "id": "route:S0209_01",
+   "mission": "S0209_01",
+   "title": "云裳病危与去留",
+   "via": "",
+   "viaTitle": "",
+   "script": "S0209_01",
+   "scriptHash": "4dd5b6763d010138a0c6b5ba97745a6bac38e83f4fd2f182f022c232c2ba8723",
+   "year": 3,
+   "month": 5,
+   "stage": 3,
+   "flags": [],
+   "note": "你怕又中了云裳的机关，回家也得先探探头。"
+  },
+  {
+   "id": "route:S2310_01",
+   "mission": "S2310_01",
+   "title": "和小梅出游",
+   "via": "",
+   "viaTitle": "",
+   "script": "S2310_01",
+   "scriptHash": "18b73677394bc430c6f5ac944e646b7137c834ddb1772bbd0d024f5cec755378",
+   "year": 2,
+   "month": 7,
+   "stage": 2,
+   "flags": [],
+   "note": "小梅把屋顶打穿了，自称阿鹤侠，要带你出去玩。"
+  },
+  {
+   "id": "route:S2913_01",
+   "mission": "S2913_01",
+   "title": "神兵帖 · 与小竹共事",
+   "via": "",
+   "viaTitle": "",
+   "script": "S2913_01",
+   "scriptHash": "4f84bd609ae0f7b568c39b588a8ae5354f7a56a49a25e3fecc76cdcde528b369",
+   "year": 2,
+   "month": 8,
+   "stage": 1,
+   "flags": [],
+   "note": "大铁铺里翻得连下脚处都没有，小竹说是在找东西。"
+  },
+  {
+   "id": "route:S0207_01",
+   "mission": "S0207_01",
+   "title": "弟子房重逢",
+   "via": "",
+   "viaTitle": "",
+   "script": "S0207_01",
+   "scriptHash": "a55824dfa8ce37560de9b12474473a4ef76028e585d84bb9a97b8c640dcd2c59",
+   "year": 2,
+   "month": 10,
+   "stage": 2,
+   "requirePendingStep": true,
+   "originalConditionNote": "第二年十月中旬从江陵回山。云裳还在唐门、交情满三十时，照常行动，剩两次她就来找你。",
+   "newRoleUnavailable": "须用江陵归来、云裳仍在唐门的存档。",
+   "flags": [],
+   "note": "「@@LOM:D_S0207_01_001:42a2fe016ed4c5968287be6638d5a2f0e3a7a8f5d9d52fca609c4a97603aaf39@@」"
+  },
+  {
+   "id": "route:S2902_01",
+   "mission": "S2902_01",
+   "title": "小竹的衣箱",
+   "via": "",
+   "viaTitle": "",
+   "script": "S2902_01",
+   "scriptHash": "e0090187ac4346190b310bfd3558481e41a2947fe50dff3349959d1d3227213a",
+   "relativeTime": "临安归来当旬",
+   "requirePendingStep": true,
+   "originalConditionNote": "须在临安归来当旬，和小竹有四十点交情，剩余行动至多两次。",
+   "newRoleUnavailable": "须读入陪小竹从临安归来当旬的存档。",
+   "flags": [],
+   "note": "「@@LOM:D_S2902_01_001:50ccd1659500a4d0238fc1fc902f8934a1b3ac462f901d00c0f66f0b642e90d4@@」小竹一早起来，发现衣箱的锁头叫人撬了。"
+  },
+  {
+   "id": "route:S2901_01",
+   "mission": "S2901_01",
+   "title": "郁竹归家",
+   "via": "",
+   "viaTitle": "",
+   "script": "S2901_01",
+   "scriptHash": "d3de1701851383999c5b93aaab2d93e13e4c59c0c7eae45f267816c689661cb8",
+   "relativeTime": "应下差事的下一旬",
+   "flags": [],
+   "note": "回临安前，先在大铁铺把公子、家丁的说辞对好。"
+  },
+  {
+   "id": "route:M6004_02_01",
+   "mission": "M6004_02_01",
+   "title": "福韫自峨嵋归来",
+   "via": "",
+   "viaTitle": "",
+   "script": "ch7_5_5_3",
+   "scriptHash": "c507041bbc6e740057066b54bde9e0ba369291ebb09a97b791824f7e416fc2d1",
+   "year": 4,
+   "month": 1,
+   "stage": 2,
+   "sideStory": true,
+   "flags": [
+    {
+     "name": "M70015",
+     "state": 4,
+     "note": "已选「西武林盟」"
+    },
+    {
+     "name": "E11000",
+     "state": 0,
+     "note": "赵活留在唐门"
+    },
+    {
+     "name": "M70026",
+     "state": 1,
+     "note": "已派人去峨嵋"
+    },
+    {
+     "name": "M70029",
+     "state": 1,
+     "note": "使者是福韫"
+    }
+   ],
+   "note": "福韫回唐门复命。"
+  },
+  {
+   "id": "route:M6003_01_01",
+   "mission": "M6003_01_01",
+   "title": "四师兄出使",
+   "via": "",
+   "viaTitle": "",
+   "script": "ch7_5_4_2_1",
+   "scriptHash": "ea3d3320b7f84191f49ce9be8a72618db94aee0aaaf35724a914fb566f343cd3",
+   "year": 3,
+   "month": 12,
+   "stage": 2,
+   "endTime": {
+    "Year": 3,
+    "Month": 12,
+    "Stage": 3
+   },
+   "sideStory": true,
+   "flags": [
+    {
+     "name": "M70015",
+     "state": 4,
+     "note": "已选「西武林盟」"
+    },
+    {
+     "name": "E10005",
+     "state": 0,
+     "note": "四师兄人在唐门"
+    }
+   ],
+   "note": "唐门要请各派相助，四师兄往哪家去，由你拿主意。"
+  },
+  {
+   "id": "route:M6004_01_01",
+   "mission": "M6004_01_01",
+   "title": "丐帮来客",
+   "via": "",
+   "viaTitle": "",
+   "script": "ch7_5_5_2",
+   "scriptHash": "c8fae20bd65622a8089b0fa52905937ca4657234427eca67d2b59e29813e3d45",
+   "year": 4,
+   "month": 1,
+   "stage": 2,
+   "sideStory": true,
+   "flags": [
+    {
+     "name": "M70015",
+     "state": 4,
+     "note": "已选「西武林盟」"
+    },
+    {
+     "name": "E11000",
+     "state": 0,
+     "note": "赵活留在唐门"
+    },
+    {
+     "name": "M70027",
+     "state": 1,
+     "note": "已派人去丐帮"
+    },
+    {
+     "name": "M70028",
+     "state": 3,
+     "note": "若马富贵尚未入唐门，由四师兄@@LOM:O_7_5_4_2_2_Break_01_003:4cc3a0ffe6151ee603f3b6324ca77163ecdecc33d4e582bfe29c19a2406844c4@@",
+     "keepIf": [
+      {
+       "name": "E13011",
+       "state": 1
+      }
+     ]
+    }
+   ],
+   "note": "正心堂里等来了丐帮的消息。"
+  },
+  {
+   "id": "route:M6004_03_01",
+   "mission": "M6004_03_01",
+   "title": "青城消息",
+   "via": "",
+   "viaTitle": "",
+   "script": "ch7_5_5_4",
+   "scriptHash": "a0f0d569d506470f276967b52ae0047f38d555226a6a923646adf25e65589338",
+   "year": 4,
+   "month": 1,
+   "stage": 3,
+   "sideStory": true,
+   "flags": [
+    {
+     "name": "M70015",
+     "state": 4,
+     "note": "已选「西武林盟」"
+    },
+    {
+     "name": "E11000",
+     "state": 0,
+     "note": "赵活留在唐门"
+    },
+    {
+     "name": "M70024",
+     "state": 1,
+     "note": "已派人去青城"
+    }
+   ],
+   "note": "往青城的使者带回了消息。"
+  },
+  {
+   "id": "route:M6004_04_01",
+   "mission": "M6004_04_01",
+   "title": "蜀中投名状",
+   "via": "",
+   "viaTitle": "",
+   "script": "ch7_5_5_5",
+   "scriptHash": "eec230019c425e2e9b179e098526784276d34a468ceeb575ad99802298ee7d48",
+   "year": 4,
+   "month": 1,
+   "stage": 3,
+   "sideStory": true,
+   "flags": [
+    {
+     "name": "M70015",
+     "state": 4,
+     "note": "已选「西武林盟」"
+    },
+    {
+     "name": "E11000",
+     "state": 0,
+     "note": "赵活留在唐门"
+    }
+   ],
+   "note": "去蜀中游说的同门回来复命。"
+  },
+  {
+   "id": "route:M6004_05_01",
+   "mission": "M6004_05_01",
+   "title": "崆峒回音",
+   "via": "",
+   "viaTitle": "",
+   "script": "ch7_5_5_6",
+   "scriptHash": "0b314761b1198cbbf4a0b90609c1051ac6bd0ca4452ce6e86914e7555bdf9d26",
+   "year": 4,
+   "month": 1,
+   "stage": 3,
+   "sideStory": true,
+   "flags": [
+    {
+     "name": "M70015",
+     "state": 4,
+     "note": "已选「西武林盟」"
+    },
+    {
+     "name": "E11000",
+     "state": 0,
+     "note": "赵活留在唐门"
+    },
+    {
+     "name": "M70025",
+     "state": 1,
+     "note": "已派人去崆峒"
+    },
+    {
+     "name": "M70034",
+     "state": 1,
+     "note": "若小梅、小竹或四师兄都未接应，由唐门弟子出使",
+     "keepIf": [
+      {
+       "name": "G11004",
+       "state": 1
+      },
+      {
+       "name": "G11006",
+       "state": 1
+      },
+      {
+       "name": "M70028",
+       "state": 2
+      }
+     ]
+    }
+   ],
+   "note": "唐门等来了崆峒的回音。"
+  }
+ ]
+}

@@ -1,0 +1,326 @@
+{
+ "schema": 1,
+ "scope": "romance-original-prelude-candidates",
+ "build": "27412509",
+ "runtimeAccepted": false,
+ "preserveBeforeScript": true,
+ "entries": [
+  {
+   "branchId": "ye-return-betrothal",
+   "characterId": "girl2",
+   "eventId": "sister-marriage",
+   "preludeScript": "S0208_06_01",
+   "menuScript": "S0208_06_02_break_start_01",
+   "choicePolicy": "player",
+   "contextPolicy": "run-original-prelude",
+   "optionalPremiseFlag": "",
+   "optionalPremiseState": 0,
+   "scripts": [
+    {
+     "script": "S0208_06_01",
+     "sha256": "586f3d93091a5614068394b9f5dbc6ff76834196af32f313a863bacea3c70cd3"
+    },
+    {
+     "script": "S0208_06_02",
+     "sha256": "4f3324710a9d06d6a18608ef0bac0794214458d636522a23b4b72cfd768fdf82"
+    },
+    {
+     "script": "S0208_06_02_break_start_01",
+     "sha256": "79802689705897b7546619a6bf768634987fd2ccfdb177773e76ef9f29213c23"
+    }
+   ]
+  },
+  {
+   "branchId": "mei-confession-vows",
+   "characterId": "girl5",
+   "eventId": "sister-marriage",
+   "preludeScript": "ch5_6_8_1",
+   "menuScript": "ch5_6_8_3_break_start_01",
+   "choicePolicy": "player",
+   "contextPolicy": "run-original-prelude",
+   "optionalPremiseFlag": "M50046",
+   "optionalPremiseState": 1,
+   "scripts": [
+    {
+     "script": "ch5_6_8_1",
+     "sha256": "b7d2bb247b661af565ad6492f4f4bfe5509a72a856dc99fb234dff5f7eef885a"
+    },
+    {
+     "script": "ch5_6_8_2",
+     "sha256": "b5279c35cdae9e67dedb3bf13f2797bb4142341b2d5a17461a004adfa4219662"
+    },
+    {
+     "script": "ch5_6_8_3_1",
+     "sha256": "6e0a2c76b6858eaef1a20e6b106b35e15ffe4982f8662ad39cd288b44f864bec"
+    },
+    {
+     "script": "ch5_6_8_3_2",
+     "sha256": "03604d9b4a89c418c6209e6bcbefb381742259d2a83043da34ac810495072039"
+    },
+    {
+     "script": "ch5_6_8_3_3",
+     "sha256": "b9676ff5a7ffb2f924c0540d2f9047b8280bcaa6c3129ab590050e17b2669d7c"
+    },
+    {
+     "script": "ch5_6_8_3_4",
+     "sha256": "ba26f0a2b56a7a2e3bae33873ee215719076c327eb421a289302029f5fa56cef"
+    },
+    {
+     "script": "ch5_6_8_3_5",
+     "sha256": "50e77e0877185eadee6cb419436c4e7327ded340db0173fe2493d97e25a9df06"
+    },
+    {
+     "script": "ch5_6_8_3_6",
+     "sha256": "82dc10b48843fde91dd8283d52f180d9cb56793e6d8740a62fae42fc301561a1"
+    },
+    {
+     "script": "ch5_6_8_3_break_start_01",
+     "sha256": "ddbad33c7e872799343262319a92cda079f42ccd6fbfeaae818f3cba408468f1"
+    }
+   ]
+  },
+  {
+   "branchId": "zhu-relationship-vows",
+   "characterId": "girl7",
+   "eventId": "sister-marriage",
+   "preludeScript": "ch5_6_8_1",
+   "menuScript": "ch5_6_8_3_break_start_01",
+   "choicePolicy": "player",
+   "contextPolicy": "run-original-prelude",
+   "optionalPremiseFlag": "M50046",
+   "optionalPremiseState": 2,
+   "scripts": [
+    {
+     "script": "ch5_6_8_1",
+     "sha256": "b7d2bb247b661af565ad6492f4f4bfe5509a72a856dc99fb234dff5f7eef885a"
+    },
+    {
+     "script": "ch5_6_8_2",
+     "sha256": "b5279c35cdae9e67dedb3bf13f2797bb4142341b2d5a17461a004adfa4219662"
+    },
+    {
+     "script": "ch5_6_8_3_1",
+     "sha256": "6e0a2c76b6858eaef1a20e6b106b35e15ffe4982f8662ad39cd288b44f864bec"
+    },
+    {
+     "script": "ch5_6_8_3_2",
+     "sha256": "03604d9b4a89c418c6209e6bcbefb381742259d2a83043da34ac810495072039"
+    },
+    {
+     "script": "ch5_6_8_3_3",
+     "sha256": "b9676ff5a7ffb2f924c0540d2f9047b8280bcaa6c3129ab590050e17b2669d7c"
+    },
+    {
+     "script": "ch5_6_8_3_4",
+     "sha256": "ba26f0a2b56a7a2e3bae33873ee215719076c327eb421a289302029f5fa56cef"
+    },
+    {
+     "script": "ch5_6_8_3_5",
+     "sha256": "50e77e0877185eadee6cb419436c4e7327ded340db0173fe2493d97e25a9df06"
+    },
+    {
+     "script": "ch5_6_8_3_6",
+     "sha256": "82dc10b48843fde91dd8283d52f180d9cb56793e6d8740a62fae42fc301561a1"
+    },
+    {
+     "script": "ch5_6_8_3_break_start_01",
+     "sha256": "ddbad33c7e872799343262319a92cda079f42ccd6fbfeaae818f3cba408468f1"
+    }
+   ]
+  },
+  {
+   "branchId": "xiang-lantern-company",
+   "characterId": "girl4",
+   "eventId": "woyungang-lantern",
+   "preludeScript": "ch4_7_1",
+   "menuScript": "ch4_7_2_break_start_01",
+   "choicePolicy": "player",
+   "contextPolicy": "run-original-prelude",
+   "optionalPremiseFlag": "M40014",
+   "optionalPremiseState": 1,
+   "optionalPremiseStat": "",
+   "optionalRelationshipKey": "girl4",
+   "optionalRelationshipMinimum": 20,
+   "travelDispatchScripts": [
+    "ch4_7_6_travel"
+   ],
+   "mechanicFiles": [
+    {
+     "path": "level6",
+     "sha256": "6c4cfa8f7019a37ffccc1994ffd1169affc7a5b414c5423ed59fdac7b42151ac"
+    },
+    {
+     "path": "sharedassets6.assets",
+     "sha256": "2842d411f515eef163a67d460c9f47ed0faf058be6bfe313bbbd29ad640c80a4"
+    },
+    {
+     "path": "Managed/Mortal.Combat.dll",
+     "sha256": "16b3d6c6619b6fdd3a1579bff11448b27088660d0a5d567010acf81a9a10f495"
+    }
+   ],
+   "scripts": [
+    {
+     "script": "ch4_7_1",
+     "sha256": "e885e9b82f84339ec32b67ef75c399d2415e419f141d907edc9d6467e1c427f2"
+    },
+    {
+     "script": "ch4_7_2_break_start_01",
+     "sha256": "7329f7c0e82f5db1a213596243a4fb3edb152ccf446c3179612fde12d292a785"
+    },
+    {
+     "script": "ch4_7_3_1",
+     "sha256": "65aff88101d62b87822c128349064ebddc96a6cb592b5bb8d157b85dd7c843ce"
+    },
+    {
+     "script": "ch4_7_3_2",
+     "sha256": "f1bbac3f512eb667f064396dd3dcbffd4dc76938170c11166615f6f1a632884c"
+    },
+    {
+     "script": "ch4_7_4_1",
+     "sha256": "350b7ee6ad64c5bd9f3b49aaec6897b0f8b28be12e75c7b7c2a794337fdc2b74"
+    },
+    {
+     "script": "ch4_7_4_2",
+     "sha256": "3e73292bbe3dbe4f6eea82f4d66f349fd8810506af776af04dcc163f3199094b"
+    },
+    {
+     "script": "ch4_7_5_1",
+     "sha256": "939455a95edf5bb88ea9c5095b32f24ebd04e119ac4f4b2ba70844f33c67a78b"
+    },
+    {
+     "script": "ch4_7_6_travel",
+     "sha256": "2a38f2e5f6552fd6c3a0b7a8e255040467f24b12122482bd90eb3fedbbf70e28"
+    }
+   ]
+  },
+  {
+   "branchId": "lan-snow-confession",
+   "characterId": "girl6",
+   "eventId": "snow-journey",
+   "preludeScript": "S2504_02",
+   "menuScript": "S2504_02_07_break_start_01",
+   "choicePolicy": "player",
+   "contextPolicy": "run-original-prelude",
+   "optionalPremiseFlag": "",
+   "optionalPremiseState": 5,
+   "optionalPremiseStat": "lover",
+   "optionalRelationshipKey": "",
+   "optionalRelationshipMinimum": 0,
+   "travelDispatchScripts": [
+    "S2504_03_travel",
+    "S2504_04_travel"
+   ],
+   "mechanicFiles": [
+    {
+     "path": "level6",
+     "sha256": "6c4cfa8f7019a37ffccc1994ffd1169affc7a5b414c5423ed59fdac7b42151ac"
+    },
+    {
+     "path": "sharedassets6.assets",
+     "sha256": "2842d411f515eef163a67d460c9f47ed0faf058be6bfe313bbbd29ad640c80a4"
+    },
+    {
+     "path": "Managed/Mortal.Combat.dll",
+     "sha256": "16b3d6c6619b6fdd3a1579bff11448b27088660d0a5d567010acf81a9a10f495"
+    }
+   ],
+   "scripts": [
+    {
+     "script": "S2504_02",
+     "sha256": "67ccd742811328ff153577b760cf1968a52faacf4c8a17b1bedf8397b431eb0c"
+    },
+    {
+     "script": "S2504_02_01",
+     "sha256": "155c1b24e049b3fc4274479f796c3c37281e8b84480287fbd037a457b76a268a"
+    },
+    {
+     "script": "S2504_02_02",
+     "sha256": "f4cbcfbcfacfaaa4e1d24471f40efe444028a88ebcea7d1d325e7a0506b6f4d1"
+    },
+    {
+     "script": "S2504_02_03",
+     "sha256": "eb69ba811c04edc6b8a896f78e3addc1bc4f7f7b7d0094a67008e0bfad8bf1d9"
+    },
+    {
+     "script": "S2504_02_04",
+     "sha256": "d3b4a50efa8beaafe50e75a0a38a00d389652e01206871cecb9469b0e8ba9dcc"
+    },
+    {
+     "script": "S2504_02_05",
+     "sha256": "b697be2f1295c3d59c7ef0958a65b1ffc8982213d3dc2a8ad67ca62ca1d9636a"
+    },
+    {
+     "script": "S2504_02_06",
+     "sha256": "355735852757796494d226950430eda0fa8efad1179d35238e7a984708115032"
+    },
+    {
+     "script": "S2504_02_07",
+     "sha256": "fd4ca9f080ed2bcaa4964537f11b1977239f9bebd75c8163c1833c0317ea3b5b"
+    },
+    {
+     "script": "S2504_02_07_break_start_01",
+     "sha256": "1d0297195786869ac7a176b29562f4facf1df2bb92ce09c844b7a68c2b99adaa"
+    },
+    {
+     "script": "S2504_03_travel",
+     "sha256": "f6986771e00f3087671feaa79a017b29dbfb7e84c115f4e052c832351e477e15"
+    },
+    {
+     "script": "S2504_04_travel",
+     "sha256": "ba461e1f1fb461aa33e61e550a266c74e308b76f1b62bd371d57ca06e192b8ad"
+    }
+   ]
+  },
+  {
+   "branchId": "ye-valley-journey",
+   "characterId": "girl2",
+   "eventId": "sister-marriage",
+   "preludeScript": "ch5_4_1",
+   "menuScript": "S0208_01_01",
+   "choicePolicy": "player",
+   "contextPolicy": "run-original-prelude",
+   "optionalPremiseFlag": "",
+   "optionalPremiseState": 50,
+   "optionalRelationshipKey": "girl2",
+   "optionalRelationshipMinimum": 50,
+   "scripts": [
+    {
+     "script": "ch5_4_1",
+     "sha256": "64e0babae8dded77a987566d1ef5ddafe4079e1e669de5bd8af10151c62b95c5"
+    },
+    {
+     "script": "ch5_4_2",
+     "sha256": "6665275f9a75fd9b17b45953aafe0e252657c594950fdd284e688b4cc4ba2bee"
+    },
+    {
+     "script": "S0208_01",
+     "sha256": "db2b1c45900342873c0157dff3319656e2b0b10e9d00a11969d1815d59c8c766"
+    },
+    {
+     "script": "S0208_01_01",
+     "sha256": "c410ce80aca6c36fd837651f097e0a0bd0b3c657612f8f97feeea151c99b0ca8"
+    },
+    {
+     "script": "S0208_01_02",
+     "sha256": "28981f4fc72f56bcbcd724c532da047b5306b07fcc6fdfff5e96b9000a9b1143"
+    },
+    {
+     "script": "S0208_02",
+     "sha256": "37f7881f5f8027838e8aaacbc7860da6715bf697e73faac0a4ec4e7c93cccd7c"
+    },
+    {
+     "script": "S0208_03",
+     "sha256": "5579062b402299906b63a18994509b57bee1a2c57eb315b96e393c9ef4b2c87a"
+    },
+    {
+     "script": "S0208_04_03",
+     "sha256": "145f7e11db5ec776a9fe8f35ea306ce28e79e24d0cff15661b8b1fb82fc97d2c"
+    },
+    {
+     "script": "S0208_05_01",
+     "sha256": "e9999c6bd400e5afe3ad88b1da212bca06e487e8aae8a36daff19fec986b7356"
+    }
+   ]
+  }
+ ]
+}

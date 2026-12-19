@@ -1,0 +1,35 @@
+using System.Collections.Generic;
+
+namespace Xunji.Product
+{
+    // 西武林盟的入口由许多细目共用，只有点名要看夫妻并肩这一支才核这四项。
+    public static class ZhuLastStand
+    {
+        public const string Route="route:M7002_01@M6003_04";
+        public const string Detail="zhu-battle-loss";
+        public const string Unread="未能核清小竹出战的前情。";
+        public const string NeedsSave="请先读入与小竹结缘、得了铁剑令的存档。";
+
+        public static bool Matches(BeaconDetail detail)=>detail?.Id==Detail &&
+            detail.Script=="ch8_2_6_3_3_1" && detail.LeadInRoute==Route;
+
+        public static string Issue(int? leader,int? married,int? token,int? prepared)
+        {
+            // 战中才由原版决定援护与胜败，动身时不要求临时战斗标记。
+            if(!leader.HasValue || !married.HasValue || !token.HasValue || !prepared.HasValue)return Unread;
+            if(leader==1 && married==1 && token==1 && prepared==1)return null;
+            var missing=new List<string>();
+            if(leader!=1)missing.Add("未任@@LOM:O_8_7_2_1_002:0e64785cfe6f8db2b6839c27089040e99223930259d694c1a554731a12c04adf@@");
+            if(married!=1)missing.Add("未与小竹结缘");
+            if(token!=1)missing.Add("尚无铁剑令");
+            if(prepared!=1)missing.Add("小竹还没给自己打好兵器");
+            return string.Join("，",missing)+"。";
+        }
+    }
+
+    public sealed partial class BeaconBrowserModel
+    {
+        public bool SeekingZhuLastStand=>SelectedRoute?.Id==ZhuLastStand.Route &&
+            ZhuLastStand.Matches(RouteDestination);
+    }
+}

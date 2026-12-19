@@ -1,0 +1,54 @@
+namespace Xunji.Product
+{
+    // 同一章首通往襄阳和唐门。只给出本局线索，出发后的交情和同行者仍会改变。
+    public sealed class JianglingJourney
+    {
+        private readonly int? lover,behaviour,farewell,mei,companion,brother,sister;
+
+        public JianglingJourney(int? lover,int? behaviour,int? farewell,int? mei,int? companion,int? brother,int? sister)
+        {
+            this.lover=lover;this.behaviour=behaviour;this.farewell=farewell;this.mei=mei;
+            this.companion=companion;this.brother=brother;this.sister=sister;
+        }
+
+        // 可用记得的原话找出该点哪一页。只收实际选项，不索引整段隐藏剧情。
+        internal static string SearchWords(BeaconDetail d)
+        {
+            if(d.Id=="mei-xiangyang" && d.Script=="S2321_01")return " @@LOM:O_3_8_1_Break_Start_01_001:9b204a793ddb8a99a0c08f39615107cc6a37cd0d9b309d58b62dcbb6ade979d4@@ @@LOM:O_3_8_2_005:f290f4167ef2612bfa0ba1cd03765f4c21702b2b2812837bce3fbc5ed66753d8@@ @@LOM:O_S2321_01_005:b14e50aacc84d71165ac1f3f69273371f102fc89d7a2c86b755512dac246e69b@@";
+            if(d.Id=="jiangling-sister-return" && d.Script=="ch3_16_4")return " @@LOM:O_3_16_2_002~0~13:1ffbb2f1fbb1ce36843656fe3834558de9f9ad871acf413ffab261b8ee4b472d@@";
+            if(d.Id=="jiangling-courtyard" && d.Script=="ch3_16_2")return " @@LOM:O_3_16_2_001~0~8:b2d2eaf570c2cfd5e838b5faad7411083316ca69f58d8fc573d85d0db654e959@@@@LOM:O_8_4_9_2_002:812e6f0728a206b1b31393c2703d7d1bf862b97c07a25fc257d573eabdfe1b89@@";
+            return "";
+        }
+
+        private string Invitation()
+        {
+            const string night="夜里「@@LOM:O_3_8_1_Break_Start_01_001:9b204a793ddb8a99a0c08f39615107cc6a37cd0d9b309d58b62dcbb6ade979d4@@」。";
+            if(behaviour>=40 && (lover.HasValue && lover!=3 || farewell==0))
+                return "处世已满四十。要出院门，心上人须是小梅，下崆峒前还得见过她。";
+            if(mei<35)return night+"若想「@@LOM:O_3_8_2_005:f290f4167ef2612bfa0ba1cd03765f4c21702b2b2812837bce3fbc5ed66753d8@@」，与小梅的交情须满三十五。";
+            if(lover.HasValue && lover!=3)
+                return night+"要答「@@LOM:O_S2321_01_005:b14e50aacc84d71165ac1f3f69273371f102fc89d7a2c86b755512dac246e69b@@」，心上人须是小梅。";
+            return null;
+        }
+
+        public string Hint(BeaconDetail d)
+        {
+            if(d.Id=="mei-xiangyang" && d.Script=="S2321_01")return Invitation();
+            if((d.Id=="mei-travel-road" && d.Script=="S2321_02_01_01") ||
+               (d.Id=="mei-road-supplies" && d.Script=="S2321_02_03_01") ||
+               (d.Id=="mei-xiangyang-separation" && d.Script=="S2321_06_03_03") ||
+               (d.Id=="mei-lone-return" && d.Script=="S2321_07_02"))
+            {
+                if(lover.HasValue && lover!=3)return "要同去襄阳，心上人须是小梅。";
+                return Invitation();
+            }
+            bool hill=d.Id=="jiangling-sister-return" && d.Script=="ch3_16_4";
+            if(!hill && !(d.Id=="jiangling-courtyard" && d.Script=="ch3_16_2"))return null;
+            if(companion==1)return "小竹随你回唐门，归山那日另有一番光景。";
+            if(hill && sister<35)return "归山时，须与小师妹有三十五点交情，她才会来练武场。";
+            if(hill && brother>=35 && sister>=35)
+                return "若二师兄和小师妹都来，选「@@LOM:O_3_16_2_002:85e3912f82a64778617b3e0acccf0fe70ea3014785a356013b3d6e74f8fd57d9@@」";
+            return null;
+        }
+    }
+}

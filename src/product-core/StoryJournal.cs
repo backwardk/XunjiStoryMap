@@ -1,0 +1,226 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+
+namespace Xunji.Product
+{
+    // 原版跨周目记录只用于查阅。记录不可用时仅显示全部，不把读取失败当作空记录。
+    internal enum JourneyState { Unknown, Experienced, NotExperienced }
+    public enum JournalFilter { All, Experienced, NotExperienced }
+    public enum JournalLocation { None, IronFistAlley, TangmenGate }
+    public enum JournalStart { Direct, DetailRoute, ChapterRoute, Chapter, Romance }
+
+    internal sealed class JournalKeys
+    {
+        internal readonly string Id,Script,Hash;
+        internal readonly bool RequiredMarker;
+        internal readonly string[] Stories,Lines;
+        internal JournalKeys(string id,string script,string hash,bool mandatory,string marks,string lines)
+        {
+            Id=id;Script=script;Hash=hash;RequiredMarker=mandatory;
+            Stories=Expand(marks).ToArray();Lines=Expand(lines).ToArray();
+        }
+        private static IEnumerable<string> Expand(string packed)
+        {
+            foreach(string run in packed.Split(new[]{' '},StringSplitOptions.RemoveEmptyEntries))
+            {
+                int split=run.IndexOf(':');
+                if(split<0){yield return run;continue;}
+                string prefix=run.Substring(0,split-3);
+                int first=int.Parse(run.Substring(split-3,3),CultureInfo.InvariantCulture);
+                int count=int.Parse(run.Substring(split+1),CultureInfo.InvariantCulture);
+                for(int i=0;i<count;i++)yield return prefix+(first+i).ToString("D3",CultureInfo.InvariantCulture);
+            }
+        }
+    }
+
+    public sealed class JournalItem
+    {
+        public readonly BeaconEvent Chapter;
+        public readonly BeaconDetail Detail;
+        internal readonly JourneyState State;
+        public readonly JournalOpportunity Opportunity;
+        // 原版活动从地点触发，只提供目的地与定位，不把调度脚本包装成跳转。
+        public JournalLocation Location=>Detail.Id switch
+        {
+            "zhu-first-forge" or "zhu-forging" or "zhu-forge-challenge"=>JournalLocation.IronFistAlley,
+            "zhu-work-together"=>JournalLocation.TangmenGate,
+            _=>JournalLocation.None
+        };
+        // 目的地按出发处检索。战帖虽在广场交手，仍须从铁拳巷铸剑起步。
+        public string DeparturePlace=>Location switch
+        {
+            JournalLocation.IronFistAlley=>"铁拳巷",
+            JournalLocation.TangmenGate=>"唐门大门",
+            _=>""
+        };
+        internal JournalItem(BeaconEvent chapter,BeaconDetail detail,JournalKeys keys,
+            HashSet<string> history,JournalWorld world)
+        {
+            Chapter=chapter;Detail=detail;
+            if(keys.Script!=detail.Script || !string.Equals(keys.Hash,detail.SourceHash,StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("剧情索引与细目不符 "+detail.Id);
+            State=history==null?JourneyState.Unknown:
+                keys.Lines.Any(history.Contains)?JourneyState.Experienced:JourneyState.NotExperienced;
+            Opportunity=Location==JournalLocation.None?JournalOpportunity.NotApplicable:
+                world?.Inspect(this)??JournalOpportunity.Unknown;
+        }
+        public bool Matches(JournalFilter filter)=>Matches(filter,State);
+        internal static bool Matches(JournalFilter filter,JourneyState state)
+        {
+            switch(filter)
+            {
+                case JournalFilter.All:return true;
+                case JournalFilter.Experienced:return state==JourneyState.Experienced;
+                case JournalFilter.NotExperienced:return state==JourneyState.NotExperienced;
+                default:throw new ArgumentOutOfRangeException(nameof(filter));
+            }
+        }
+    }
+
+    // 一份实例只属于一次读取。换档后旧条目和旧来路不能拿到新索引里继续用。
+    public sealed class JournalPath
+    {
+        public readonly JournalItem Item;
+        public readonly JournalStart Kind;
+        public readonly string Id,Title;
+        internal JournalPath(JournalItem item,JournalStart kind,string id,string title)
+        {Item=item;Kind=kind;Id=id;Title=title;}
+    }
+
+    public sealed partial class StoryJournal
+    {
+        public static bool Supports(string build)=>build==StoryJournalKeys.Build;
+        private readonly BeaconCatalog catalog;
+        private readonly HashSet<string> history;
+        public IReadOnlyList<JournalItem> Items {get;}
+        public StoryJournal(BeaconCatalog source,IEnumerable<string> universeLines,
+            JournalWorld world=null)
+        {
+            catalog=source??throw new ArgumentNullException(nameof(source));
+            if(!Supports(catalog.Build))throw new InvalidDataException("剧情索引版本不符");
+            history=Snapshot(universeLines);
+            var map=StoryJournalKeys.Rows.ToDictionary(k=>k.Id,StringComparer.Ordinal);
+            var rows=new List<JournalItem>();
+            foreach(var chapter in catalog.Events)
+                foreach(var detail in chapter.Details)
+                {
+                    if(!map.TryGetValue(detail.Id,out var keys))throw new InvalidDataException("细目未登记或重复");
+                    rows.Add(new JournalItem(chapter,detail,keys,history,world));
+                    map.Remove(detail.Id);
+                }
+            if(map.Count!=0)throw new InvalidDataException("细目缺失");
+            Items=rows.AsReadOnly();
+        }
+        private static HashSet<string> Snapshot(IEnumerable<string> keys)=>
+            keys==null?null:new HashSet<string>(keys.Where(k=>!string.IsNullOrEmpty(k)),StringComparer.Ordinal);
+
+        public IEnumerable<JournalItem> Find(JournalFilter filter=JournalFilter.All,string query="",string chapterId=null)
+        {
+            var terms=BeaconCatalog.QueryTerms(query??"");
+            foreach(var row in Items)
+            {
+                if(chapterId!=null && row.Chapter.Id!=chapterId || !row.Matches(filter))continue;
+                string text=row.Chapter.Title+" "+row.Detail.Title+" "+row.Chapter.Place+" "+row.DeparturePlace;
+                if(terms.All(t=>text.IndexOf(t,StringComparison.OrdinalIgnoreCase)>=0))yield return row;
+            }
+        }
+
+        // 时间链只列原版已登记的节点，间接项单列可玩的前驱，绝不虚构任务或默认选择来路。
+        public IReadOnlyList<RouteJumpEntry> TimelineStarts(BeaconBrowserModel page,string mission)
+        {
+            if(page==null || page.Catalog!=catalog || page.Closed || page.Draft!=null || page.ConditionsOpen ||
+               !page.RoutesAvailable || page.Chart==null)return Array.Empty<RouteJumpEntry>();
+            var node=page.Chart.Find(mission);
+            if(node==null)return Array.Empty<RouteJumpEntry>();
+            var ids=node.Routes.Count>0?node.Routes.AsEnumerable():
+                page.Chart.PlayablePredecessors(mission).SelectMany(n=>n.Routes);
+            return ids.Distinct().Select(id=>page.Routes.Find(id,catalog.Build)).Where(r=>r!=null && !r.SideStory).ToArray();
+        }
+        public bool SelectTimeline(BeaconBrowserModel page,string mission,string routeId)
+        {
+            if(!TimelineStarts(page,mission).Any(r=>r.Id==routeId))return false;
+            return page.BrowseRoutes() && page.Select(routeId);
+        }
+
+        // 同名事件可归入不同人物。同一分支也可能横跨数章，三者必须一同命中。
+        public bool SelectRelationship(BeaconBrowserModel page,string character,string branch,string chapter)
+        {
+            if(page==null || page.Catalog!=catalog || page.Closed || page.Draft!=null || page.ConditionsOpen ||
+               string.IsNullOrEmpty(character) || string.IsNullOrEmpty(branch) || string.IsNullOrEmpty(chapter))return false;
+            bool LocateBranch(BeaconBrowserModel m)=>m.Browse(true,character) && m.SelectBranch(branch) &&
+                m.SelectedBranch?.IncludesEvent(chapter)==true && m.Select(chapter) &&
+                m.Browse(false,"",true) && m.SelectedBranch?.Id==branch && m.SelectedId==chapter;
+            var preview=new BeaconBrowserModel(catalog,page.AllowedEntryMode,page.Routes);
+            return LocateBranch(preview) && LocateBranch(page);
+        }
+
+        private bool Ready(BeaconBrowserModel page,JournalItem row)=>
+            page!=null && page.Catalog==catalog && !page.Closed && !page.ConditionsOpen && page.Draft==null &&
+            row!=null && Items.Contains(row);
+
+        public bool Locate(BeaconBrowserModel page,JournalItem row)
+        {
+            if(!Ready(page,row) || !page.Browse(false) || !page.Select(row.Chapter.Id))return false;
+            return page.Expanded(row.Detail.Id) || page.ToggleDetail(row.Detail.Id);
+        }
+
+        // 用独立的浏览模型计算选择，不挪动当前页面，也不执行选项或前情调整。
+        public IReadOnlyList<JournalPath> Paths(BeaconBrowserModel page,JournalItem row)
+        {
+            if(!Ready(page,row) || !page.RoutesAvailable)return Array.Empty<JournalPath>();
+            var preview=new BeaconBrowserModel(catalog,page.AllowedEntryMode,page.Routes,page.AllowedEntryMode==EntryMode.NewRole);
+            preview.SetSpoilers(page.ShowSpoilers);
+            if(!Locate(preview,row))return Array.Empty<JournalPath>();
+            var paths=new List<JournalPath>();
+            foreach(var branch in preview.BranchesToDetail(row.Detail))
+                paths.Add(new JournalPath(row,JournalStart.Romance,branch.BranchId,branch.EntryTitle));
+            // 上元出游是已实测的小梅遇伏前段。采用原入口，是否同行、掷骰和回答仍由原版决定。
+            if(row.Detail.Id=="mei-poison-separation" && row.Chapter.Id=="woyungang-lantern" &&
+                preview.AllowedEntryMode!=EntryMode.NewRole)
+            {
+                var lead=row.Chapter.Details.Single(d=>d.Id=="lantern-xiang-company");
+                var branch=preview.BranchesToDetail(lead).SingleOrDefault(b=>b.BranchId=="xiang-lantern-company");
+                if(branch!=null)paths.Add(new JournalPath(row,JournalStart.Romance,branch.BranchId,branch.EntryTitle));
+            }
+            foreach(var route in preview.RoutesToDetail(row.Detail))
+                paths.Add(new JournalPath(row,JournalStart.DetailRoute,route.Id,route.Title));
+            var direct=MenuEntryRegistry.Current.Find(row.Chapter.Id,catalog.Build);
+            if(direct!=null && !preview.HasEventRouteChoices && direct.Script==row.Detail.Script &&
+                string.Equals(direct.ScriptHash,row.Detail.SourceHash,StringComparison.OrdinalIgnoreCase))
+                paths.Add(new JournalPath(row,JournalStart.Direct,row.Chapter.Id,direct.Title));
+            if(paths.Count==0)
+            {
+                // 只借用同脚本、同摘要的锚点。只有章节而无细目锚点时留在详情，不推测支线。
+                bool Anchor(string name,string hash)=>row.Detail.AnchorScript==name &&
+                    string.Equals(row.Detail.AnchorScriptHash,hash,StringComparison.OrdinalIgnoreCase);
+                foreach(var route in preview.SelectedEventRoutes.Where(r=>Anchor(r.Script,r.ScriptHash)))
+                    paths.Add(new JournalPath(row,JournalStart.ChapterRoute,route.Id,route.Title));
+                if(direct!=null && !preview.HasEventRouteChoices && Anchor(direct.Script,direct.ScriptHash))
+                    paths.Add(new JournalPath(row,JournalStart.Chapter,row.Chapter.Id,direct.Title));
+            }
+            return paths.AsReadOnly();
+        }
+
+        // 返回核对页所需的选中状态。预览、原版条件复查和最终确认仍走原执行端。
+        public bool SelectPath(BeaconBrowserModel page,JournalPath path)
+        {
+            if(path==null || !Paths(page,path.Item).Any(p=>p.Kind==path.Kind && p.Id==path.Id))return false;
+            if(!Locate(page,path.Item))return false;
+            switch(path.Kind)
+            {
+                case JournalStart.DetailRoute:return page.OpenEventRoute(path.Id,path.Item.Detail);
+                case JournalStart.ChapterRoute:return page.OpenEventRoute(path.Id);
+                case JournalStart.Romance:
+                    var lead=path.Item.Detail.Id=="mei-poison-separation"
+                        ?path.Item.Chapter.Details.Single(d=>d.Id=="lantern-xiang-company"):path.Item.Detail;
+                    return (page.Expanded(lead.Id) || page.ToggleDetail(lead.Id)) && page.OpenDetailBranch(lead,path.Id);
+                case JournalStart.Direct:
+                case JournalStart.Chapter:return page.SelectedId==path.Id;
+                default:return false;
+            }
+        }
+    }
+}

@@ -1,0 +1,50 @@
+{
+ "schema": 1,
+ "scope": "native-product-host-profile",
+ "build": "27412509",
+ "release": "release_1.0.6001.5",
+ "assemblies": {
+  "Fungus.dll": {
+   "sha256": "BCB6D47EB31DEDC5D23D0DA281E0835AF0F939F30B64A39AAE7D5F6DAB96CAD2",
+   "mvid": "3cdbba15-718f-4b4f-a2e0-b5eafe9359e7"
+  },
+  "Mortal.Core.dll": {
+   "sha256": "3890E3F9C7678DADBC5D0564D9FC39C518F77D0580D66FC4C90797BB8C5C50EE",
+   "mvid": "3c61cd3d-7b03-46e2-93f3-0571968ef860"
+  },
+  "Mortal.Free.dll": {
+   "sha256": "966BCDCB3A4654E4688A2717975DD62A9FABA41BA7222BC6A99BA6A580514AA1",
+   "mvid": "e4723454-fb7b-4cc7-a2da-7d908ef4aa96"
+  },
+  "Mortal.Story.dll": {
+   "sha256": "43AC768AE5350B46A135437610AAE94898F9B3398EA7013C718DB39E46DF0F56",
+   "mvid": "fce363fb-93c0-4a38-bc97-f621c811836a"
+  },
+  "UnityEngine.UI.dll": {
+   "sha256": "9C24BD42864C5DE3B3F51FEA9C213F392E51082F3F58E319D64FA0BC240771CF",
+   "mvid": "ce8f5945-fe9d-48b1-89cf-ac099775f9a8"
+  }
+ },
+ "paper": {
+  "name": "pic_paper_002",
+  "source": "sharedassets1.assets.resS",
+  "offset": 2790592,
+  "size": 72000,
+  "width": 240,
+  "height": 300,
+  "format": 12,
+  "mipCount": 1,
+  "colorSpace": 1,
+  "sha256": "A9BB347D721DE2239F89CF7F57AECDE635DEA75EA507606492853A26EEF9C6B9",
+  "border": [
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "assetFile": "sharedassets1.assets",
+ "assetSha256": "88058F31EE43E0A862AA34F5C43E06BEB95CC026535495270E24701DF785B73C",
+ "runtimeAcceptance": false,
+ "gameCodeExecuted": false
+}

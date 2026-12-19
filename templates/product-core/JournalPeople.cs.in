@@ -1,0 +1,158 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Xunji.Product
+{
+    // 人物行只证明相应的见闻。共处一章、同一存档有好感或开过册页，都不能算作见过本人。
+    public sealed class JournalMention
+    {
+        public readonly JournalItem Item;
+        public readonly RomanceCharacter Character;
+        public readonly PendingReading Reading;
+        public readonly RomanceBranch Branch;
+        internal readonly JourneyState State;
+        public bool Matches(JournalFilter filter)=>JournalItem.Matches(filter,State);
+        internal readonly BeaconBrowserModel Page;
+        internal readonly bool Spoilers;
+
+        internal JournalMention(BeaconBrowserModel page,JournalItem item,PendingReading reading,
+            JourneyState state)
+        {
+            Page=page;Item=item;Character=page.Character;Reading=reading;Branch=page.SelectedBranch;
+            State=state;Spoilers=page.ShowSpoilers;
+        }
+    }
+
+    public sealed partial class StoryJournal
+    {
+        // 编目独立、同一段留学生活。只在导航层借另一篇的已核片段，原章的台账与剧透条件不变。
+        public static RomanceLink[] ChapterThreads(BeaconBrowserModel page)
+        {
+            if(page==null || page.Closed || page.Draft!=null || page.ConditionsOpen || page.RouteMode ||
+                page.RomanceMode || page.Selected==null)return Array.Empty<RomanceLink>();
+            var id=page.Selected.Id;
+            var links=page.Catalog.Romance.ForEvent(id).AsEnumerable();
+            if(id=="kongtong-study")
+                links=links.Concat(page.Catalog.Romance.ForEvent("kongtong-meizhu")
+                    .Where(l=>l.Character.Id=="girl5" || l.Character.Id=="girl7"));
+            return links.Where(l=>l.CanShowName(page.ShowSpoilers)).GroupBy(l=>l.Character.Id).Select(g=>g.First()).ToArray();
+        }
+
+        // 篇内见闻沿用独立校验过的原文登记。客串立绘和条件出场均不能推导出感情来路。
+        public static RomanceCharacter[] ChapterPeople(BeaconBrowserModel page)
+        {
+            if(page==null || page.Closed || page.Draft!=null || page.ConditionsOpen || page.RouteMode ||
+               page.RomanceMode || page.Selected==null)return Array.Empty<RomanceCharacter>();
+            return ChapterThreads(page).Select(l=>l.Character).Concat(page.Catalog.Romance.Characters
+                .Where(c=>c.Pending && page.ReadingsFor(c.Id).Any(r=>r.EventId==page.SelectedId))).ToArray();
+        }
+
+        public bool OpenChapterPerson(BeaconBrowserModel page,RomanceCharacter actor)
+        {
+            if(!CanBrowse(page) || actor==null || !ChapterPeople(page).Contains(actor))return false;
+            if(!actor.Pending)return OpenThread(page,ChapterThreads(page).Single(l=>l.Character==actor));
+            string chapter=page.SelectedId;
+            return PersonScenes(page,actor.Id,chapter,null).Count>0 && OpenCharacterChapter(page,actor.Id,chapter);
+        }
+
+        public bool OpenThread(BeaconBrowserModel page,RomanceLink link)
+        {
+            if(!CanBrowse(page) || link==null || !ChapterThreads(page).Contains(link))return false;
+            if(link.Event==page.Selected)return page.OpenRelatedCharacter(link.Character.Id);
+            if(PersonScenes(page,link.Character.Id,link.Event.Id,null).Count==0)return false;
+            return OpenCharacterChapter(page,link.Character.Id,link.Event.Id);
+        }
+
+        // 人物页只翻本人的片段。指定节点还须落在该节点登记的范围内。
+        public IReadOnlyList<JournalMention> PersonScenes(BeaconBrowserModel page,string person,string chapter,string branch)
+        {
+            if(!CanBrowse(page))return Array.Empty<JournalMention>();
+            var view=new BeaconBrowserModel(catalog,page.AllowedEntryMode,page.Routes,page.RoutesAvailable);
+            view.SetSpoilers(page.ShowSpoilers);
+            if(!view.Browse(true,person) || (branch!=null && !view.SelectBranch(branch)) || !view.Select(chapter))
+                return Array.Empty<JournalMention>();
+            return Array.AsReadOnly(ForCharacter(view).Where(m=>m.Item.Chapter.Id==chapter).ToArray());
+        }
+
+        public IReadOnlyList<JournalPath> ScenePaths(JournalMention mention)=>
+            mention==null?Array.Empty<JournalPath>():CharacterPaths(mention.Page,mention);
+
+        // 复用原版册页的人物、关键节点、年份和搜索范围，不在查阅时改变选中项。
+        public IReadOnlyList<JournalMention> ForCharacter(BeaconBrowserModel page,JournalFilter filter=JournalFilter.All)
+        {
+            if(page==null || page.Catalog!=catalog || page.Closed || page.Draft!=null || page.ConditionsOpen ||
+               !page.RomanceMode || page.RouteMode || page.Character==null)return Array.Empty<JournalMention>();
+            var person=page.Character;
+            var visible=new HashSet<BeaconEvent>(page.Visible);
+            var result=new List<JournalMention>();
+            var readings=page.ReadingsFor(person.Id);
+            foreach(var item in Items)
+            {
+                if(!visible.Contains(item.Chapter) || page.SelectedBranch?.IncludesDetail(item.Chapter.Id,item.Detail.Id)==false)continue;
+                var reading=readings.SingleOrDefault(r=>r.EventId==item.Chapter.Id && r.DetailId==item.Detail.Id);
+                string[] keys;
+                if(person.Pending)
+                {
+                    if(reading==null)continue;
+                    keys=reading.SpeechKeys.ToArray();
+                }
+                else
+                {
+                    keys=catalog.Romance.ForEvent(item.Chapter.Id,person.Id).SelectMany(l=>l.Evidence)
+                        .Where(e=>e.Detail==item.Detail && (!e.NameIsSpoiler || page.ShowSpoilers)).Select(e=>e.TextKey).ToArray();
+                    if(keys.Length==0)continue;
+                }
+                var mention=Mention(page,item,reading,keys);
+                if(mention.Matches(filter))result.Add(mention);
+            }
+            return result.AsReadOnly();
+        }
+
+        private JournalMention Mention(BeaconBrowserModel page,JournalItem item,PendingReading reading,string[] keys)
+        {
+            // 这些目标已有更严格的分支证据。小梅在遇伏前说过话，也不代表见过退却。
+            // 同一场战后上官萤有自己的见闻，不能借用云裳的婚约记录。
+            if(page.CharacterId=="girl5" && item.Detail.Id=="mei-poison-separation" ||
+               page.CharacterId=="girl7" && item.Detail.Id=="zhu-battle-loss" ||
+               page.CharacterId=="girl2" && (item.Detail.Id is "ye-war-invitation" or "ye-valley-sword" or "ye-battle-ending" or "ye-sword-parry"))
+                return new JournalMention(page,item,reading,item.State);
+            // @@LOM:O_8_4_4_Break_01_007:082114b04f823874ae3a2b0207dc6a258c988f635a58b8ccbc32611d00b42960@@是烟火菜单的第八项。看见菜单或走了别人的选项都不算。
+            if(page.CharacterId=="girl2" && item.Detail.Id=="ye-war-fireworks")
+            {
+                var row=StoryJournalKeys.Rows.Single(t=>t.Id==item.Detail.Id);
+                keys=row.Lines.Where(t=>t.Substring(1).StartsWith("_8_4_11_1_",StringComparison.Ordinal)).ToArray();
+            }
+            var state=history==null || keys.Length==0?JourneyState.Unknown:
+                keys.Any(history.Contains)?JourneyState.Experienced:JourneyState.NotExperienced;
+            return new JournalMention(page,item,reading,state);
+        }
+
+        private bool CurrentMention(BeaconBrowserModel page,JournalMention mention)=>
+            mention!=null && mention.Page==page && Ready(page,mention.Item) && page.RomanceMode && !page.RouteMode &&
+            page.Character==mention.Character && page.SelectedBranch==mention.Branch && page.ShowSpoilers==mention.Spoilers &&
+            page.Visible.Contains(mention.Item.Chapter);
+
+        public bool LocateCharacter(BeaconBrowserModel page,JournalMention mention)
+        {
+            if(!CurrentMention(page,mention) || !page.Select(mention.Item.Chapter.Id))return false;
+            string id=mention.Item.Detail.Id;
+            return page.Expanded(id) || page.ToggleDetail(id);
+        }
+
+        public IReadOnlyList<JournalPath> CharacterPaths(BeaconBrowserModel page,JournalMention mention)
+        {
+            if(!CurrentMention(page,mention) || mention.Character.Pending)return Array.Empty<JournalPath>();
+            // 例如梅竹各有一条定约前情。只给本人的可调入口，共同的普通来路仍可选。
+            return Array.AsReadOnly(Paths(page,mention.Item).Where(p=>p.Kind!=JournalStart.Romance ||
+                RomanceEntryContextRegistry.Current.Entries.Any(e=>e.BranchId==p.Id && e.CharacterId==mention.Character.Id &&
+                    (mention.Branch==null || e.BranchId==mention.Branch.Id))).ToArray());
+        }
+
+        public bool SelectCharacterPath(BeaconBrowserModel page,JournalMention mention,JournalPath path)
+        {
+            if(path==null || !CharacterPaths(page,mention).Any(p=>p.Item==path.Item && p.Id==path.Id && p.Kind==path.Kind))return false;
+            return SelectPath(page,path);
+        }
+    }
+}

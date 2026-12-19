@@ -1,0 +1,275 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using MortalStoryMap.NativeJournal;
+using UnityEngine;
+using UnityEngine.UI;
+using Xunji.Product;
+namespace Xunji.ProductNative
+{
+    // 按钮底板伸到视口边缘时，仍应允许在这里滚动，但不能点到已被裁掉标题的节点。
+    internal sealed class ChartPointerTarget:MonoBehaviour,ICanvasRaycastFilter
+    {
+        internal RectTransform Caption,Viewport;
+        public bool IsRaycastLocationValid(Vector2 point,Camera camera)
+        {
+            if(Caption==null || Viewport==null || !Caption.gameObject.activeInHierarchy)return false;
+            var clip=Viewport.rect;var bounds=Caption.rect;
+            float top=Viewport.InverseTransformPoint(Caption.TransformPoint(new Vector3(0,bounds.yMax))).y;
+            float bottom=Viewport.InverseTransformPoint(Caption.TransformPoint(new Vector3(0,bounds.yMin))).y;
+            return top<=clip.yMax+.5f && bottom>=clip.yMin-.5f;
+        }
+    }
+
+    // 原始条件仍随流程图清单校验。只改图上的读法，不参与判定、任务登记或原版对白。
+    internal static class ChartCaption
+    {
+        internal static string Note(string mission,string source)
+        {
+            if(mission=="M2003_02")return "掷出@@LOM:O_1_1_2_002:7beb3660c6f94f2840f07db499a733abc4dffe4ee4eecfc2bf77f8eb64279176@@主意@@LOM:O_2_2_2_001~4~9:d757a9f8b98f23a50cbc38a1c6f3550399675a3e0466080d399f018bdc42560f@@";
+            if(mission=="M2003_01")return "掷出@@LOM:O_1_1_2_001:c35435cb83559887855ae46827f348be5afb88c0ce72af342522741dcc996779@@主意@@LOM:O_2_2_2_003~4~14:1f0ae771e0f74e76af138efffdc90c21ef410c2dadd721a334ba6e2ffa41aa13@@";
+            if(mission=="M2004_01")return "议事时掷出@@LOM:O_1_1_2_003:ad55230335471b84e7f43ef6142fdc5bc0cab01fae6709d9fed824d8415ca6cd@@主意@@LOM:O_2_2_2_002~4~19:4849bfb139a646388a296e6aeab6085846488f3b02d11258794840132fa5a548@@\n若走「二师兄炼丹」一途，事毕便动身。";
+            if(mission=="M3001_03")return "掌门好感不足40，二师兄好感至少20。\n选「@@LOM:O_4_2_2_001:0342f25a9919f107696ef1846b95b2f3af13742d7c4e55dfe4575d28b885191c@@」。";
+            if(mission=="M3001_02")return "掌门好感不足40，二师兄好感至少30。\n选「@@LOM:O_4_2_2_002:8aa4f5fe396e0b5993eec02f7c77d51bd50bce938ab47c0aea36350b99d85d83@@」。";
+            if(mission=="M3002_01")return "掌门醒转，若掌门好感已到40，便直入此战。\n下山叫人而二师兄好感不足20，或替他看炉而好感不足30，也会直接开战。\n若已去找人或看炉，事毕再战。";
+            if(mission=="M3004_01")return "掷出「不需要」，或选「@@LOM:O_4_5_1_004:949539ebf450eaec3aa9e85b4bbc139dfa5adaf0660180f351924b15882cd36d@@」。";
+            if(mission=="M3005_01")return "出行时掷出「@@LOM:O_4_5_1_002:c07f706744bc3287c14f971728aee8b4682f800dd7f647500c29e020f36e14bc@@」再选「@@LOM:O_4_5_1_003:2a641a9d238887b16f1817b426d95af30da6f7f1840c7c0d218ebcb2a9877f13@@」\n若走「不随大师兄 · 呼救」一途，随后便是尾声。";
+            if(mission=="M5001_01")return "迎战崆峒时小师妹曾参战，或已具备与叶云裳结缘的前提。";
+            if(mission=="M6001_02")return "由「求亲」来，须尚未具备与叶云裳结缘的前提，迎战崆峒时小师妹、叶云舟、瑞笙也都未参战。\n由「不离的决心」来，随后便接此篇。";
+            if(mission=="M6003_01")return "议事时选「@@LOM:O_7_4_2_Break_01_004~3~9:46f71e4136d620ff194712ddf68cb173a1a3236b9a182ddf7d6488228687b277@@」。";
+            if(mission=="M6002_02")return "选「@@LOM:O_S0105_01_003:6c8ab21a1551534190a17826f435d7c26bd30be08be068b502930b690d3a05ce@@」。赞成的人须比主张退隐的多，也须比响应武林盟的多。";
+            return source;
+        }
+    }
+
+    // 主线流程图：照已确认的纵向静态图画。时间往下走，并排的泳道同一周目只走一条；点能进入的节点只是选中它，进入仍走详情页。
+    public sealed partial class NativeBeaconPage
+    {
+        private const float ChartAxis=96,ChartGutter=20,ChartInset=44,ChartGap=46,ChartBanner=58,ChartLine=3,ChartPad=14;
+        // UI-001：流程图配色随册页配色（暗底时连线浅色、底色深色半透明）。
+        // CL-002：ChartCard 由 MenuSkinSpec.CardTint 决定：套底板时为白色着色，缺底板时是暗底浅色薄底/浅底米白卡片，不会出现白底浅字。
+        private Color ChartInk=>palette.ChartInk;private Color ChartFaint=>palette.ChartFaint;private Color ChartCard=>palette.ChartCard;
+        private Color ChartFinale=>palette.ChartFinale;private Color ChartIdle=>palette.ChartIdle;private Color ChartBand=>palette.ChartBand;
+        private Button chartButton;
+        private RectTransform chartArea;
+        private int chartGeneration;
+        private void CreateChartButton()=>chartButton=widgets.Button(root,"RouteChart",geometry.Categories(false).RouteChart,"看流程图",()=>Guard(ToggleChart));
+        private void ToggleChart()
+        {
+            if(InkOverviewEnabled || model.Draft!=null || returnReview)return;
+            if(model.ChartOpen)model.CloseChart();else if(!model.OpenChart())return;
+            yearPicker=false;DrawIndex();DrawDetails();
+        }
+        // 流程图打开时收起搜索、年份和进入按钮：图上只能选节点，进入仍在详情页。
+        private void RefreshChartToolbar(bool browsing)
+        {
+            var available=!InkOverviewEnabled && model.ShowRouteIndex && model.Chart!=null;var open=available && model.ChartOpen;
+            Place(chartButton.transform,open?geometry.ChartReturn:geometry.Categories(model.RomanceMode).RouteChart);
+            chartButton.gameObject.SetActive(available);criticalButton.gameObject.SetActive(SearchIndex && !available && !model.ShowRouteIndex);
+            chartButton.interactable=browsing;JournalTypography.Set(Caption(chartButton),open?"看列表":"看流程图");
+            search.gameObject.SetActive(SearchIndex && !open);yearButton.gameObject.SetActive(SearchIndex && !open);
+            count.gameObject.SetActive(!SinglePage && !open);
+            // 图上不直接进入；体验进行中时进入按钮显示“故事进行中”（v0.38 已无返回）。
+            if(open && executionState?.Invoke(model.SelectedId)?.Active!=true){currentEntry.gameObject.SetActive(false);Notice("");}
+        }
+        // 返回 true 表示流程图正在显示，目录和详情两栏已收起。
+        private bool SyncChart()
+        {
+            var open=!InkOverviewEnabled && model.RouteMode && model.ChartOpen && model.Chart!=null && !returnReview && model.Draft==null;
+            if(menuDivider!=null)menuDivider.gameObject.SetActive(!open && !SinglePage);
+            index.gameObject.SetActive(!open && !SinglePage);details.gameObject.SetActive(!open);
+            var area=geometry.Details;
+            Place(details,SmallSheet?new JournalBox((layout.Width-ArticleWidth)/2,area.Y,ArticleWidth,ArticleHeight):
+                SinglePage?new JournalBox((layout.Width-area.Width)/2,area.Y,area.Width,area.Height):area);
+            if(!open)
+            {
+                if(chartArea!=null){chartArea.gameObject.SetActive(false);UnityEngine.Object.Destroy(chartArea.gameObject);chartArea=null;}
+                return false;
+            }
+            if(chartArea==null)DrawChart();
+            return true;
+        }
+        private void DrawChart()
+        {
+            var chart=model.Chart;var token=++chartGeneration;
+            chartArea=JournalWidgets.Box(root,"RouteChartArea",geometry.ChartArea);
+            var content=widgets.Scroll(chartArea,"Chart",new JournalBox(0,0,chartArea.rect.width,chartArea.rect.height),chartArea.rect.height);
+            var scroll=chartArea.GetComponentInChildren<ScrollRect>();
+            // 三层：年份横条在最下，连线居中，节点框在最上，线不压字。
+            var bands=Layer(content,"Bands");var lines=Layer(content,"Lines");var cards=Layer(content,"Nodes");
+            float lane=(content.rect.width-ChartAxis)/chart.Lanes;
+            var nodes=chart.Nodes.ToDictionary(n=>n.Mission,StringComparer.Ordinal);
+            var occupied=new bool[chart.Rows,chart.Lanes];
+            foreach(var node in chart.Nodes)occupied[node.Row,node.Lane]=true;
+            foreach(var edge in chart.Edges)
+            {
+                var from=nodes[edge.From];var to=nodes[edge.To];
+                for(int row=Math.Min(from.Row,to.Row);row<=Math.Max(from.Row,to.Row);row++)occupied[row,to.Lane]=true;
+            }
+            var boxes=new Dictionary<string,RectTransform>(StringComparer.Ordinal);var heights=new float[chart.Rows];var years=new int[chart.Rows];
+            // 先画框量高度，再按行排位置：同一行取最高的框。
+            foreach(var node in chart.Nodes)
+            {
+                // 只向右使用本行的连续空位。经过的竖线和相邻节点均已占位。
+                int end=node.Lane+1;
+                while(end<chart.Lanes && !occupied[node.Row,end])end++;
+                float width=lane*(end-node.Lane)-ChartInset-14;
+                var box=NodeBox(cards,node,width,token);
+                boxes[node.Mission]=box;heights[node.Row]=Math.Max(heights[node.Row],box.sizeDelta.y);years[node.Row]=node.Year;
+            }
+            var top=new float[chart.Rows];var yearTop=new SortedDictionary<int,float>();float y=0;int year=0;
+            for(int row=0;row<chart.Rows;row++)
+            {
+                if(years[row]!=0 && years[row]!=year){year=years[row];yearTop[year]=y;Band(bands,y,content.rect.width,"第"+year+"年");y+=ChartBanner;}
+                top[row]=y+18;y+=18+heights[row]+ChartGap;
+            }
+            foreach(var node in chart.Nodes)boxes[node.Mission].anchoredPosition=new Vector2(ChartAxis+lane*node.Lane+ChartInset,-top[node.Row]);
+            // 线从来源框左下沿泳道左侧的缝出来，在来源行下方的空隙里横到目标泳道，再往下接到目标框左上；几条线错开几像素。
+            var order=0;
+            foreach(var edge in chart.Edges)
+            {
+                var a=nodes[edge.From];var b=nodes[edge.To];var colour=edge.Weak?ChartFaint:ChartInk;
+                float ax=ChartAxis+lane*a.Lane+ChartGutter,bx=ChartAxis+lane*b.Lane+ChartGutter,left=ChartInset-ChartGutter;
+                float ay=top[a.Row]+boxes[a.Mission].sizeDelta.y-22,by=top[b.Row]+26,across=top[a.Row]+heights[a.Row]+10+order%5*6;order++;
+                Segment(lines,ax+left,ay,ax,ay,colour);Segment(lines,ax,ay,ax,across,colour);Segment(lines,ax,across,bx,across,colour);
+                Segment(lines,bx,across,bx,by,colour);Segment(lines,bx,by,bx+left,by,colour);
+                var head=JournalWidgets.Box(lines,"Arrow",new JournalBox(bx+left-10,by-5,10,10)).gameObject.AddComponent<Image>();head.color=colour;head.raycastTarget=false;
+            }
+            y=Endings(content,y+20,chart,nodes);
+            Fit(content,chartArea.rect.height,y+20);
+            YearJumps(scroll,content,yearTop,chartArea.rect.height,token);
+            // 打开时滚到当前选中的节点附近，免得每次都从开局找起。
+            if(model.SelectedRoute!=null && nodes.TryGetValue(model.SelectedRoute.Mission,out var selected))
+                content.anchoredPosition=new Vector2(0,Math.Max(0,Math.Min(top[selected.Row]-80,content.sizeDelta.y-chartArea.rect.height)));
+            if(InkOverviewEnabled && content.rect.height>chartArea.rect.height)
+                content.gameObject.AddComponent<BookScroll>().Bind(content,chartArea.rect.height);
+        }
+        private static RectTransform Layer(RectTransform content,string name)=>JournalWidgets.Box(content,name,new JournalBox(0,0,0,0));
+        private RectTransform NodeBox(RectTransform parent,RouteChartNode node,float width,int token)
+        {
+            var clickable=node.Routes.Count>0;RectTransform box;Graphic title;
+            if(clickable)
+            {
+                var mission=node.Mission;
+                var button=widgets.Button(parent,"Node_"+mission,new JournalBox(0,0,width,80),node.Title,()=>Guard(()=>
+                {if(token==chartGeneration && !returnReview && model.ChartOpen && model.SelectMission(mission))
+                    {search.SetTextWithoutNotify("");DrawIndex(revealSelected:true);DrawDetails();RefreshToolbar();}}));
+                box=(RectTransform)button.transform;title=Caption(button);button.targetGraphic.color=ChartCard;
+                button.interactable=model.Draft==null && !returnReview;button.GetComponent<JournalButtonFx>().SetCurrent(model.SelectedRoute?.Mission==mission);
+            }
+            else
+            {
+                box=JournalWidgets.Box(parent,"Node_"+node.Mission,new JournalBox(0,0,width,80));
+                var plate=box.gameObject.AddComponent<Image>();plate.color=node.Finale?ChartFinale:ChartIdle;plate.raycastTarget=false;
+                title=widgets.Label(box,"Caption",new JournalBox(16,6,width-30,40),node.Title,26,true);
+            }
+            bool wide=width>=1000;
+            float head=wide?Math.Min(460,width*.36f):width;
+            var inner=width-ChartPad*2;
+            float titleHeight=Math.Max(34,JournalTypography.PreferredHeight(title,head-2*ChartPad)+6);
+            title.rectTransform.anchoredPosition=new Vector2(ChartPad,-8);title.rectTransform.sizeDelta=new Vector2(head-2*ChartPad,titleHeight);
+            var ink=box.Find("Ink") as RectTransform;if(ink!=null)ink.sizeDelta=new Vector2(head,titleHeight+16);
+            float y=wide?10:8+titleHeight+4;
+            var info=box;
+            if(wide)
+            {
+                info=JournalWidgets.Box(box,"Notes",new JournalBox(head,0,width-head,10));
+                inner-=head;
+            }
+            var tags=new List<string>{node.Time};
+            if(clickable)
+            {
+                var hint=model.Routes.OriginHint(model.Routes.Find(node.Routes[0],model.Catalog.Build));
+                if(hint.Length>0)tags.Add(hint);
+            }
+            if(node.Finale)tags.Add("终章");
+            if(node.EndingCount>0)tags.Add("结局"+node.EndingCount+"种");
+            if(!node.Incoming)tags.Add("由自由活动或支线触发");
+            y=Line(info,"Tags",y,inner,string.Join(" · ",tags),24);
+            if(node.People.Count>0)y=Line(info,"People",y,inner,string.Join("、",node.People),24);
+            if(node.Note.Length>0)y=Line(info,"Note",y,inner,ChartCaption.Note(node.Mission,node.Note),24);
+            if(wide)
+            {
+                y=Math.Max(y,titleHeight+16);
+                info.sizeDelta=new Vector2(width-head,y);
+                inner=width-2*ChartPad;
+                float center=(y+ChartPad-titleHeight)*.5f;
+                title.rectTransform.anchoredPosition=new Vector2(ChartPad,-center);
+                if(ink!=null)ink.anchoredPosition=new Vector2(0,8-center);
+                Block(box,"NodeRule",new JournalBox(head-2,10,2,y+ChartPad-20),ChartFaint);
+            }
+            if(!clickable)
+            {
+                foreach(var previous in model.Chart.PlayablePredecessors(node.Mission))
+                {
+                    string mission=previous.Mission;
+                    var link=widgets.Button(box,"From_"+mission,new JournalBox(ChartPad,y,inner,54),
+                        "查看「"+previous.Title+"」",()=>Guard(()=>
+                        {
+                            if(token!=chartGeneration || returnReview || !model.ChartOpen || !model.SelectMission(mission))return;
+                            search.SetTextWithoutNotify("");DrawIndex(revealSelected:true);DrawDetails();RefreshToolbar();
+                        }));
+                    link.interactable=model.Draft==null && !returnReview;
+                    y+=60;
+                }
+            }
+            box.sizeDelta=new Vector2(width,y+ChartPad);
+            var hit=box.GetComponent<Image>();if(hit!=null && clickable)hit.color=ChartCard;
+            return box;
+        }
+        // 说明文字来自导出数据；万一原版字库缺字，只把这一行换成提示，不让整页关掉。
+        private float Line(RectTransform box,string name,float y,float width,string text,int size)
+        {
+            // 同行人物以姓名和称谓为一组，避免「二师兄）」的右括号独占下一行。
+            if(name=="People" && text.Length*size>width)
+            {
+                string names="";int used=0;
+                foreach(string person in text.Split('、'))
+                {
+                    bool wrap=used>0 && (used+1+person.Length)*size>width;
+                    names+=(used==0?"":wrap?"\n":"、")+person;
+                    used=(used==0 || wrap?0:used+1)+person.Length;
+                }
+                text=names;
+            }
+            Graphic label;
+            try{label=widgets.Label(box,name,new JournalBox(ChartPad,y,width,40),text,size);}
+            catch(InvalidOperationException){label=widgets.Label(box,name+"Fallback",new JournalBox(ChartPad,y,width,40),"文字显示不全，请查看详情",size);}
+            var height=Math.Max(size*1.4f,JournalTypography.PreferredHeight(label,width)+4);
+            label.rectTransform.sizeDelta=new Vector2(width,height);return y+height+4;
+        }
+        private void Band(RectTransform parent,float y,float width,string caption)
+        {
+            var band=JournalWidgets.Box(parent,"Year",new JournalBox(0,y+6,width,ChartBanner-14));
+            var image=band.gameObject.AddComponent<Image>();image.color=ChartBand;image.raycastTarget=false;
+            widgets.Label(band,"Caption",new JournalBox(16,4,400,40),caption,26,true);
+        }
+        private static void Segment(RectTransform parent,float x1,float y1,float x2,float y2,Color colour)
+        {
+            if(Math.Abs(x1-x2)<.5f && Math.Abs(y1-y2)<.5f)return;
+            var rect=JournalWidgets.Box(parent,"Line",new JournalBox(Math.Min(x1,x2)-ChartLine/2,Math.Min(y1,y2)-ChartLine/2,Math.Abs(x2-x1)+ChartLine,Math.Abs(y2-y1)+ChartLine));
+            var image=rect.gameObject.AddComponent<Image>();image.color=colour;image.raycastTarget=false;
+        }
+        // 最底部按节点分组列结局名，只展示。
+        private float Endings(RectTransform content,float y,RouteChart chart,Dictionary<string,RouteChartNode> nodes)
+        {
+            if(chart.Endings.Count==0)return y;
+            var section=JournalWidgets.Box(content,"Endings",new JournalBox(0,y,content.rect.width,10));float inner=0;
+            widgets.Paragraph(section,ref inner,"EndingTitle","结局一览",28,true);
+            foreach(var group in chart.Endings)
+                widgets.Paragraph(section,ref inner,"Ending","「"+nodes[group.Mission].Title+"」之后："+string.Join("、",group.Titles),24);
+            section.sizeDelta=new Vector2(content.rect.width,inner);return y+inner;
+        }
+        private void YearJumps(ScrollRect scroll,RectTransform content,SortedDictionary<int,float> years,float viewport,int token)
+        {
+            float x=geometry.ChartReturn.Right-geometry.ChartArea.X+20;
+            foreach(var pair in years)
+            {
+                var target=pair.Value;
+                widgets.Button(chartArea,"JumpYear",new JournalBox(x,-64,120,56),"第"+pair.Key+"年",()=>Guard(()=>
+                {if(token==chartGeneration){scroll.StopMovement();content.anchoredPosition=new Vector2(0,Math.Max(0,Math.Min(target,content.sizeDelta.y-viewport)));}}));
+                x+=130;
+            }
+        }
+    }
+}

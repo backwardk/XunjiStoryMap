@@ -1,0 +1,399 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.IO;
+using System.Linq;
+using System.Runtime.Serialization;
+using System.Runtime.Serialization.Json;
+namespace Xunji.Product
+{
+    // 主线节点进入方案：起始脚本 + 进入前补到体验副本上的旗标。由路线图阶段9生成，不自动提升生产准入。
+    public sealed class RouteJumpRegistry
+    {
+        public const string Prefix="route:";
+        private static readonly Lazy<RouteJumpRegistry> current=new Lazy<RouteJumpRegistry>(ReadEmbedded);
+        public static RouteJumpRegistry Current=>current.Value;
+        public static bool IsRoute(string id)=>id!=null && id.StartsWith(Prefix,StringComparison.Ordinal);
+        public string Build {get;private set;}
+        public IReadOnlyList<RouteJumpEntry> Entries {get;private set;}
+        public string OriginHint(RouteJumpEntry route)
+        {
+            if(route==null || !Entries.Any(other=>other.Mission!=route.Mission && other.Title==route.Title && other.TimeLabel==route.TimeLabel))return "";
+            if(Entries.Count(other=>other.Mission==route.Mission)>1)return "多条来路";
+            return route.Via.Length==0?"独立开场":"接「"+route.ViaTitle+"」";
+        }
+        public RouteJumpEntry Find(string id,string build)=>build==Build?Entries.SingleOrDefault(e=>e.Id==id):null;
+        public string ViaCaption(RouteJumpEntry route)
+        {
+            if(route.CustomPremise.Length>0)return route.CustomPremise;
+            if(route.Via.Length==0)return "从本段起";
+            if(Entries.Any(e=>e.Mission==route.Mission && e.Via!=route.Via && e.ViaTitle==route.ViaTitle))
+            {
+                var origins=Entries.Where(e=>e.Mission==route.Via).ToArray();
+                if(origins.Length==1)return route.ViaTitle+" · "+(origins[0].Via.Length==0?"独立开场":origins[0].ViaTitle+"之后");
+            }
+            return "承接「"+route.ViaTitle+"」";
+        }
+        // 执行前再核一次：脚本和要补的旗标必须与登记完全一致，不能由调用方另加。
+        public RouteJumpEntry Require(string build,string id,string script,IEnumerable<KeyValuePair<string,int>> flags)
+            =>Require(build,id,script,flags,null);
+        public RouteJumpEntry Require(string build,string id,string script,IEnumerable<KeyValuePair<string,int>> flags,Func<string,int> readFlag,Func<string,int?> readAffinity=null,Func<string,string> readSideMission=null,Func<string,bool?> deadlineOpen=null,Func<int?> currentDate=null,Func<string,bool?> originalStepOpen=null)
+        {
+            var entry=Find(id,build);
+            if(entry==null || entry.Script!=script)throw new InvalidDataException("这不是已登记的主线进入方案。");
+            var given=(flags??Enumerable.Empty<KeyValuePair<string,int>>()).ToList();
+            var unavailable=entry.UnavailableReason(readFlag,readAffinity,readSideMission,deadlineOpen,currentDate,originalStepOpen);
+            if(unavailable!=null)throw new InvalidDataException(unavailable);
+            var expected=entry.FlagsFor(readFlag);
+            if(given.Count!=expected.Count || given.Select(g=>g.Key).Distinct().Count()!=given.Count ||
+                given.Any(g=>!expected.Any(f=>f.Name==g.Key && f.State==g.Value)))
+                throw new InvalidDataException("要补的旗标和登记的进入方案不同："+entry.Title);
+            return entry;
+        }
+        public static RouteJumpRegistry Read(byte[] bytes)
+        {
+            if(bytes==null || bytes.Length==0 || bytes.Length>262144)throw new InvalidDataException("进入方案大小无效");
+            RouteJumpPacket packet;
+            using(var stream=new MemoryStream(bytes))packet=(RouteJumpPacket)new DataContractJsonSerializer(typeof(RouteJumpPacket)).ReadObject(stream);
+            if(packet==null || packet.Schema!=1 || packet.Scope!="isolated-route-jump-presets" || packet.RuntimeAccepted || string.IsNullOrEmpty(packet.Build) || packet.Build.Any(c=>c<'0'||c>'9') ||
+                packet.Entries==null || packet.Entries.Length==0 || packet.Entries.Length>200)throw new InvalidDataException("进入方案身份或许可无效");
+            // 旧导出把投宿时的离家标记带到了回山之后。原版 ch2_4_5_3_break_start_01
+            // 在接 ch2_8_1 前已清 E11000。只修这条来路，保留 M20028 的投宿经历。
+            if(packet.Build=="27412509")
+            {
+                foreach(var item in packet.Entries)
+                {
+                    if(item?.Id!="route:M2008_02@M2007_05")continue;
+                    var flags=item.Flags;
+                    if(item.Mission!="M2008_02" || item.Via!="M2007_05" || item.Script!="ch4_1_1" ||
+                        flags==null || flags.Length!=2 || flags[0]?.Name!="E11000" || flags[1]?.Name!="M20028" ||
+                        flags[1].State!=2 || flags[0].AtLeast || flags[1].AtLeast ||
+                        flags[0].KeepIf?.Length>0 || flags[1].KeepIf?.Length>0 ||
+                        (flags[0].State!=1 && flags[0].State!=0))
+                        throw new InvalidDataException("客栈回山的前情有变。");
+                    flags[0].State=0;
+                    flags[0].Note="赵活已回唐门";
+                }
+            }
+            var entries=packet.Entries.Select(e=>new RouteJumpEntry(e)).ToArray();
+            if(entries.Select(e=>e.Id).Distinct(StringComparer.Ordinal).Count()!=entries.Length)throw new InvalidDataException("进入方案编号重复");
+            return new RouteJumpRegistry{Build=packet.Build,Entries=new ReadOnlyCollection<RouteJumpEntry>(entries)};
+        }
+        private static RouteJumpRegistry ReadEmbedded()
+        {
+            using(var stream=typeof(RouteJumpRegistry).Assembly.GetManifestResourceStream("Xunji.RouteJumps.json"))
+            using(var output=new MemoryStream())
+            {if(stream==null)throw new InvalidDataException("缺少进入方案");stream.CopyTo(output);return Read(output.ToArray());}
+        }
+    }
+    public sealed class RouteJumpEntry
+    {
+        public readonly string Id,Mission,Title,Via,ViaTitle,Script,ScriptHash,Note,CustomPremise;
+        public readonly BeaconTime Time,EndTime;
+        public readonly int Year;
+        public readonly bool SetsDateOnEntry,SideStory;
+        private readonly string timingCaption;
+        private readonly bool checkDeadline;
+        public string TimeLabel=>Time?.Label??timingCaption;
+        public string DateCaption=>Time==null?timingCaption:(SetsDateOnEntry?"入场转至":"故事时点 · ")+Time.Label+
+            (EndTime==null?"":"至"+(Time.Year==EndTime.Year && Time.Month==EndTime.Month?EndTime.StageLabel:EndTime.Label));
+        public readonly IReadOnlyList<RouteFlagPreset> Flags;
+        private readonly IReadOnlyList<RouteFlagPreset> prerequisites;
+        private readonly string affinityAsset,affinityNote;
+        private readonly int affinityMinimum;
+        public readonly string NewRoleUnavailable;
+        public const string LanAffinity="Relationship_Girl6_夏侯蘭";
+        private readonly string pendingGroup;
+        private readonly bool requireDateWindow;
+        private readonly string originalConditionNote;
+        internal const string JianglingFarewell="先留在江陵，等大师兄来辞行。";
+        // 原版把后继交回任务表后，指定旬次过去便不再触发。只约束已逐路核过的交接。
+        // 当旬和更早的档仍可进入。破庙直接交手另有原版终局，不能一并封掉。
+        internal string SuccessorIssue(Func<int?> currentDate)
+        {
+            (int last,string when) limit=Mission switch
+            {
+                "M0001" => (1053,"第一年五月下旬"),  // 段考
+                "M2006_01" => (2051,"二年五月上旬"),  // 留学人数
+                "M2007_01" => (2061,"二年六月上旬"),  // 离家
+                "M2007_03" => (2082,"二年八月中旬"),  // 客栈在上旬，破庙在中旬
+                "M2007_04" => (2083,"二年八月下旬"),  // 客栈中篇
+                "M2008_02" => (2123,"二年腊月下旬"),
+                "M2010_02" => (2091,"二年九月上旬"),  // 拷问
+                "M3003_01" => (3012,"三年正月中旬"),  // 飞侠退席后出行
+                "M3004_01" => (3013,"三年正月下旬"),  // 呼救
+                "M3005_01" => (3021,"三年二月上旬"),  // 两路汇合
+                "M4001_01" => (3041,"三年四月上旬"),  // 出嫁
+                "M4002_01" => (3051,"三年五月上旬"),
+                // 两场道别都在家会前写入饯别。直接从饯别起步才等到八月中旬的@@LOM:O_6_2_2_Break_01_001:9c65ff99d86850548ac4bf55c16106c16cdffb08908dc01b4fecd53aa1c49ba0@@。
+                "M5001_00" or "M5001_01" => (3081,"三年八月上旬"),
+                "M5001_02" => (3082,"三年八月中旬"),  // @@LOM:O_6_2_2_Break_01_001:9c65ff99d86850548ac4bf55c16106c16cdffb08908dc01b4fecd53aa1c49ba0@@
+                "M5001_03" => (3091,"三年九月上旬"),  // 锦香宫
+                // 檄文经家会退席后，原版只在腊月上旬、行动余一时接集思广益。
+                "M6001_01" or "M6001_02" => (3121,"三年腊月上旬"),
+                "M6003_02" => (4011,"四年正月上旬"),  // 西武林盟议事
+                "M6003_03" => (4022,"四年二月中旬"),  // 决战前夜
+                _ => default
+            };
+            if(limit.last==0)return null;
+            var today=currentDate?.Invoke();
+            if(!today.HasValue || today.Value<1011 || today.Value/10%100 is <1 or >12 || today.Value%10 is <1 or >3)
+                return "未能核对本局年月。";
+            if(today.Value<=limit.last)return null;
+            if(Mission=="M2007_03")return "客栈、破庙的事都已错过。请读二年六月上旬的存档。";
+            return "已误了时辰。要接着走，须读"+limit.when+"或更早的档。";
+        }
+        public string UnavailableReason(Func<string,int> readFlag,Func<string,int?> readAffinity=null,Func<string,string> readSideMission=null,Func<string,bool?> deadlineOpen=null,Func<int?> currentDate=null,Func<string,bool?> originalStepOpen=null)
+        {
+            var missed=SuccessorIssue(currentDate);
+            if(missed!=null)return missed;
+            // ch3_15_travel_03 在回山前推进一旬。S0302_01 在二年九月下旬检查 M30028，
+            // 若提前从九月中旬出发，回山后才会告别并被送回江陵。只读本局，不推进时间或清任务。
+            if(Id==StoryMenuPolicy.JianglingAssault && readSideMission?.Invoke("S0302")=="S0302_01")
+            {
+                var departure=currentDate?.Invoke();
+                if(!departure.HasValue || readFlag==null)return "未能核对江陵的差事。";
+                if(departure.Value==2092 && readFlag("M30028")==1)return JianglingFarewell;
+            }
+            // 邀约同时写 M50021 和下一步 S2500_02。树屋和家会消耗同一个约定。
+            // 旧版重游可能留下未拜师的邀约。交情只在来访前核对，赴约时不重算。
+            if(Mission=="S2500_02" || Mission=="S1306_01")
+            {
+                if(readSideMission==null)return "未能核对本局的支线进度。";
+                if(readSideMission("S2500")!="S2500_02")return "师父还没约你同行，或已经离山。";
+                var issue=SnowPromiseIssue(readFlag);
+                if(issue!=null)return issue;
+            }
+            else if(pendingGroup!=null)
+            {
+                if(readSideMission==null)return "未能核对本局的支线进度。";
+                var step=readSideMission(pendingGroup);
+                if(Mission=="S2500_01" && step=="S2500_02")
+                    return SnowPromiseIssue(readFlag)??"师父已来过唐门。要同行，就在家会上辞行。";
+                if(Mission=="S2500_01" && step=="clear")return "雪山之约已了。";
+                if(Id==StoryMenuPolicy.ScarecrowRoute && step=="clear")
+                    return "稻草人那场风波已经过去了。请读相识前的档。";
+                if(step!=Mission)
+                    return NewRoleUnavailable.Length>0?NewRoleUnavailable:"此时还接不上「"+Title+"」。";
+            }
+            if(originalConditionNote.Length>0)
+            {
+                var ready=originalStepOpen?.Invoke(Mission);
+                if(!ready.HasValue)return "未能核对本局的支线进度。";
+                if(!ready.Value)return originalConditionNote;
+            }
+            if(checkDeadline)
+            {
+                var inTime=deadlineOpen?.Invoke(Mission);
+                if(!inTime.HasValue)return "未能读到这份存档的期限。";
+                if(!inTime.Value)return "已过赴约之期。";
+            }
+            if(requireDateWindow)
+            {
+                var date=currentDate?.Invoke();
+                if(!date.HasValue)return "读不到本局年月。";
+                if(EndTime==null && date.Value!=Time.Order)return "须在"+Time.Label+"赴约。";
+                if(EndTime!=null && (date.Value<Time.Order || date.Value>EndTime.Order))return "须在"+Time.Label+"至"+EndTime.Label+"之间赴约。";
+            }
+            foreach(var flag in prerequisites)
+            {
+                if(readFlag==null)return flag.Note;
+                int actual=readFlag(flag.Name);
+                if((flag.AtLeast?actual<flag.State:actual!=flag.State) && !flag.KeepIf.Any(match=>readFlag(match.Key)==match.Value))return flag.Note;
+            }
+            if(affinityAsset!=null)
+            {
+                var value=readAffinity?.Invoke(affinityAsset);
+                if(!value.HasValue || value.Value<affinityMinimum)return affinityNote;
+            }
+            return null;
+        }
+        private static string SnowPromiseIssue(Func<string,int> readFlag)
+        {
+            if(readFlag==null)return "未能核对雪山之约。";
+            if(readFlag("S0014_02")!=1)return "须先在崆峒拜夏侯兰为师。";
+            if(readFlag("M50021")!=1)return "师父还没约你同行，或已经离山。";
+            return null;
+        }
+        public string ActivityUnavailableReason(Func<string,int> readFlag,Func<string,int?> readAffinity,Func<string,string> readSideMission,
+            Func<string,bool?> deadlineOpen,Func<int?> currentDate,Func<string,bool?> originalStepOpen)
+            =>UnavailableReason(readFlag,readAffinity,readSideMission,deadlineOpen,currentDate,originalStepOpen);
+        public IReadOnlyList<RouteFlagPreset> FlagsFor(Func<string,int> readFlag)
+            =>readFlag==null?Flags:Flags.Where(f=>!f.KeepIf.Any(match=>readFlag(match.Key)==match.Value)).ToArray();
+        // 同「溪边玩水」，册页重游只沿用本局人物和未了的差事，不替玩家过旬。
+        // 「云裳的心事」另有明示的客居前情，不套用这里的沿用条件。
+        private static RouteFlagItem[] YeGuestRequirements(string mission)
+        {
+            RouteFlagItem Need(string name,int state,string note)=>new RouteFlagItem{Name=name,State=state,Note=note};
+            switch(mission)
+            {
+                case "S0204_01":
+                    return new[]{Need("E14000",0,"云裳已经过世。"),Need("E12100",1,"叶云舟不在唐门。")};
+                case "S0209_01":
+                    return new[]{Need("E14000",0,"云裳已经过世。"),Need("G11002",0,"你已与云裳结缘。"),
+                        Need("E12000",1,"云裳不在唐门。")};
+                case "S0210_01":
+                    return new[]{Need("E14000",0,"云裳已经过世。"),Need("M10001",1,"唐门尚未收留叶家兄妹。"),
+                        Need("E12000",1,"云裳不在唐门。"),Need("E11000",0,"你得先回唐门。")};
+                default:return null;
+            }
+        }
+        internal RouteJumpEntry(RouteJumpItem value)
+        {
+            if(value==null || !RouteJumpRegistry.IsRoute(value.Id) || !Identifier(value.Id.Substring(RouteJumpRegistry.Prefix.Length)) || !Identifier(value.Mission) ||
+                !Identifier(value.Script) || !BeaconCatalog.Hash(value.ScriptHash) || value.Via==null || value.Via.Length>0 && !Identifier(value.Via) ||
+                string.IsNullOrWhiteSpace(value.Title) || string.IsNullOrWhiteSpace(value.Note) || value.Flags==null || value.Flags.Length>64)throw new InvalidDataException("进入方案字段无效");
+            Id=value.Id;Mission=value.Mission;Title=BeaconCatalog.Text(value.Title,128);Via=value.Via;ViaTitle=BeaconCatalog.Text(value.ViaTitle??"",128);
+            Script=value.Script;ScriptHash=value.ScriptHash;Note=BeaconCatalog.Text(value.Note,512);
+            Year=value.Year;
+            SideStory=Mission.StartsWith("S",StringComparison.Ordinal) || value.SideStory;
+            var deadline=BeaconCatalog.Text(value.DeadlineCaption??"",96);
+            var relative=BeaconCatalog.Text(value.RelativeTime??"",96);
+            checkDeadline=deadline.Length>0;
+            if(checkDeadline && relative.Length>0)throw new InvalidDataException("任务有两种时点："+Title);
+            timingCaption=checkDeadline?deadline:relative;
+            if(timingCaption.Length==0)Time=new BeaconTime(new TimePacket{Year=value.Year,Month=value.Month,Stage=value.Stage});
+            else
+            {
+                bool validYear=SideStory?Year==0:Mission.StartsWith("M",StringComparison.Ordinal) && Year>=1 && Year<=99;
+                if(!validYear || value.Month!=0 || value.Stage!=0 || value.EndTime!=null || value.SetsDateOnEntry ||
+                    (checkDeadline && (!SideStory || !value.RequirePendingStep)))
+                    throw new InvalidDataException("相对时点须沿用本局日期："+Title);
+            }
+            EndTime=value.EndTime==null?null:new BeaconTime(value.EndTime);
+            if(EndTime!=null && (EndTime.Order<=Time.Order || value.SetsDateOnEntry))throw new InvalidDataException("任务的原版触发时段无效");
+            requireDateWindow=value.RequireDateWindow;
+            if(requireDateWindow && (Time==null || value.SetsDateOnEntry))throw new InvalidDataException("赴约须沿用本局日期："+Title);
+            SetsDateOnEntry=value.SetsDateOnEntry;
+            CustomPremise=BeaconCatalog.Text(value.CustomPremise??"",64);
+            var flags=value.Flags.Select(f=>new RouteFlagPreset(f)).ToArray();
+            if(flags.Any(f=>f.AtLeast))throw new InvalidDataException("最低值只用于核对本局前情："+Title);
+            if(flags.Select(f=>f.Name).Distinct(StringComparer.Ordinal).Count()!=flags.Length)throw new InvalidDataException("同一旗标补了两次："+Title);
+            Flags=new ReadOnlyCollection<RouteFlagPreset>(flags);
+            var visit=YeGuestRequirements(Mission);
+            if(visit!=null && (Id!=RouteJumpRegistry.Prefix+Mission || Script!=Mission || flags.Any() || SetsDateOnEntry ||
+                CustomPremise.Length>0 || value.Requires!=null || value.RequireDateWindow))
+                throw new InvalidDataException("叶家兄妹的来路有变："+Title);
+            // 邀约写出下一步，辞行和失约各自清掉它。不能重接一遍，也不能借册页替玩家拜师。
+            bool invite=Mission=="S2500_01";
+            if(invite)
+            {
+                if(Id!=RouteJumpRegistry.Prefix+Mission || Script!=Mission || flags.Length!=0 || value.Affinity!=null ||
+                    value.SetsDateOnEntry || value.Requires!=null || Time?.Order!=3053 || EndTime!=null ||
+                    CustomPremise.Length!=0 || value.RequireDateWindow)throw new InvalidDataException("雪山邀约前情有变");
+                visit=new[]{new RouteFlagItem{Name="S0014_02",State=1,Note="须先在崆峒拜夏侯兰为师。"}};
+                affinityAsset=LanAffinity;
+                affinityMinimum=40;
+                affinityNote="与师父的交情须满四十。";
+            }
+            var required=(visit??value.Requires??Array.Empty<RouteFlagItem>()).Select(f=>new RouteFlagPreset(f)).ToArray();
+            if(required.Length>16 || required.Select(f=>f.Name).Distinct().Count()!=required.Length ||
+                required.Any(f=>flags.Any(write=>write.Name==f.Name)))
+                throw new InvalidDataException("进入条件与前情设定冲突："+Title);
+            prerequisites=Array.AsReadOnly(required);
+            // 出游和匠心有固定的年月。归家另看本局应约后记下的日期，不采用任务资产中的占位日期。
+            bool outing=Id==StoryMenuPolicy.MeiOutingRoute,craft=Id==StoryMenuPolicy.ZhuCraftRoute;
+            bool home=Id==StoryMenuPolicy.ZhuHomecomingRoute;
+            bool campus=outing || craft || home;
+            if(campus && (Id!=RouteJumpRegistry.Prefix+Mission || Script!=Mission || EndTime!=null ||
+                (home?Time!=null || relative!="应下差事的下一旬":Time?.Order!=(outing?2072:2081))))
+                throw new InvalidDataException("崆峒支线的时日或开场有变："+Title);
+            if(outing || craft)requireDateWindow=true;
+            originalConditionNote=outing?"二年七月中旬，须在飞天门，已结识小梅，交情满三十。":
+                craft?"二年八月上旬。接帖后先去铁拳巷打铁，见「匠心」一页。":
+                home?"应下陪小竹回临安的差事，下一旬赴约。":
+                BeaconCatalog.Text(value.OriginalConditionNote??"",160);
+            bool pending=value.RequirePendingStep || campus || visit!=null;
+            if(originalConditionNote.Length>0 && (!pending || value.SetsDateOnEntry || flags.Any()))
+                throw new InvalidDataException("核对本局支线条件须沿用当前任务与前情："+Title);
+            if(pending)
+            {
+                int split=Mission.IndexOf('_');
+                if(!SideStory || split<1)throw new InvalidDataException("缺少支线任务组："+Title);
+                pendingGroup=Mission.Substring(0,split);
+            }
+            NewRoleUnavailable=invite?"须读入已拜夏侯兰为师、交情满四十、尚未赴约的存档。":visit!=null
+                ?(Mission=="S0204_01"?"须读入叶云舟仍在唐门、尚未动身求医的存档。":
+                  Mission=="S0209_01"?"须读入云裳留在唐门、尚未结缘也未病危的存档。":
+                  "须读入收留叶家兄妹后、夜里下山前的存档。")
+                :campus?originalConditionNote:BeaconCatalog.Text(value.NewRoleUnavailable??"",128);
+            if(value.Affinity!=null)
+            {
+                var gate=value.Affinity;
+                if(string.IsNullOrWhiteSpace(gate.Asset) || !gate.Asset.StartsWith("Relationship_",StringComparison.Ordinal) ||
+                    gate.Asset.Length>128 || gate.Minimum<1 || gate.Minimum>100 || string.IsNullOrWhiteSpace(gate.Note))
+                    throw new InvalidDataException("本局好感条件无效："+Title);
+                affinityAsset=gate.Asset;affinityMinimum=gate.Minimum;affinityNote=BeaconCatalog.Text(gate.Note,128);
+            }
+        }
+        internal static bool Identifier(string text)=>!string.IsNullOrEmpty(text) && text.Length<=128 && text.All(c=>c>='a' && c<='z' || c>='A' && c<='Z' || c>='0' && c<='9' || c=='_' || c=='-' || c=='@');
+    }
+    public sealed class RouteFlagPreset
+    {
+        public readonly string Name,Note;public readonly int State;public readonly bool AtLeast;
+        public readonly IReadOnlyList<KeyValuePair<string,int>> KeepIf;
+        internal RouteFlagPreset(RouteFlagItem value)
+        {
+            if(value==null || !RouteJumpEntry.Identifier(value.Name) || value.Name.Contains("@") || string.IsNullOrWhiteSpace(value.Note))throw new InvalidDataException("要补的旗标无效");
+            Name=value.Name;State=value.State;AtLeast=value.AtLeast;Note=BeaconCatalog.Text(value.Note,128);
+            var conditions=value.KeepIf??Array.Empty<RouteFlagMatch>();
+            if(conditions.Length>8 || conditions.Any(c=>c==null || !RouteJumpEntry.Identifier(c.Name) || c.Name.Contains("@")))
+                throw new InvalidDataException("沿用本局的前情条件无效");
+            KeepIf=Array.AsReadOnly(conditions.Select(c=>new KeyValuePair<string,int>(c.Name,c.State)).ToArray());
+        }
+    }
+    [DataContract] internal sealed class RouteJumpPacket
+    {
+        [DataMember(Name="schema",IsRequired=true)] public int Schema {get;set;}
+        [DataMember(Name="scope",IsRequired=true)] public string Scope {get;set;}
+        [DataMember(Name="build",IsRequired=true)] public string Build {get;set;}
+        [DataMember(Name="runtimeAccepted",IsRequired=true)] public bool RuntimeAccepted {get;set;}
+        [DataMember(Name="entries",IsRequired=true)] public RouteJumpItem[] Entries {get;set;}
+    }
+    [DataContract] internal sealed class RouteJumpItem
+    {
+        [DataMember(Name="id",IsRequired=true)] public string Id {get;set;}
+        [DataMember(Name="mission",IsRequired=true)] public string Mission {get;set;}
+        [DataMember(Name="title",IsRequired=true)] public string Title {get;set;}
+        [DataMember(Name="via",IsRequired=true)] public string Via {get;set;}
+        [DataMember(Name="viaTitle",IsRequired=true)] public string ViaTitle {get;set;}
+        [DataMember(Name="customPremise")] public string CustomPremise {get;set;}
+        [DataMember(Name="script",IsRequired=true)] public string Script {get;set;}
+        [DataMember(Name="scriptHash",IsRequired=true)] public string ScriptHash {get;set;}
+        [DataMember(Name="relativeTime")] public string RelativeTime {get;set;}
+        [DataMember(Name="deadlineCaption")] public string DeadlineCaption {get;set;}
+        [DataMember(Name="year")] public int Year {get;set;}
+        [DataMember(Name="month")] public int Month {get;set;}
+        [DataMember(Name="stage")] public int Stage {get;set;}
+        [DataMember(Name="setsDateOnEntry")] public bool SetsDateOnEntry {get;set;}
+        [DataMember(Name="requireDateWindow")] public bool RequireDateWindow {get;set;}
+        [DataMember(Name="endTime")] public TimePacket EndTime {get;set;}
+        [DataMember(Name="sideStory")] public bool SideStory {get;set;}
+        [DataMember(Name="flags",IsRequired=true)] public RouteFlagItem[] Flags {get;set;}
+        [DataMember(Name="requires")] public RouteFlagItem[] Requires {get;set;}
+        [DataMember(Name="originalConditionNote")] public string OriginalConditionNote {get;set;}
+        [DataMember(Name="requirePendingStep")] public bool RequirePendingStep {get;set;}
+        [DataMember(Name="affinity")] public RouteAffinityItem Affinity {get;set;}
+        [DataMember(Name="newRoleUnavailable")] public string NewRoleUnavailable {get;set;}
+        [DataMember(Name="note",IsRequired=true)] public string Note {get;set;}
+    }
+    [DataContract] internal sealed class RouteAffinityItem
+    {
+        [DataMember(Name="asset",IsRequired=true)] public string Asset {get;set;}
+        [DataMember(Name="minimum",IsRequired=true)] public int Minimum {get;set;}
+        [DataMember(Name="note",IsRequired=true)] public string Note {get;set;}
+    }
+    [DataContract] internal sealed class RouteFlagItem
+    {
+        [DataMember(Name="name",IsRequired=true)] public string Name {get;set;}
+        [DataMember(Name="state",IsRequired=true)] public int State {get;set;}
+        [DataMember(Name="note",IsRequired=true)] public string Note {get;set;}
+        [DataMember(Name="atLeast")] public bool AtLeast {get;set;}
+        [DataMember(Name="keepIf")] public RouteFlagMatch[] KeepIf {get;set;}
+    }
+    [DataContract] internal sealed class RouteFlagMatch
+    {
+        [DataMember(Name="name",IsRequired=true)] public string Name {get;set;}
+        [DataMember(Name="state",IsRequired=true)] public int State {get;set;}
+    }
+}

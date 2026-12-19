@@ -1,0 +1,549 @@
+{
+ "schema": 1,
+ "scope": "romance-branch-navigation",
+ "build": "27412509",
+ "runtimeAccepted": false,
+ "nodes": [
+  {
+   "id": "sister-marriage-response",
+   "characterId": "sister1",
+   "title": "招亲时表态",
+   "kind": "conditional-choice",
+   "targets": [
+    {
+     "eventId": "sister-marriage",
+     "entryScript": "ch5_2_1",
+     "details": [
+      {
+       "id": "marriage-talk",
+       "script": "ch5_2_1",
+       "sourceHash": "588c590f8b82e99ad8af4fe11614d4b849540f67d18be9a98fb026cbc6611f6b"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ye-shelter",
+   "characterId": "girl2",
+   "title": "留居唐门",
+   "kind": "branch",
+   "targets": [
+    {
+     "eventId": "ye-tangmen",
+     "details": [
+      {
+       "id": "ye-arrival",
+       "script": "S0018_06",
+       "sourceHash": "5f380405e8fdcf78290440f07ca1691c471a5fb10c645adb192d1e52f767cc75"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ye-sword-chamber",
+   "characterId": "girl2",
+   "title": "旧屋悟剑",
+   "kind": "branch",
+   "targets": [
+    {
+     "eventId": "sister-marriage",
+     "details": [
+      {
+       "id": "ye-sword-parry",
+       "script": "S0208_02_03",
+       "sourceHash": "68fd94e280ec270b603d34b6794bcd6d076b62ac978fdb20280aaa73ec8fc0b4"
+      },
+      {
+       "id": "ye-valley-sword",
+       "script": "S0208_04_break_start_01",
+       "sourceHash": "68d7da2966b1afdd651e2757174d52fd7b6ba5661c5717286d6e4ee53918bf78"
+      }
+     ]
+    },
+    {
+     "eventId": "tangmen-battle",
+     "details": [
+      {
+       "id": "ye-war-fireworks",
+       "script": "ch8_4_4_break_start_01",
+       "sourceHash": "1c38a95093838dc943cb7a041a663191589b4bc5dae059237972311b256d9d03"
+      },
+      {
+       "id": "ye-war-invitation",
+       "script": "ch8_4_11_1_3",
+       "sourceHash": "054b564804401a5c72ebd0e9521db47b82e51f8d8157090773393e29bc3492db"
+      },
+      {
+       "id": "ye-sword-gift",
+       "script": "S0213_02",
+       "sourceHash": "71f8d2ff1541fb1217671576c3b021569db50d13cc3f1e9d6e21f920c830dd8c"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ye-sibling-spar",
+   "characterId": "girl2",
+   "title": "兄妹对决",
+   "kind": "branch",
+   "targets": [
+    {
+     "eventId": "martial-congress",
+     "details": [
+      {
+       "id": "ye-recovery-daily",
+       "script": "S0212_01",
+       "sourceHash": "34f0ec894a053b50b9af01767bf0eba76e32254b9f0c1349f2070228633f53d6"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ye-valley-journey",
+   "characterId": "girl2",
+   "title": "离山与坠谷",
+   "kind": "branch",
+   "targets": [
+    {
+     "eventId": "sister-marriage",
+     "details": [
+      {
+       "id": "ye-marriage-diversion",
+       "script": "S0208_01",
+       "sourceHash": "db2b1c45900342873c0157dff3319656e2b0b10e9d00a11969d1815d59c8c766"
+      },
+      {
+       "id": "ye-cliff",
+       "script": "S0208_03",
+       "sourceHash": "5579062b402299906b63a18994509b57bee1a2c57eb315b96e393c9ef4b2c87a"
+      },
+      {
+       "id": "ye-valley",
+       "script": "S0208_04_03",
+       "sourceHash": "145f7e11db5ec776a9fe8f35ea306ce28e79e24d0cff15661b8b1fb82fc97d2c"
+      },
+      {
+       "id": "ye-valley-rescue",
+       "script": "S0208_05_01",
+       "sourceHash": "e9999c6bd400e5afe3ad88b1da212bca06e487e8aae8a36daff19fec986b7356"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ye-return-betrothal",
+   "characterId": "girl2",
+   "title": "归山赠梳",
+   "kind": "outcome",
+   "targets": [
+    {
+     "eventId": "sister-marriage",
+     "details": [
+      {
+       "id": "ye-betrothal",
+       "script": "S0208_06_02",
+       "sourceHash": "4f3324710a9d06d6a18608ef0bac0794214458d636522a23b4b72cfd768fdf82"
+      }
+     ]
+    },
+    {
+     "eventId": "tangmen-battle",
+     "details": [
+      {
+       "id": "battle-allies",
+       "script": "ch8_1_1_1",
+       "sourceHash": "e9f204afd542dcae9b35e1d2536346c5d7e2eb5934a728a87bf308451ebbd634"
+      },
+      {
+       "id": "ye-battle-ending",
+       "script": "ch8_2_5_9",
+       "sourceHash": "9025a952223fc09d5e767fc2cd68d6f2d2f0aaacd203bed8576d8eac4f230d38"
+      },
+      {
+       "id": "three-postwar",
+       "script": "ch8_8_1",
+       "sourceHash": "29ed110c559dad275a15d808e8e66360c181c2ba94e71f3a16579859fea7d6e0"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mei-xiangyang-journey",
+   "characterId": "girl5",
+   "title": "襄阳同行",
+   "kind": "branch",
+   "targets": [
+    {
+     "eventId": "jiangling-journey",
+     "details": [
+      {
+       "id": "mei-xiangyang",
+       "script": "S2321_01",
+       "sourceHash": "7ddde606d4fedead6c3e80e5ad249e7a0913c563b3562e28dba47b748525be42"
+      },
+      {
+       "id": "mei-kongtong-sendoff",
+       "script": "ch3_2_2_1",
+       "sourceHash": "26444b000b1ac4fd4a3ea75ab773e422dc2314d028c0d9565b331ae442eaaf98"
+      },
+      {
+       "id": "mei-travel-road",
+       "script": "S2321_02_01_01",
+       "sourceHash": "7c6462d12cadf0f902e1707e17ec7f6c772676e6b4585ca2c96b31ad3b645436"
+      },
+      {
+       "id": "mei-road-supplies",
+       "script": "S2321_02_03_01",
+       "sourceHash": "79f9763bad6805632dead6c6ac51bdbe7a2a2d754124abff533c82c9fc107dea"
+      },
+      {
+       "id": "mei-xiangyang-separation",
+       "script": "S2321_06_03_03",
+       "sourceHash": "c0674170072a3410ef171e5d76a1bec31cb7199a798b347894e50b8e2b4c2ee7"
+      },
+      {
+       "id": "mei-lone-return",
+       "script": "S2321_07_02",
+       "sourceHash": "f2ea0fb55d9937fd6c30811af933d1d1899015f55e5386c7b9f374070f476a13"
+      },
+      {
+       "id": "mei-tangmen-confession",
+       "script": "S2300_02",
+       "sourceHash": "7c60bc8bccfef41b3b1babddc127fea84bd54a2ce987492b46f236fc66c3a2a2"
+      }
+     ]
+    },
+    {
+     "eventId": "sister-marriage",
+     "details": [
+      {
+       "id": "meizhu-prison",
+       "script": "ch5_6_4_4_4",
+       "sourceHash": "967353828ff36da9f1c16d5f22f8b78cd0182f6b94fb69fbf217a1c66d69f845"
+      },
+      {
+       "id": "mei-prison-reunion",
+       "script": "ch5_6_5_2_2",
+       "sourceHash": "b60d7b7b7d08d0869fcb78dc9d6c6550f34306cb8de74e1cd348b1fc77902862"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mei-confession-vows",
+   "characterId": "girl5",
+   "title": "崆峒坦白与约定",
+   "kind": "branch",
+   "targets": [
+    {
+     "eventId": "sister-marriage",
+     "details": [
+      {
+       "id": "mei-betrothal",
+       "script": "ch5_6_8_3_5",
+       "sourceHash": "50e77e0877185eadee6cb419436c4e7327ded340db0173fe2493d97e25a9df06"
+      },
+      {
+       "id": "meizhu-vows",
+       "script": "ch5_6_8_3_6",
+       "sourceHash": "82dc10b48843fde91dd8283d52f180d9cb56793e6d8740a62fae42fc301561a1"
+      }
+     ]
+    },
+    {
+     "eventId": "tangmen-battle",
+     "details": [
+      {
+       "id": "battle-allies",
+       "script": "ch8_1_1_1",
+       "sourceHash": "e9f204afd542dcae9b35e1d2536346c5d7e2eb5934a728a87bf308451ebbd634"
+      },
+      {
+       "id": "three-postwar",
+       "script": "ch8_8_1",
+       "sourceHash": "29ed110c559dad275a15d808e8e66360c181c2ba94e71f3a16579859fea7d6e0"
+      }
+     ]
+    },
+    {
+     "eventId": "west-congress",
+     "details": [
+      {
+       "id": "west-kongtong",
+       "script": "ch7_5_5_6",
+       "sourceHash": "0b314761b1198cbbf4a0b90609c1051ac6bd0ca4452ce6e86914e7555bdf9d26"
+      }
+     ]
+    },
+    {
+     "eventId": "martial-congress",
+     "details": [
+      {
+       "id": "mei-married-company",
+       "script": "ch6_4_3_4_2",
+       "sourceHash": "9de66bf6bd7e60c78b323b1b29ab4086ce955a9416497706562d12b969ac92ce"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "zhu-linan-night",
+   "characterId": "girl7",
+   "title": "临安夜话",
+   "kind": "branch",
+   "targets": [
+    {
+     "eventId": "zhu-homecoming",
+     "details": [
+      {
+       "id": "zhu-past",
+       "script": "S2901_04_02_05",
+       "sourceHash": "a68470afc06152732d7c3611dc35cb1dc6d2f0ba727375a66831027fa21adba7"
+      },
+      {
+       "id": "zhu-mutual-trust",
+       "script": "S2901_04_02_07",
+       "sourceHash": "5ea39038e6c5fac30670cb59b2a5088f003b834182193875ed1202b184c306f9"
+      },
+      {
+       "id": "zhu-home-start",
+       "script": "S2901_01",
+       "sourceHash": "d3de1701851383999c5b93aaab2d93e13e4c59c0c7eae45f267816c689661cb8"
+      },
+      {
+       "id": "meizhu-home-aftermath",
+       "script": "S2902_01",
+       "sourceHash": "e0090187ac4346190b310bfd3558481e41a2947fe50dff3349959d1d3227213a"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "zhu-relationship-vows",
+   "characterId": "girl7",
+   "title": "与小竹定约",
+   "kind": "branch",
+   "targets": [
+    {
+     "eventId": "sister-marriage",
+     "details": [
+      {
+       "id": "zhu-betrothal",
+       "script": "ch5_6_8_3_4",
+       "sourceHash": "ba26f0a2b56a7a2e3bae33873ee215719076c327eb421a289302029f5fa56cef"
+      },
+      {
+       "id": "meizhu-vows",
+       "script": "ch5_6_8_3_6",
+       "sourceHash": "82dc10b48843fde91dd8283d52f180d9cb56793e6d8740a62fae42fc301561a1"
+      }
+     ]
+    },
+    {
+     "eventId": "tangmen-battle",
+     "details": [
+      {
+       "id": "battle-allies",
+       "script": "ch8_1_1_1",
+       "sourceHash": "e9f204afd542dcae9b35e1d2536346c5d7e2eb5934a728a87bf308451ebbd634"
+      },
+      {
+       "id": "zhu-battle-loss",
+       "script": "ch8_2_6_3_3_1",
+       "sourceHash": "77721b744e6d93eca840eebaeccca27769a1aaa1b5089a5664f4730028694f0e"
+      },
+      {
+       "id": "three-postwar",
+       "script": "ch8_8_1",
+       "sourceHash": "29ed110c559dad275a15d808e8e66360c181c2ba94e71f3a16579859fea7d6e0"
+      }
+     ]
+    },
+    {
+     "eventId": "west-congress",
+     "details": [
+      {
+       "id": "west-kongtong",
+       "script": "ch7_5_5_6",
+       "sourceHash": "0b314761b1198cbbf4a0b90609c1051ac6bd0ca4452ce6e86914e7555bdf9d26"
+      },
+      {
+       "id": "west-eve",
+       "script": "ch7_5_6_1",
+       "sourceHash": "e1f8e1c1df8713f26bea437bdb9490c3ac15e2a1239c701d38f56c304cfdca0a"
+      },
+      {
+       "id": "zhu-winter-company",
+       "script": "ch7_5_6_11",
+       "sourceHash": "e73e0d76579733d6d20f7c4ccbf5b01ec03812edbfee9a38ceb245dea2977246"
+      }
+     ]
+    },
+    {
+     "eventId": "martial-congress",
+     "details": [
+      {
+       "id": "zhu-married-repair",
+       "script": "ch6_4_3_3_3_1",
+       "sourceHash": "8b56dcc2081755c7460febacf8dffe0d9036a049e714f6283f1eac28f019fa50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "xiang-lantern-company",
+   "characterId": "girl4",
+   "title": "上元同行",
+   "kind": "branch",
+   "targets": [
+    {
+     "eventId": "woyungang-lantern",
+     "details": [
+      {
+       "id": "lantern-xiang-company",
+       "script": "ch4_7_4_1",
+       "sourceHash": "350b7ee6ad64c5bd9f3b49aaec6897b0f8b28be12e75c7b7c2a794337fdc2b74"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lan-snow-invitation",
+   "characterId": "girl6",
+   "title": "赴雪山之约",
+   "kind": "branch",
+   "targets": [
+    {
+     "eventId": "snow-journey",
+     "details": [
+      {
+       "id": "snow-invitation",
+       "script": "S2500_01",
+       "sourceHash": "b5bc4caa8dc40947b87315540609f5b081724158d122d6ee78e27fe49a60471e"
+      },
+      {
+       "id": "snow-farewell",
+       "script": "meeting_option_502_01",
+       "sourceHash": "58d2d3f7beb3630bab1f699203835c0a90c129a23c7213abfb691fa40aa61934"
+      },
+      {
+       "id": "snow-departure",
+       "script": "S2500_02",
+       "sourceHash": "db927d0a959e832cdbe804af465b7c2615dcdf9d08427329858090341f7d2b17"
+      },
+      {
+       "id": "snow-arrival",
+       "script": "S2502_01_02",
+       "sourceHash": "14687ea16010f56d65d88daedf248818d3f24b45ff6e8f6e6325b8023abb6f24"
+      },
+      {
+       "id": "snow-past",
+       "script": "S2504_01",
+       "sourceHash": "c23b75afb57a60e438fcf925a9e3c7842b633c2a8c93a5a863f3f6036ea6211b"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lan-snow-confession",
+   "characterId": "girl6",
+   "title": "雪山诉情",
+   "kind": "branch",
+   "targets": [
+    {
+     "eventId": "snow-journey",
+     "details": [
+      {
+       "id": "snow-turning-point",
+       "script": "S2504_02_04",
+       "sourceHash": "d3b4a50efa8beaafe50e75a0a38a00d389652e01206871cecb9469b0e8ba9dcc"
+      },
+      {
+       "id": "snow-confession",
+       "script": "S2504_02_06",
+       "sourceHash": "355735852757796494d226950430eda0fa8efad1179d35238e7a984708115032"
+      },
+      {
+       "id": "snow-together",
+       "script": "S2504_02_07_break_start_01",
+       "sourceHash": "1d0297195786869ac7a176b29562f4facf1df2bb92ce09c844b7a68c2b99adaa"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sister-homecoming",
+   "characterId": "sister1",
+   "title": "后山叙旧",
+   "kind": "conditional-choice",
+   "targets": [
+    {
+     "eventId": "jiangling-journey",
+     "details": [
+      {
+       "id": "jiangling-courtyard",
+       "script": "ch3_16_2",
+       "sourceHash": "5aa4ac387959091808dbd6e86f49494e810ad7897da8c4475b29f625f8f6cace"
+      },
+      {
+       "id": "jiangling-sister-return",
+       "script": "ch3_16_4",
+       "sourceHash": "3e01a28197a8899154a39dd5ee61424760c8a87dac03bc3bec58dead0946c6dc"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "zhu-tangmen-study",
+   "characterId": "girl7",
+   "title": "同返唐门",
+   "kind": "branch",
+   "targets": [
+    {
+     "eventId": "jiangling-journey",
+     "details": [
+      {
+       "id": "zhu-jiangling-carriage",
+       "script": "ch3_15_1",
+       "sourceHash": "24c5b4faeb5e66214b6a84c02531cf5f4747be27ff885bd4f21ba9d23885e244"
+      },
+      {
+       "id": "zhu-study-tangmen",
+       "script": "ch3_16_5",
+       "sourceHash": "99d800378fb58cce83eca65061db5837d016f7bb64d70a9dfd9fb6d75565b6c9"
+      }
+     ]
+    },
+    {
+     "eventId": "sister-marriage",
+     "details": [
+      {
+       "id": "meizhu-prison",
+       "script": "ch5_6_4_4_4",
+       "sourceHash": "967353828ff36da9f1c16d5f22f8b78cd0182f6b94fb69fbf217a1c66d69f845"
+      },
+      {
+       "id": "zhu-prison-reunion",
+       "script": "ch5_6_5_2_3",
+       "sourceHash": "cb6165e615176aba97312e0c1e789e563a7dbe64c92b653378105ecb5204b00f"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

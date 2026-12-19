@@ -1,0 +1,176 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.IO;
+using System.Linq;
+using System.Runtime.Serialization;
+using System.Runtime.Serialization.Json;
+namespace Xunji.Product
+{
+    // 独立入口的上下文合同；原生桥只消费此有限登记，离线接线不签发运行准入。
+    public sealed class RomanceEntryContextRegistry
+    {
+        private static readonly Lazy<RomanceEntryContextRegistry> current=new Lazy<RomanceEntryContextRegistry>(ReadEmbedded);
+        public static RomanceEntryContextRegistry Current=>current.Value;
+        public string Build {get;private set;}
+        public IReadOnlyList<RomanceEntryContext> Entries {get;private set;}
+        public bool InvocationWired=>true;
+        public RomanceEntryContext Find(string branchId,string build)=>build==Build?Entries.SingleOrDefault(e=>e.BranchId==branchId):null;
+        public void ValidateCatalog(BeaconCatalog catalog,RomanceBranchRegistry branches)
+        {
+            branches.ValidateCatalog(catalog);
+            if(Build!=catalog.Build)throw new InvalidDataException("独立前情入口与目录构建不同");
+            foreach(var entry in Entries)
+            {
+                var node=branches.Nodes.SingleOrDefault(n=>n.Id==entry.BranchId);
+                if(node==null || node.CharacterId!=entry.CharacterId || !node.IncludesEvent(entry.EventId))throw new InvalidDataException("独立入口的感情关联不同");
+                foreach(var detail in node.Targets.Single(t=>t.EventId==entry.EventId).Details)
+                    if(!entry.ScriptHashes.TryGetValue(detail.Script,out var hash) || !string.Equals(hash,detail.SourceHash,StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidDataException("独立入口缺少关联原文摘要");
+            }
+        }
+        public static RomanceEntryContextRegistry Read(byte[] bytes)
+        {
+            if(bytes==null || bytes.Length==0 || bytes.Length>262144)throw new InvalidDataException("独立入口合同大小无效");
+            ContextPacket packet;
+            using(var stream=new MemoryStream(bytes))packet=(ContextPacket)new DataContractJsonSerializer(typeof(ContextPacket)).ReadObject(stream);
+            if(packet==null || packet.Schema!=1 || packet.Scope!="romance-original-prelude-candidates" || packet.RuntimeAccepted || !packet.PreserveBeforeScript ||
+                packet.Build!=ProductBuild.Id || packet.Entries==null || packet.Entries.Length!=6)
+                throw new InvalidDataException("独立入口身份或权限不同");
+            var entries=packet.Entries.Select(e=>new RomanceEntryContext(e)).ToArray();
+            if(entries.Select(e=>e.BranchId).Distinct(StringComparer.Ordinal).Count()!=entries.Length)throw new InvalidDataException("独立入口节点重复");
+            return new RomanceEntryContextRegistry{Build=packet.Build,Entries=Array.AsReadOnly(entries)};
+        }
+        private static RomanceEntryContextRegistry ReadEmbedded()
+        {
+            using(var stream=typeof(RomanceEntryContextRegistry).Assembly.GetManifestResourceStream("Xunji.RomanceEntryContexts.json"))
+            using(var copy=new MemoryStream())
+            {if(stream==null)throw new InvalidDataException("缺少独立入口上下文合同");stream.CopyTo(copy);return Read(copy.ToArray());}
+        }
+    }
+    public sealed class RomanceEntryContext
+    {
+        public readonly string BranchId,CharacterId,EventId,PreludeScript,MenuScript,OptionalPremiseFlag;
+        public readonly string OptionalPremiseStat,OptionalRelationshipKey;
+        public readonly int OptionalRelationshipMinimum;
+        public bool HasOptionalPremise=>OptionalPremiseFlag.Length>0 || OptionalPremiseStat.Length>0 || OptionalRelationshipKey.Length>0;
+        public readonly int OptionalPremiseState;
+        public readonly IReadOnlyDictionary<string,string> ScriptHashes;
+        public readonly IReadOnlyDictionary<string,string> MechanicHashes;
+        public readonly IReadOnlyList<string> TravelDispatchScripts;
+        public string EntryTitle=>BranchId=="ye-valley-journey"?"招亲当夜":CharacterId=="girl2"?"归山交谈":CharacterId=="girl4"?"上元出游":CharacterId=="girl6"?"雪山决胜日":"崆峒收场";
+        public string LandingNote=>BranchId=="ye-valley-journey"?"若与云裳归山，时日改为三年五月中旬。":
+            CharacterId=="girl2"?"三年五月中旬。若再收一把，旧梳也留着。":
+            CharacterId=="girl4"?"途中有分岔，也有一场决斗。":
+            CharacterId=="girl6"?"此去雪山，不妨捎壶酒。":
+            CharacterId=="girl5"?"歇脚时去@@LOM:O_5_6_8_3_Break_01_005:e36dd7a22d506bcaf6ad4969d623fa00e2180301b948bafab94983e4a84ab2b2@@。回唐定在三年七月中旬。重订前约，仍会获赠发带。":"歇脚时去@@LOM:O_5_6_8_3_Break_01_004:3cbddf77f6800c824665a5efea417ac257f7d8a8e71fc79431184a36f5277af0@@。回唐定在三年七月中旬。重订前约，仍会获赠手帕。";
+        internal RomanceEntryContext(ContextItem item)
+        {
+            if(item==null || item.ChoicePolicy!="player" || item.ContextPolicy!="run-original-prelude")
+                throw new InvalidDataException("独立入口不得代答或直接伪造中间场景");
+            string root,menu,person,flag,eventId="sister-marriage",stat="",relationship="";int state,minimum=0;
+            switch(item.BranchId)
+            {
+                case "ye-valley-journey":root="ch5_4_1";menu="S0208_01_01";person="girl2";flag="";state=50;relationship="girl2";minimum=50;break;
+                case "ye-return-betrothal":root="S0208_06_01";menu="S0208_06_02_break_start_01";person="girl2";flag="";state=0;break;
+                case "mei-confession-vows":root="ch5_6_8_1";menu="ch5_6_8_3_break_start_01";person="girl5";flag="M50046";state=1;break;
+                case "zhu-relationship-vows":root="ch5_6_8_1";menu="ch5_6_8_3_break_start_01";person="girl7";flag="M50046";state=2;break;
+                case "xiang-lantern-company":root="ch4_7_1";menu="ch4_7_2_break_start_01";person="girl4";flag="M40014";state=1;eventId="woyungang-lantern";relationship="girl4";minimum=20;break;
+                case "lan-snow-confession":root="S2504_02";menu="S2504_02_07_break_start_01";person="girl6";flag="";state=5;stat="lover";eventId="snow-journey";break;
+                default:throw new InvalidDataException("独立入口节点尚未核定");
+            }
+            if(item.EventId!=eventId || item.PreludeScript!=root || item.MenuScript!=menu || item.CharacterId!=person || (item.OptionalPremiseFlag??"")!=flag || item.OptionalPremiseState!=state)
+                throw new InvalidDataException("独立入口起点、人物或前情字段不同");
+            if((item.OptionalPremiseStat??"")!=stat || (item.OptionalRelationshipKey??"")!=relationship || item.OptionalRelationshipMinimum!=minimum)
+                throw new InvalidDataException("心上人或好感调整字段不同");
+            var pins=new Dictionary<string,string>(StringComparer.Ordinal);
+            foreach(var pin in item.Scripts??new ContextScriptItem[0])
+            {
+                if(pin==null || !RomanceBranchRegistry.Identifier(pin.Script) || !BeaconCatalog.Hash(pin.Hash) || pins.ContainsKey(pin.Script))
+                    throw new InvalidDataException("独立入口原文摘要无效或重复");
+                pins.Add(pin.Script,pin.Hash);
+            }
+            if(pins.Count<3 || pins.Count>32 || !pins.ContainsKey(root) || !pins.ContainsKey(menu) ||
+                ((person=="girl5" || person=="girl7") && !pins.ContainsKey("ch5_6_8_2")))throw new InvalidDataException("独立入口缺少原版上下文链");
+            var expectedDispatch=person=="girl4"?new[]{"ch4_7_6_travel"}:person=="girl6"?new[]{"S2504_03_travel","S2504_04_travel"}:new string[0];
+            var dispatch=item.TravelDispatchScripts??new string[0];
+            if(!dispatch.SequenceEqual(expectedDispatch) || dispatch.Any(s=>!pins.ContainsKey(s)))throw new InvalidDataException("原版旅行交接边界不同");
+            var mechanicPins=new Dictionary<string,string>(StringComparer.Ordinal);
+            foreach(var pin in item.MechanicFiles??new ContextMechanicItem[0])
+            {
+                if(pin==null || !new[]{"level6","sharedassets6.assets","Managed/Mortal.Combat.dll"}.Contains(pin.Path) ||
+                    !BeaconCatalog.Hash(pin.Hash) || mechanicPins.ContainsKey(pin.Path))throw new InvalidDataException("战斗资源绑定无效");
+                mechanicPins.Add(pin.Path,pin.Hash);
+            }
+            if(mechanicPins.Count!=(expectedDispatch.Length>0?3:0))throw new InvalidDataException("战斗资源绑定缺失");
+            BranchId=item.BranchId;CharacterId=person;EventId=item.EventId;PreludeScript=root;MenuScript=menu;
+            OptionalPremiseFlag=flag;OptionalPremiseState=state;ScriptHashes=new ReadOnlyDictionary<string,string>(pins);
+            OptionalPremiseStat=stat;OptionalRelationshipKey=relationship;OptionalRelationshipMinimum=minimum;
+            MechanicHashes=new ReadOnlyDictionary<string,string>(mechanicPins);TravelDispatchScripts=Array.AsReadOnly(dispatch);
+        }
+        public bool AcceptsAdjustment(RomancePremiseOffer offer)
+        {
+            if(offer==null || !HasOptionalPremise || offer.BranchId!=BranchId || offer.EventId!=EventId ||
+                !offer.ChangesWorld || offer.AfterValue!=OptionalPremiseState)return false;
+            if(OptionalRelationshipKey.Length==0)return !offer.AffinityBefore.HasValue;
+            if(OptionalPremiseFlag.Length>0)return offer.AffinityBefore.HasValue;
+            return !offer.AffinityBefore.HasValue && offer.BeforeValue>=0 && offer.BeforeValue<OptionalRelationshipMinimum;
+        }
+        // 原版休憩菜单按 M50046 放出对应的探望选项；此限制仅用于沿用本局。
+        public string PreserveIssue(Func<string,int> readFlag)
+        {
+            if(OptionalPremiseFlag!="M50046" || readFlag(OptionalPremiseFlag)==OptionalPremiseState)return null;
+            return OptionalPremiseState==1?"本局尚不能@@LOM:O_5_6_8_3_Break_01_005:e36dd7a22d506bcaf6ad4969d623fa00e2180301b948bafab94983e4a84ab2b2@@，可先调整前情。":"本局尚不能@@LOM:O_5_6_8_3_Break_01_004:3cbddf77f6800c824665a5efea417ac257f7d8a8e71fc79431184a36f5277af0@@，可先调整前情。";
+        }
+        // 只核对数据，不运行脚本、判定、选项或世界写入；执行桥还需自己的来源与代次检查。
+        public void VerifyOriginalScripts(Func<string,string> readHash)
+        {
+            if(readHash==null)throw new ArgumentNullException(nameof(readHash));
+            foreach(var pin in ScriptHashes)
+                if(!string.Equals(readHash(pin.Key),pin.Value,StringComparison.OrdinalIgnoreCase))throw new InvalidDataException("独立入口原版脚本不同："+pin.Key);
+        }
+        public void VerifyMechanicFiles(Func<string,string> readHash)
+        {
+            if(readHash==null)throw new ArgumentNullException(nameof(readHash));
+            foreach(var pin in MechanicHashes)
+                if(!string.Equals(readHash(pin.Key),pin.Value,StringComparison.OrdinalIgnoreCase))throw new InvalidDataException("战斗资源与核定版本不同："+pin.Key);
+        }
+    }
+    [DataContract] internal sealed class ContextPacket
+    {
+        [DataMember(Name="schema",IsRequired=true)] public int Schema {get;set;}
+        [DataMember(Name="scope",IsRequired=true)] public string Scope {get;set;}
+        [DataMember(Name="build",IsRequired=true)] public string Build {get;set;}
+        [DataMember(Name="runtimeAccepted",IsRequired=true)] public bool RuntimeAccepted {get;set;}
+        [DataMember(Name="preserveBeforeScript",IsRequired=true)] public bool PreserveBeforeScript {get;set;}
+        [DataMember(Name="entries",IsRequired=true)] public ContextItem[] Entries {get;set;}
+    }
+    [DataContract] internal sealed class ContextItem
+    {
+        [DataMember(Name="branchId",IsRequired=true)] public string BranchId {get;set;}
+        [DataMember(Name="characterId",IsRequired=true)] public string CharacterId {get;set;}
+        [DataMember(Name="eventId",IsRequired=true)] public string EventId {get;set;}
+        [DataMember(Name="preludeScript",IsRequired=true)] public string PreludeScript {get;set;}
+        [DataMember(Name="menuScript",IsRequired=true)] public string MenuScript {get;set;}
+        [DataMember(Name="choicePolicy",IsRequired=true)] public string ChoicePolicy {get;set;}
+        [DataMember(Name="contextPolicy",IsRequired=true)] public string ContextPolicy {get;set;}
+        [DataMember(Name="optionalPremiseFlag")] public string OptionalPremiseFlag {get;set;}
+        [DataMember(Name="optionalPremiseState")] public int OptionalPremiseState {get;set;}
+        [DataMember(Name="optionalPremiseStat")] public string OptionalPremiseStat {get;set;}
+        [DataMember(Name="optionalRelationshipKey")] public string OptionalRelationshipKey {get;set;}
+        [DataMember(Name="optionalRelationshipMinimum")] public int OptionalRelationshipMinimum {get;set;}
+        [DataMember(Name="scripts",IsRequired=true)] public ContextScriptItem[] Scripts {get;set;}
+        [DataMember(Name="travelDispatchScripts")] public string[] TravelDispatchScripts {get;set;}
+        [DataMember(Name="mechanicFiles")] public ContextMechanicItem[] MechanicFiles {get;set;}
+    }
+    [DataContract] internal sealed class ContextMechanicItem
+    {
+        [DataMember(Name="path",IsRequired=true)] public string Path {get;set;}
+        [DataMember(Name="sha256",IsRequired=true)] public string Hash {get;set;}
+    }
+    [DataContract] internal sealed class ContextScriptItem
+    {
+        [DataMember(Name="script",IsRequired=true)] public string Script {get;set;}
+        [DataMember(Name="sha256",IsRequired=true)] public string Hash {get;set;}
+    }
+}

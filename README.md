@@ -1,0 +1,74 @@
+# 寻迹江湖 · 活侠传剧情重游 Mod
+
+带着这一局养成的赵活，回到想再走一遍的江湖旧事。按年月翻年卷，或从人物画像找到她的故事。到了岔路，选项、掷骰和交手都由你自己来。
+
+**[下载 R469 试玩版](https://github.com/backwardk/XunjiStoryMap/releases/download/v0.4.0-r469/XunjiStoryMap-R469-Build27412509.zip)**　·　[版本说明与校验](https://github.com/backwardk/XunjiStoryMap/releases/tag/v0.4.0-r469)　·　[安装与卸载](安装与卸载说明.md)　·　[试玩指引](试玩指引.md)　·　[已知问题](已知问题.md)
+
+> 仅适用于 Windows 64 位 Steam《活侠传》**Build 27412509**（`release_1.0.6001.5`）。请先备份存档。动身前另存一格，「继续游戏」会接上新剧情。
+
+## 从哪里动身
+
+- **用本局人物**　读档后等到自由行动，按 Esc，选「寻迹江湖」。在标题也能先翻册、读取存档或新建人物。
+- **找一件事**　按年月看年卷。比如第二年选「掌门苏醒与唐门内战」，点「选择起点」，再挑一条来路。
+- **找一个人**　点卷首画像，沿着她的故事找到相关大事件。感情默认沿用本局。想改前情，先看变化再确认。「见闻」只供查阅。
+- **查漏补缺**　详录按年份、篇章收录 19 篇、131 段、96 条来路。经历标记取自原版保留的跨周目记录。部分剧情仍需原版前情和选择，崆峒的三处约期要回校内等候。
+- **亲自交手**　部分战斗可在开战前点「原样交手」或按 F8、手柄 L3，切换「稍减伤势」。只对主角本场受到的普通伤害生效，默认关闭。
+
+安装请下载上面的玩家 ZIP，完整解压后按说明操作。包内附 BepInEx 5 加载器，已有兼容环境时沿用原加载器。请保留解压目录，以便升级或卸载。剧情与人物覆盖清单含剧透，收在安装包内。
+
+## 致谢
+
+感谢《活侠传》制作团队，也感谢以下模组作者和贡献者分享经验。
+
+| 参考模组 | 作者 | 参考内容 |
+| --- | --- | --- |
+| [咖啡伴侣 · LOMAssistant](https://github.com/kevinnie2003/LOMAssistant) | kevinnie2003 | 人物关系标记和时间线分组，用于核对感情分支与年卷分岔 |
+| [自由存档 · LOMSave](https://github.com/NothingNullNull/LOMSave) | NothingNullNull | 原版存读流程和读回后的状态比对 |
+| [剧情随行 · Mortal Story Workbench](https://github.com/xiaozhanshang/MortalStoryWorkbench) | xiaozhanshang | 事件筛选、返回时保留浏览位置 |
+| [知天命 · MortalControlMyDestiny](https://github.com/YaN9Yu96/MortalControlMyDestiny) | YaN9Yu96 | 剧情条件提示 |
+| [lom_modkit](https://github.com/mohui666/lom_modkit) | mohui666 | 保存点与实际存档槽位的对应 |
+
+上述五个模组无需另装。具体参考版本、代码位置及加载器许可见[参考与致谢](参考与致谢.md)。
+
+## 反馈与协作
+
+欢迎在 [Issues](https://github.com/backwardk/XunjiStoryMap/issues) 留下游戏 Build、模组版本、出发篇章与来路、复现步骤及实际结果。涉及后续情节时请标明剧透。请勿公开个人存档或含隐私的日志。
+
+源码仅含玩家插件及重建所需的模板和工具，游戏素材由本机提供。新增人物和来路的维护示例见下文。
+
+## 本地重建
+
+使用 Windows x64、Python 3.11 及以上、.NET SDK 8、.NET Framework 4.8 引用程序集包 Microsoft.NETFramework.ReferenceAssemblies 1.0.3。本次核对使用 SDK 8.0.424。加载器用 [BepInEx 5.4.23.5 Windows x64](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.5)，解压到源码树外即可。游戏与加载器均由使用者提供。相关许可见[参考与致谢](参考与致谢.md)。
+
+在本目录运行 PowerShell，将两个示例路径换成本机目录。
+
+```powershell
+py -3.11 -B -m unittest -v test_build
+py -3.11 -B build.py --game "../Games/LegendOfMortal" --core "../Tools/BepInEx/core"
+```
+
+目标 Build、release、原版文件、加载器、内嵌资源和参照候选摘要都在 inputs.json。首次构建需要还原 NuGet 包，已有缓存时可加 --offline。构建不启动游戏，不写入游戏目录。输出为 bin/Release/net48/Xunji.StoryMap.dll。玩家版开启确定性编译，不写入本机调试路径或本地仓库提交号。请在源码目录运行 dotnet --version 确认实际使用的 SDK。核对发布包请以发布清单为准。
+
+src 存放玩家源码，templates 保存剧情表和少量含选项的源码模板。build.py 按剧情键、可选的片段起点与长度、UTF-8 摘要从本机 level0 取相符原文，校验还原的八份资源及源码模板，写入 generated 后编译。请勿提交 generated、bin、obj、游戏文件或存档。修改模板时可用 --development 跳过模板输出摘要，游戏和加载器仍需匹配。开发产物须重新审核。
+
+## 与发布包核对
+
+解压同版安装包即可，核对时不用安装或开游戏。假设安装包解压到源码同级的 Release 目录，BepInEx 与上面用的是同一份。编译后在源码根目录运行以下命令。
+
+```powershell
+pwsh -NoProfile -File ./tools/Verify-Release.ps1 -RequireExact -PublishedDll "../Release/payload/BepInEx/plugins/XunjiStoryMap/Xunji.StoryMap.dll" -Core "../Tools/BepInEx/core"
+```
+
+核对工具先查发布包 DLL 和 Mono.Cecil 的摘要，再检查本机 DLL 中的玩家入口、战斗开关、测试代码、类型与成员、方法体、程序集引用和内嵌资源。上面的命令还要求 DLL 的 SHA256 完全相同。成功时 `differences` 为 0，`byteIdentical` 为 true。不同 SDK 可能生成不同的文件。排查时可去掉 `-RequireExact` 单看结构比较，结构一致仍可能有元数据差异。若提示发布包不符，先核对源码版本和压缩包，不要用自编译的文件充当发布包。
+
+## 怎么增补一条来路
+
+以赴宴来路 route:M2004_01@M2000_01 为例。在 templates/Xunji.RouteJumps.json.in 查前情 M2000_01、第一年十一月上旬和三师兄献画 M20003=3。核对脚本 ch2_2_4_1 与对应原版条件，再对照 RouteChart 连线及 Catalog 中的章节。不要把单条来路的前情写进所有赴宴分支。
+
+先预览，取消后检查人物、时间、道具、武学和任务均未变。确认时只准应用已核前情，检查本局人物数值沿用。由原版处理后续选择、战斗和去向。分别核对分岔的出口与任务变化。可继续时用独立空槽另存，回标题读回后再行动一次。另验战败时可读回战前档。不要提交验收档。
+
+游戏更新后先比对脚本、人物标记、条件和后继，再更新 inputs.json 与 src/contracts/ProductBuild.g.cs 及相应表。新人物先登记 Catalog 与事件关联，再补 RomanceBranches 和 RomanceEntryContexts。新支线从原版任务或活动接入。未实装内容保留在维护计划里。确定可达并能继续游玩后才开放入口。修改后核对单元测试、八份资源、玩家输入、存读和受影响分支，重新冻结对应摘要。
+
+## 许可
+
+项目自有代码依 [MIT 许可](LICENSE) 发布。游戏内容与第三方组件的权利归各自权利人。
