@@ -16,7 +16,6 @@ namespace Xunji.ProductNative
         {
             var visible=model.VisibleRoutes;
             JournalTypography.Set(count,"主线 · "+visible.Length+" 段");
-            if(visible.Length==0)widgets.Paragraph(content,ref y,"Empty","未寻得这段主线",24);
             foreach(var route in visible)
             {
                 if(revealSelected && model.SelectedRoute?.Mission==route.Mission)offset=y;
@@ -46,7 +45,7 @@ namespace Xunji.ProductNative
             if(route==null)
             {
                 widgets.Paragraph(content,ref y,"NoSelection","未寻得这段主线",36,true);
-                TextAction(content,"ClearFilter",ref y,"清除搜索与筛选",()=>Guard(()=>{search.SetTextWithoutNotify("");ApplyFilter("",0,false);}));
+                TextAction(content,"ClearFilter",ref y,"清除搜索与筛选",()=>Guard(ClearSearch));
                 PageNotice("");return;
             }
             var page=content;
@@ -69,9 +68,12 @@ namespace Xunji.ProductNative
             float artHeight=artWidth*(storyScene || scene!=null?9f/16f:.66f);
             if(beside)content=JournalWidgets.Box(page,"RouteText",new JournalBox(0,0,page.rect.width-artWidth-28,page.rect.height));
             var destination=model.RouteDestination;
-            widgets.Paragraph(content,ref y,"Title",destination?.Title??route.Title,36,true);
+            widgets.Paragraph(content,ref y,"Title",destination==null?route.Title:model.DetailTitle(destination),36,true);
             if(destination!=null)widgets.Paragraph(content,ref y,"StartingRoute","从「"+route.Title+"」起",24);
             widgets.Paragraph(content,ref y,"Time",BeaconDetailText.DateLine(route.DateCaption),24);
+            if(route.Id==StoryMenuPolicy.MeiOutingRoute || route.Id==StoryMenuPolicy.ZhuHomecomingRoute ||
+                route.Id==StoryMenuPolicy.ZhuCraftRoute)
+                widgets.Paragraph(content,ref y,"CampusTiming","回崆峒校内，待换旬赴约。",24);
             DrawCampusReturn(content,ref y,route.Id);
             var variants=model.RouteVariants;
             if(variants.Length==1 && route.Via.Length>0)

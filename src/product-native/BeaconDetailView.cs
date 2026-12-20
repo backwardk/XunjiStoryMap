@@ -37,10 +37,10 @@ namespace Xunji.ProductNative
             var branches=links.Length==0?System.Array.Empty<RomanceEntryContext>():model.BranchesToDetail(detail);
             if(!visibleRelation && readings.Length==0 && routes.Length==0 && branches.Length==0 && timing.Length==0 && note.Length==0 && !(model.ShowSpoilers && detail.Options.Count>0))
             {
-                widgets.Paragraph(content,ref y,"DetailTitle",detail.Title,24);
+                widgets.Paragraph(content,ref y,"DetailTitle",model.DetailTitle(detail),24);
                 return;
             }
-            var detailAction=TextAction(content,"Detail",ref y,(model.Expanded(detail.Id)?"－ ":"＋ ")+detail.Title+(!model.RomanceMode && model.SelectedBranch==null && links.Length>0?" · 感情线":""),()=>Guard(()=>
+            var detailAction=TextAction(content,"Detail",ref y,(model.Expanded(detail.Id)?"－ ":"＋ ")+model.DetailTitle(detail)+(!model.RomanceMode && model.SelectedBranch==null && links.Length>0?" · 感情线":""),()=>Guard(()=>
             {if(token==detailGeneration && model.ToggleDetail(detail.Id))DrawDetails(true);}));
             detailAction.gameObject.AddComponent<JournalIndexRow>().Key="detail:"+detail.Id;
             if(!model.Expanded(detail.Id))return;

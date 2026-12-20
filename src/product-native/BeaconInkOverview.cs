@@ -7,12 +7,49 @@ using UnityEngine.UI;
 using Xunji.Product;
 namespace Xunji.ProductNative
 {
-    internal sealed class PortraitFocus:MonoBehaviour,UnityEngine.EventSystems.ISelectHandler,UnityEngine.EventSystems.IDeselectHandler
+    // 整卷共用一幅山水。下缘渐隐到纸色，留出一条清楚的题名带。
+    internal sealed class PortraitMist:MaskableGraphic
+    {
+        protected override void OnPopulateMesh(VertexHelper mesh)
+        {
+            mesh.Clear();
+            var r=rectTransform.rect;
+            var paper=color;
+            for(int i=0;i<4;i++)
+            {
+                float p=i==0?0:i==1?.24f:i==2?.55f:1;
+                paper.a=i==0?1f:i==1?.74f:i==2?.24f:0f;
+                float y=r.yMin+p*r.height;
+                mesh.AddVert(new Vector3(r.xMin,y),paper,Vector2.zero);
+                mesh.AddVert(new Vector3(r.xMax,y),paper,Vector2.zero);
+                if(i==0)continue;
+                int k=i*2;
+                mesh.AddTriangle(k-2,k,k-1);
+                mesh.AddTriangle(k,k+1,k-1);
+            }
+        }
+    }
+
+    internal sealed class PortraitFocus:MonoBehaviour,UnityEngine.EventSystems.ISelectHandler,UnityEngine.EventSystems.IDeselectHandler,
+        UnityEngine.EventSystems.IPointerEnterHandler,UnityEngine.EventSystems.IPointerExitHandler
     {
         internal GameObject Mark;
-        public void OnSelect(UnityEngine.EventSystems.BaseEventData e){if(Mark!=null)Mark.SetActive(true);}
-        public void OnDeselect(UnityEngine.EventSystems.BaseEventData e){if(Mark!=null)Mark.SetActive(false);}
-        void OnDisable(){if(Mark!=null)Mark.SetActive(false);}
+        internal PortraitAside Aside;
+        internal string Person,ActorName;
+        public void OnPointerEnter(UnityEngine.EventSystems.PointerEventData e){if(Aside!=null)Aside.Point(this);}
+        public void OnPointerExit(UnityEngine.EventSystems.PointerEventData e){if(Aside!=null)Aside.Leave(this);}
+        public void OnSelect(UnityEngine.EventSystems.BaseEventData e)
+        {
+            if(Mark!=null)Mark.SetActive(true);
+            if(Aside!=null)Aside.Point(this);
+        }
+        public void OnDeselect(UnityEngine.EventSystems.BaseEventData e)=>ResetMark();
+        private void OnDisable()=>ResetMark();
+        private void ResetMark()
+        {
+            if(Mark!=null)Mark.SetActive(false);
+            if(Aside!=null)Aside.Leave(this);
+        }
     }
 
     // 一张渐变网格给题字留暗部，场景、人物与文字仍由原版画布分层绘制。
@@ -230,8 +267,13 @@ namespace Xunji.ProductNative
         private bool CoverBond=>personLeaf==null && coverChapter && pagePositions.Count==0 && model.SelectedBranchContext!=null && !model.ConditionsOpen;
         private bool WorldReview=>model.Draft?.Mode==EntryMode.CurrentWorld && executionState!=null && !returnReview;
         private bool SmallSheet=>SinglePage && (model.Draft==null || CoverBond || WorldReview) && !returnReview;
+        private bool FromYearRoute=>model.RouteMode && AtBookDestination && returnBook.View==BookView.Years;
+        // 只在书签对应的正文或来路页收起旧目录按钮，人物见闻沿用专页。
+        private bool FromDetailShelf=>AtBookDestination && returnBook.View==BookView.Shelf &&
+            !OnChapter && !OnPersonLeaf && !model.ReadingMode;
         private bool CompactPath=>SmallSheet && !model.ConditionsOpen && model.Draft==null &&
-            (CoverBond || model.RouteMode && (chapterKey!=null || personLeaf!=null));
+            (CoverBond || FromYearRoute || FromDetailShelf ||
+                model.RouteMode && (chapterKey!=null || personLeaf!=null || pagePositions.Count>0));
         private float ArticleWidth=>Math.Min(1240,geometry.Details.Width);
         private float ArticleHeight=>Math.Min(650,layout.Height-396);
 
@@ -301,19 +343,27 @@ namespace Xunji.ProductNative
             }
             if(!CompactPath)return;
             var close=root.Find("Close").GetComponent<Button>();
-            JournalTypography.Set(Caption(close),CoverBond?"← 返回人物":"← 返回上页");
+            JournalTypography.Set(Caption(close),CoverBond?"← 返回人物":FromYearRoute?"← 返回年卷":FromDetailShelf?"← 返回选段":"← 返回上页");
             JournalActionInk.Leaf(close,secondary:true);
             if(canRead)
             {
                 int stamp=detailGeneration;
                 var read=widgets.Button(details,"PathLoad",new JournalBox(width-286,by-y-114,286,62),"读取存档  →",
-                    ()=>Guard(()=>{if(stamp==detailGeneration && CompactPath && !PopupOpen && overview==null)OpenTitleSlots();}));
+                    ()=>Guard(()=>{if(stamp==detailGeneration && CompactPath && !PopupOpen && overview==null &&
+                        shelfRoot==null && !model.Closed && model.AllowedEntryMode==EntryMode.NewRole)OpenTitleSlots?.Invoke();}));
                 DeparturePanel.Align((RectTransform)read.transform);
                 JournalActionInk.Leaf(read,main:true);
                 Place(newEntry.transform,new JournalBox(x+width-522,by,212,62));
                 JournalActionInk.Leaf(newEntry,secondary:true);
                 if(!newEntry.interactable)newEntry.gameObject.SetActive(false);
-                if((notice as Text)?.text=="沿用本局，须先读档至自由行动。")Notice("读档后，在自由行动时打开本篇。");
+                if((notice as Text)?.text=="沿用本局，须先读档至自由行动。")Notice(FromYearRoute?"读档后，自由行动时再翻年卷。":
+                    FromDetailShelf?"读档后，自由行动时再翻详录。":"读档后，在自由行动时打开本篇。");
+            }
+            else if(CompactPath && EmptyLibrary && newEntry.isActiveAndEnabled)
+            {
+                Place(newEntry.transform,new JournalBox(x+width-286,by,286,62));
+                JournalActionInk.Leaf(newEntry,main:true);
+                if(!newEntry.interactable)newEntry.gameObject.SetActive(false);
             }
             else if(currentEntry.isActiveAndEnabled)
             {
@@ -328,7 +378,11 @@ namespace Xunji.ProductNative
         {
             var group=cover.GetComponent<CanvasGroup>()??cover.gameObject.AddComponent<CanvasGroup>();
             group.blocksRaycasts=group.interactable=enable;
-            if(!enable)foreach(var scroll in cover.GetComponentsInChildren<ScrollRect>())scroll.StopMovement();
+            if(!enable)
+            {
+                cover.GetComponentInChildren<PortraitAside>()?.Clear();
+                foreach(var scroll in cover.GetComponentsInChildren<ScrollRect>())scroll.StopMovement();
+            }
         }
 
         private void OpenOverview()
@@ -451,6 +505,7 @@ namespace Xunji.ProductNative
             }
             var person=coverPerson==null?null:model.Catalog.Romance.Characters.FirstOrDefault(c=>c.Id==coverPerson);
             var journal=JournalSource?.Invoke();
+            model.SetExperiencedDetails(journal?.Items.Where(i=>i.Matches(JournalFilter.Experienced)).Select(i=>i.Detail.Id));
             if(journal==null)coverPerson=null;
             InkButton("OpenClassic",new JournalBox(w-m-350,34,188,68),"查找",()=>LeaveOverview(()=>Browse(false),true));
             InkButton("CloseOverviewPage",new JournalBox(w-m-146,34,146,68),coverPerson==null?"合卷":"返回",ReturnCover);
@@ -538,17 +593,19 @@ namespace Xunji.ProductNative
             Text(overview,"RomanceHeading",new JournalBox(m+22,y+12,320,66),"人物与因缘",36,Ink,true,TextAnchor.MiddleLeft);
             var characters=journal?.PortraitRoster(model)??model.Catalog.Romance.Characters.ToArray();
             if(characters.Length==0)return;
-            const int slots=7;
+            // Unity 可能把 960 像素窗口映射到 1920 单位的画布，须按窗口真实占用宽度判断。
+            int slots=StoryJournal.PortraitSlots(Screen.width,inner,w);
+            Debug.Log("XUNJI_ROSTER 屏宽="+Screen.width+" 可见="+Math.Min(slots,characters.Length));
             int visible=Math.Min(slots,characters.Length),windows=characters.Length-visible;
-            float gap=6,step=(inner+gap)/visible,widthPer=step-gap;
+            float gap=30,step=inner/visible,widthPer=step-gap;
             float cardHeight=Math.Min(300,h-y-110);
             float art=cardHeight-56;
             var panorama=Block(overview,"MountainWash",new JournalBox(m,y+82,inner,art),InkPaper);
             Landscape(portraits,panorama,"screen_mountain_road",inner,art);
-            Block(panorama,"Paper",new JournalBox(0,0,inner,art),new Color(InkPaper.r,InkPaper.g,InkPaper.b,.67f));
+            Block(panorama,"Paper",new JournalBox(0,0,inner,art),new Color(InkPaper.r,InkPaper.g,InkPaper.b,.74f));
             var strip=widgets.Scroll(overview,"PortraitRow",new JournalBox(m,y+82,inner,cardHeight),cardHeight);
             var rail=strip.GetComponentInParent<ScrollRect>();
-            strip.sizeDelta=new Vector2(step*characters.Length-gap,cardHeight);
+            strip.sizeDelta=new Vector2(step*characters.Length,cardHeight);
             rail.vertical=false;rail.horizontal=true;rail.inertia=false;rail.scrollSensitivity=-step/6f;
             float trackWidth=Math.Min(640,inner*.38f);
             Button prev=null,nextPerson=null;
@@ -574,13 +631,39 @@ namespace Xunji.ProductNative
                     JournalButton.FocusVisible(rail,sign>0);
                 }
             }
-            var marker=ReadingRail.Across(rail,inner-trackWidth,trackWidth,characters.Length,visible,
+            var marker=windows==0?null:ReadingRail.Across(rail,inner-trackWidth,trackWidth,characters.Length,visible,
                 Text(overview,"PeopleRange",new JournalBox(m+inner-trackWidth-518,y+10,376,60),"",26,InkSoft,false,TextAnchor.MiddleRight),
                 start=>characters[start].Name+" ～ "+characters[start+visible-1].Name);
-            var position=Text(overview,"PeoplePosition",new JournalBox(m+350,y+12,240,64),"",25,InkSoft,false,TextAnchor.MiddleLeft);
+            var position=windows==0?null:Text(overview,"PeoplePosition",new JournalBox(m+350,y+12,240,64),"",25,InkSoft,false,TextAnchor.MiddleLeft);
+            // 题签和页码复用同一行，保留横卷的浏览位置。
+            var note=JournalWidgets.Box(overview,"PortraitAside",new JournalBox(m+330,y+10,inner-330-(windows==0?0:trackWidth+136),64));
+            var aside=note.gameObject.AddComponent<PortraitAside>();
+            aside.Loader=portraits;
+            aside.Prop=JournalWidgets.Box(note,"Prop",new JournalBox(0,1,62,60)).gameObject.AddComponent<RawImage>();
+            aside.Prop.raycastTarget=false;
+            aside.Prop.enabled=false;
+            aside.Counter=position;
+            aside.Caption=Text(note,"Caption",new JournalBox(68,0,note.rect.width-68,64),"",26,InkSoft,false,TextAnchor.MiddleLeft);
+            aside.Caption.enabled=false;
+            var ids=new List<string>();
+            if(coverPerson==null)
+            {
+                foreach(var entry in events)
+                {
+                    var card=overview.Find("Card_"+entry.Id) as RectTransform;
+                    if(card==null)continue;
+                    bool large=card.rect.height>=bodyHeight-1;
+                    var sign=Block(card,"PortraitLink",new JournalBox(large?card.rect.width-32:-15,large?0:10,large?15:8,large?48:32),Cinnabar);
+                    sign.gameObject.SetActive(false);
+                    aside.Signs.Add(sign.gameObject);
+                    ids.Add(entry.Id);
+                }
+            }
+            aside.Related=id=>ids.Select(key=>StoryJournal.PortraitLink(model,id,key)).ToArray();
             void Track()
             {
                 if(strip==null || !strip.gameObject.activeInHierarchy)return;
+                if(windows==0){portraitOffset=0;return;}
                 portraitOffset=Mathf.Clamp(-strip.anchoredPosition.x/step,0,windows);
                 marker.anchoredPosition=new Vector2(0,-portraitOffset*trackWidth/characters.Length);
                 void EnableArrow(Button button,bool enabled)
@@ -603,13 +686,18 @@ namespace Xunji.ProductNative
                 Track();
             }
             strip.anchoredPosition=new Vector2(-Mathf.Clamp(portraitOffset,0,windows)*step,0);
-            rail.onValueChanged.AddListener(_=>Track());
+            rail.onValueChanged.AddListener(_=>
+            {
+                if(strip==null || !strip.gameObject.activeInHierarchy || aside==null)return;
+                if(windows>0 && Mathf.Abs(-strip.anchoredPosition.x/step-portraitOffset)>.001f)aside.Clear();
+                Track();
+            });
             Track();
             for(int i=0;i<characters.Length;i++)
             {
                 int slot=i;
                 var ch=characters[slot];
-                var card=PlainButton(strip,"Romance_"+ch.Id,new JournalBox(slot*step,0,widthPer,cardHeight),()=>
+                var card=PlainButton(strip,"Romance_"+ch.Id,new JournalBox(slot*step+gap*.5f,0,widthPer,cardHeight),()=>
                 {
                     if(strip==null || !strip.gameObject.activeInHierarchy)return;
                     RevealPerson(slot);
@@ -618,23 +706,29 @@ namespace Xunji.ProductNative
                 card.gameObject.AddComponent<ChronicleFocus>().Reveal=()=>RevealPerson(slot);
                 // 翻看的那个人有朱线，键盘或手柄正在指向的人另有一对朱色边签。
                 if(ch.Id==coverPerson)Block(card.transform,"SelectedPerson",new JournalBox(widthPer*.26f,cardHeight-5,widthPer*.48f,4),Cinnabar);
-                if(i>0)Block(strip,"Fold",new JournalBox(i*step-gap,0,gap,art),InkPaper);
+                // 侧边空隙透出同一幅远山，题签不参与立绘点击。
                 RomanceFolder.TryGetValue(ch.Id,out var folder);
                 Portrait(card.transform,folder??"印:"+ch.Name,new JournalBox(0,0,widthPer,art),true,ch.Name);
-                float tag=ch.Pending?64:0;
-                Text(card.transform,"Caption",new JournalBox(0,art+1,widthPer-tag,50),ch.Name,32,ch.Id==coverPerson?Cinnabar:Ink,true,TextAnchor.MiddleCenter);
+                Text(card.transform,"Caption",new JournalBox(0,art+1,widthPer,50),ch.Name,32,ch.Id==coverPerson?Cinnabar:Ink,true,TextAnchor.MiddleCenter);
                 if(ch.Pending)
                 {
-                    float tx=(widthPer+ch.Name.Length*32-tag)*.5f+9;
-                    var seal=Block(card.transform,"ReadingSeal",new JournalBox(tx,art+10,58,32),new Color(.37f,.25f,.14f,.85f));
-                    Text(seal,"Tag",new JournalBox(0,0,58,32),"见闻",22,InkPaper,true,TextAnchor.MiddleCenter);
+                    var seal=Block(card.transform,"ReadingSeal",new JournalBox(widthPer-44,16,38,70),new Color(.45f,.29f,.17f,.90f));
+                    Text(seal,"Tag",new JournalBox(0,1,38,68),"见\n闻",23,InkPaper,true,TextAnchor.MiddleCenter);
                 }
                 var mark=JournalWidgets.Box(card.transform,"PortraitFocus",new JournalBox(0,art,widthPer,52));
-                Block(mark,"Left",new JournalBox(6,10,5,32),Cinnabar);
-                Block(mark,"Right",new JournalBox(widthPer-11,10,5,32),Cinnabar);
+                float margin=(widthPer-ch.Name.Length*32)*.5f-23;
+                Block(mark,"Left",new JournalBox(margin,13,5,26),Cinnabar);
+                Block(mark,"Right",new JournalBox(widthPer-margin-5,13,5,26),Cinnabar);
                 mark.gameObject.SetActive(false);
-                card.gameObject.AddComponent<PortraitFocus>().Mark=mark.gameObject;
+                var pointer=card.gameObject.AddComponent<PortraitFocus>();
+                pointer.Mark=mark.gameObject;
+                pointer.Person=ch.Id;
+                pointer.ActorName=ch.Name;
+                pointer.Aside=aside;
             }
+            var mist=JournalWidgets.Box(overview,"PaperMist",new JournalBox(m,y+82+art*.78f,inner,art*.22f)).gameObject.AddComponent<PortraitMist>();
+            mist.raycastTarget=false;
+            mist.color=InkPaper;
             var first=overviewFocus==null?null:overview.GetComponentsInChildren<Button>().FirstOrDefault(b=>b.name==overviewFocus)?.transform;
             overviewFocus=null;
             if(first==null)first=overview.Find("Year"+overviewYear);
@@ -676,6 +770,7 @@ namespace Xunji.ProductNative
             {
                 var read=details.GetComponentsInChildren<Button>().FirstOrDefault(b=>b.name=="PathLoad");
                 if(read!=null)target=read;
+                else if(EmptyLibrary && newEntry.isActiveAndEnabled && newEntry.IsInteractable())target=newEntry;
                 else if(currentEntry.isActiveAndEnabled && currentEntry.IsInteractable())target=currentEntry;
             }
             inputSystem.SetSelectedGameObject((target??conditionsButton).gameObject);
@@ -728,7 +823,9 @@ namespace Xunji.ProductNative
             var folder=person.Split('/')[0];
             var name=sealName??Display(folder);
             float d=Math.Min(box.Width,box.Height)*(front?.42f:.36f);
-            var seal=Block(holder,"Seal",new JournalBox(box.Width-d-8,box.Height-d-8,d,d),Cinnabar);
+            var seal=Block(holder,"Seal",sealName!=null
+                ?new JournalBox((box.Width-d)*.5f,(box.Height-d)*.5f,d,d)
+                :new JournalBox(box.Width-d-8,box.Height-d-8,d,d),Cinnabar);
             Text(seal,"SealText",new JournalBox(0,0,d,d),name,Math.Max(18,(int)(d/Math.Max(2,name.Length)*.9f)),new Color(.97f,.93f,.86f,1),true,TextAnchor.MiddleCenter);
             var loader=thumbnail??portraits;
             if(person.StartsWith("印:") || loader==null)return;

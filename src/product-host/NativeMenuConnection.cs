@@ -147,7 +147,12 @@ namespace Xunji.ProductHost
                     preview=>RequestRomancePremise(opened,preview),created=>
                     {
                         page=created;
-                        if(snapshot.Context.Scene=="Title")created.OpenTitleSlots=()=>OpenSlots(opened,created,snapshot.Context);
+                        if(snapshot.Context.Scene=="Title")
+                        {
+                            bool empty=(newCharacter as ITitleSaveLibrary)?.IsEmpty==true;
+                            created.EmptyLibrary=empty;
+                            if(!empty)created.OpenTitleSlots=()=>OpenSlots(opened,created,snapshot.Context);
+                        }
                         if(StoryJournal.Supports(catalog.Build))
                         {
                             created.JournalSource=()=>Xunji.ExecutionNative.NativeStoryJournal.Capture(created.Model);

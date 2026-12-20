@@ -14,6 +14,9 @@ namespace Xunji.ProductNative
         public Func<bool> JournalOwner {private get;set;}
         private Button journalReturn;
         private JournalShelf shelf;
+        private Chronicle chronicle;
+        private Button shelfBack;
+        private bool readingOriginal;
         private StoryJournal shelfHistory;
         private RectTransform shelfRoot,shelfBody;
         private NativePortraitLoader shelfArt;
@@ -37,6 +40,7 @@ namespace Xunji.ProductNative
             internal JournalFilter Filter;
             internal float Scroll;
             internal bool FromOverview;
+            internal BookPlace Previous;
         }
         private BookPlace returnBook;
         private string bookOpener;
@@ -87,6 +91,7 @@ namespace Xunji.ProductNative
         {
             bookOpener=place?.Opener??(view==BookView.People?"OpenPeople":view==BookView.Years?"OpenYears":"OpenJournal");
             shelfHistory=current;
+            model.SetExperiencedDetails(current.Items.Where(i=>i.Matches(JournalFilter.Experienced)).Select(i=>i.Detail.Id));
             shelf=new JournalShelf(current);
             shelfFocus=inputSystem.currentSelectedGameObject;
             shelfRoot=Block(root,"StoryShelf",new JournalBox(0,0,layout.Width,layout.Height),InkPaper);
@@ -101,10 +106,12 @@ namespace Xunji.ProductNative
             shelfArt=shelfRoot.gameObject.AddComponent<NativePortraitLoader>();
             if(view!=BookView.Shelf)
             {
-                new Chronicle(this,current,view==BookView.People,place).Draw();
+                chronicle=new Chronicle(this,current,view==BookView.People,place);
+                chronicle.Draw();
                 return;
             }
-            if(place!=null && shelf.Search(place.Query,place.Year,place.Filter))
+            if(place==null)shelf.TurnToYear(overviewYear);
+            else if(shelf.Search(place.Query,place.Year,place.Filter))
             {
                 int i=0;
                 foreach(var chapter in shelf.Chapters)
@@ -115,7 +122,7 @@ namespace Xunji.ProductNative
                     break;
                 }
             }
-            DrawShelf(place?.Chapter);
+            DrawShelf(place?.Chapter,place?.Scroll??0);
         }
 
         private void CloseJournal()
@@ -123,6 +130,7 @@ namespace Xunji.ProductNative
             ++shelfGeneration;++sectionGeneration;
             var old=shelfRoot;
             shelfRoot=null;shelfBody=null;shelfArt=null;shelf=null;
+            chronicle=null;shelfBack=null;readingOriginal=false;
             old.gameObject.SetActive(false);
             UnityEngine.Object.Destroy(old.gameObject);
             foreach(var control in underShelf)if(control!=null)control.SetActive(true);
@@ -135,7 +143,9 @@ namespace Xunji.ProductNative
 
         private void BackJournal()
         {
+            if(chronicle?.TryBack()==true)return;
             if(shelf.Selected==null){CloseJournal();return;}
+            if(readingOriginal){DrawSelection(false,true);return;}
             string id=shelf.Selected.Chapter.Id;
             shelf.CloseChapter();
             DrawShelf(id);
@@ -157,7 +167,7 @@ namespace Xunji.ProductNative
             return button;
         }
 
-        private void DrawShelf(string focus=null)
+        private void DrawShelf(string focus=null,float indexOffset=0)
         {
             Clear(shelfRoot);
             int gen=++shelfGeneration;
@@ -166,14 +176,14 @@ namespace Xunji.ProductNative
             Block(shelfRoot,"Seal",new JournalBox(left,48,8,54),Cinnabar);
             Text(shelfRoot,"JournalTitle",new JournalBox(left+26,26,660,96),
                 selected?.Chapter.Title??"江湖详录",48,Ink,true,TextAnchor.MiddleLeft);
-            ShelfButton(shelfRoot,"ShelfBack",new JournalBox(right-172,38,172,72),
+            shelfBack=ShelfButton(shelfRoot,"ShelfBack",new JournalBox(right-172,38,172,72),
                 selected==null?"返回":"返回详录",BackJournal);
             Block(shelfRoot,"Rule",new JournalBox(left,128,width,2),CardEdge);
             if(selected!=null)
             {
                 Text(shelfRoot,"ChapterTime",new JournalBox(left+696,35,width-916,78),
                     BeaconDetailText.Calendar(selected.Chapter.TimeLabel),28,InkSoft,false,TextAnchor.MiddleRight);
-                DrawChapter(gen);return;
+                DrawChapter(gen,indexOffset);return;
             }
             if(shelf.CanFilter)
             {
@@ -182,7 +192,9 @@ namespace Xunji.ProductNative
                     ShelfButton(shelfRoot,"ShelfFilter"+i,new JournalBox(right-716+i*172,38,166,72),label,()=>
                     {
                         if(shelf.Filter==filter)return;
+                        int year=shelf.Cards.FirstOrDefault()?.Years[0]??overviewYear;
                         shelf.Search(shelf.Query,shelf.Year,filter);
+                        shelf.TurnToYear(year);
                         DrawShelf("ShelfFilter"+i);
                     },shelf.Filter==filter);
                 }
@@ -196,7 +208,9 @@ namespace Xunji.ProductNative
                     y==0?"历年":"第"+Numeral(y)+"年",()=>
                     {
                         if(shelf.Year==y)return;
+                        int was=shelf.Year;
                         shelf.Search(shelf.Query,y,shelf.Filter);
+                        if(y==0)shelf.TurnToYear(was);
                         DrawShelf("ShelfYear"+y);
                     },shelf.Year==y);
             }
@@ -211,7 +225,7 @@ namespace Xunji.ProductNative
             DrawCards(focus,true);
             if(focus!=null)
             {
-                var target=shelfRoot.Find(focus);
+                var target=shelfRoot.GetComponentsInChildren<Button>().FirstOrDefault(b=>b.name==focus);
                 if(target!=null)inputSystem.SetSelectedGameObject(target.gameObject);
             }
         }
@@ -286,8 +300,20 @@ namespace Xunji.ProductNative
                 colors.fadeDuration=0;
                 card.colors=colors;
             }
-            if(i==0)Text(shelfBody,"Empty",new JournalBox(0,130,width,80),"未寻得相应篇章",32,InkSoft,false,TextAnchor.MiddleCenter);
             float mid=width/2;
+            if(i==0)
+            {
+                Text(shelfBody,"Empty",new JournalBox(0,130,width,80),"未寻得相应篇章",32,InkSoft,false,TextAnchor.MiddleCenter);
+                var reset=ShelfButton(shelfBody,"ShelfClear",new JournalBox(mid-158,224,316,72),"清除搜索与筛选",()=>
+                {
+                    if(gen!=sectionGeneration)return;
+                    shelf.Search("",0,JournalFilter.All);
+                    shelf.TurnToYear(overviewYear);
+                    DrawShelf();
+                });
+                if(select)inputSystem.SetSelectedGameObject(reset.gameObject);
+                return;
+            }
             Text(shelfBody,"Page",new JournalBox(mid-150,height-98,300,68),
                 (shelf.Page+1)+" / "+shelf.PageCount+"　共 "+shelf.ResultCount+" 段",27,Ink,false,TextAnchor.MiddleCenter);
             void Turn(int delta)
@@ -296,7 +322,7 @@ namespace Xunji.ProductNative
             }
             if(shelf.Page>0)ShelfButton(shelfBody,"ShelfPrev",new JournalBox(mid-346,height-98,180,68),"上一页",()=>Turn(-1));
             if(shelf.Page+1<shelf.PageCount)ShelfButton(shelfBody,"ShelfNext",new JournalBox(mid+166,height-98,180,68),"下一页",()=>Turn(1));
-            if(select)inputSystem.SetSelectedGameObject((active??first)?.gameObject??shelfRoot.Find("ShelfBack").gameObject);
+            if(select)inputSystem.SetSelectedGameObject((active??first)?.gameObject??shelfBack.gameObject);
         }
 
         // 详录以所选片段为准。共用场景的片段取原版登场人物和表情，不把后继人物画到章节入口。
@@ -367,7 +393,7 @@ namespace Xunji.ProductNative
             if(fade)Block(art,"Mist",new JournalBox(0,0,width,height),new Color(.74f,.8f,.79f,.48f));
         }
 
-        private void DrawChapter(int generation)
+        private void DrawChapter(int generation,float indexOffset)
         {
             float left=ShelfLeft,width=ShelfWidth,height=layout.Height-214,listWidth=width*.32f;
             var list=widgets.Scroll(shelfRoot,"ShelfIndex",new JournalBox(left,166,listWidth,height),height);
@@ -387,7 +413,7 @@ namespace Xunji.ProductNative
                     y+=62;
                 }
                 int index=buttons.Count;
-                var b=TextAction(list,"ShelfItem_"+item.Detail.Id,ref y,item.Detail.Title,()=>Guard(()=>
+                var b=TextAction(list,"ShelfItem_"+item.Detail.Id,ref y,item.BrowseTitle,()=>Guard(()=>
                 {
                     if(generation!=shelfGeneration || !ShelfValid() || !shelf.Select(item))return;
                     // 原版手柄和自动化点击可能没有 PointerDown。让焦点随选中行走。
@@ -409,6 +435,8 @@ namespace Xunji.ProductNative
                 buttons.Add(b);
             }
             Fit(list,height,y);
+            // 恢复离开时的纸面位置，再由选中行仅在越界时补滚。
+            list.anchoredPosition=new Vector2(list.anchoredPosition.x,Mathf.Clamp(indexOffset,0,Math.Max(0,list.rect.height-height)));
             if(y>height)list.gameObject.AddComponent<BookScroll>().Bind(list,height);
             DrawSelection();
             inputSystem.SetSelectedGameObject(buttons.Single(b=>b.GetComponent<JournalIndexRow>().Key==shelf.Selected.Detail.Id).gameObject);
@@ -431,24 +459,22 @@ namespace Xunji.ProductNative
                 Text(stamp,"History",new JournalBox(0,0,132,56),JourneyLabels.For(item),27,InkPaper,true,TextAnchor.MiddleCenter);
             }
             y+=18;
-            widgets.Paragraph(content,ref y,"SelectedTitle",item.Detail.Title,38,true);
-            string place=string.IsNullOrEmpty(item.DeparturePlace)?item.Chapter.Place:item.DeparturePlace;
+            widgets.Paragraph(content,ref y,"SelectedTitle",reveal?item.Detail.Title:item.BrowseTitle,38,true);
+            string place=string.IsNullOrEmpty(item.DeparturePlace)?item.Chapter.Place:"亲往"+item.DeparturePlace;
             if(item.Detail.Script=="ch1_2_3")place="唐门 · 弟子房";
             if(item.Detail.Script=="ch5_6_5_2_2" || item.Detail.Script=="ch5_6_5_2_3")place="崆峒";
             string time=BeaconDetailText.Timing(item.Detail.TimingNote);
             widgets.Paragraph(content,ref y,"Region",string.IsNullOrEmpty(time)?place:place+"　"+time,25);
-            string note=BeaconDetailText.CurrentNote(item.Detail,false,Lodging,Farewell,Visit,CampusForge,Journey);
+            string note=BeaconDetailText.CurrentNote(item.Detail,reveal && item.BrowseTitle!=item.Detail.Title,Lodging,Farewell,Visit,CampusForge,Journey);
             if(!string.IsNullOrEmpty(note))widgets.Paragraph(content,ref y,"Story",note,27);
+            if(item.Location!=JournalLocation.None && item.Opportunity!=JournalOpportunity.Unknown &&
+                (item.Location==JournalLocation.TangmenGate || CampusForge==null || string.IsNullOrEmpty(note)))
+                widgets.Paragraph(content,ref y,"LocalCondition",item.LocationHint,26,true);
             var paths=shelf.Starts(model);
             foreach(var path in paths)
             {
                 var start=path;
-                var route=model.Routes?.Find(start.Id,model.Catalog.Build);
-                string title=start.Title;
-                if(route!=null && paths.Count(p=>p.Title==title)>1 && route.Via.Length>0)
-                    title+=" · "+model.Routes.ViaCaption(route);
-                string caption=start.Kind==JournalStart.Chapter || start.Kind==JournalStart.ChapterRoute
-                    ?"从本章「"+title+"」起":"从「"+title+"」起";
+                string caption=start.Caption(model,paths);
                 var button=TextAction(content,"ShelfStart",ref y,caption,()=>EnterFromShelf(item,start,gen),64);
                 var rect=(RectTransform)button.transform;
                 ((Text)Caption(button)).alignment=TextAnchor.MiddleLeft;
@@ -463,9 +489,10 @@ namespace Xunji.ProductNative
                 .Where(e=>e.Detail==item.Detail).GroupBy(e=>e.TextKey).Select(g=>g.First().DisplayText).ToArray();
             bool options=item.Detail.OptionParagraphs.Count>0;
             Button show=null;
-            if(options || lines.Length>0)
+            bool hiddenTitle=item.BrowseTitle!=item.Detail.Title;
+            if(options || lines.Length>0 || hiddenTitle)
             {
-                string label=options && lines.Length>0?"选项与对白":options?"原文选项":"人物对白";
+                string label=options && lines.Length>0?"选项与对白":options?"原文选项":lines.Length>0?"人物对白":"看原题";
                 show=widgets.Button(content,"ShelfSpoiler",new JournalBox(234,y+6,338,64),
                     reveal?"收起原文":label+"（剧透）",()=>Guard(()=>
                     {
@@ -484,6 +511,8 @@ namespace Xunji.ProductNative
             locate.gameObject.AddComponent<JournalIndexRow>().Key=item.Detail.Id;
             Fit(content,h,y);
             if(y>h)content.gameObject.AddComponent<BookScroll>().Bind(content,h);
+            readingOriginal=reveal && show!=null;
+            JournalTypography.Set(Caption(shelfBack),readingOriginal?"返回选段":"返回详录");
             if(refocus && show!=null)inputSystem.SetSelectedGameObject(show.gameObject);
         }
 
@@ -491,7 +520,9 @@ namespace Xunji.ProductNative
         {
             if(generation!=sectionGeneration || shelfRoot==null || !ShelfValid() || shelf.Selected!=item)return;
             if(!(path==null?shelf.Locate(model,item):shelf.Choose(model,path)))return;
+            var indexScroll=shelfRoot.GetComponentsInChildren<ScrollRect>().FirstOrDefault(s=>s.name=="ShelfIndex");
             LeaveBook(new BookPlace {View=BookView.Shelf,Chapter=item.Chapter.Id,Detail=item.Detail.Id,
+                Scroll=indexScroll!=null?indexScroll.content.anchoredPosition.y:0,
                 Query=shelf.Query,Year=shelf.Year,Filter=shelf.Filter},path==null?item.Detail.Id:null);
         });
     }

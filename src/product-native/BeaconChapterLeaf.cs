@@ -14,6 +14,7 @@ namespace Xunji.ProductNative
         private ChapterTab chapterTab;
         private string chapterKey;
         private Button chapterPrimary;
+        public bool EmptyLibrary { private get; set; }
         public Action OpenTitleSlots { private get; set; }
         private bool OnChapter=>chapterKey!=null && model.SelectedId==chapterKey && SinglePage && !model.RouteMode &&
             !model.RomanceMode && model.SelectedBranch==null && !model.ConditionsOpen && model.Draft==null &&
@@ -275,7 +276,8 @@ namespace Xunji.ProductNative
             JournalActionInk.Leaf(conditionsButton,secondary:true);
             JournalActionInk.Leaf(currentEntry,main:true);
             Dock(conditionsButton,264,196);
-            Dock(newEntry,w-520,208);
+            Dock(newEntry,EmptyLibrary?w-286:w-520,EmptyLibrary?286:208);
+            if(EmptyLibrary)JournalActionInk.Leaf(newEntry,main:true);
             if(!newEntry.interactable)newEntry.gameObject.SetActive(false);
             Dock(currentEntry,w-286,286);
             if(model.HasEventRouteChoices)

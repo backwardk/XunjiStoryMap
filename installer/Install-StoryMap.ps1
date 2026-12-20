@@ -105,11 +105,17 @@ function Find-LegacyUpgrade{
   $found=$true
  }
  if(Test-Path -LiteralPath $parkedPath){
-  # R469 已经停放过 0.3.41。旧包仍负责恢复它。
+  # 只接受已发布的上游插件和本包，旧 0.3.41 的备份继续由原安装器持有。
+  $knownPrevious=@(
+   '118C5D59451B0189F05B6713E01BC24502FBD46A2EC11E15143A40C34CDEDC93' # R469
+   '9A01890E4036834312A20B9EE443A7EF217A4B6C03E5941272BA55B46806666E' # R471
+   '709DA4422B962BFCC3317F16ACEF8C436AB48C0F6CE5D8E8C43928AF19530959' # R473
+   $metadata.dllSha256
+  )
   $previous=GamePath $dll
   if($found -or !(Test-Path -LiteralPath $previous -PathType Leaf) -or
      (Get-FileHash -LiteralPath $parkedPath).Hash -ne $legacyHash -or
-     (Get-FileHash -LiteralPath $previous).Hash -notin '118C5D59451B0189F05B6713E01BC24502FBD46A2EC11E15143A40C34CDEDC93','9A01890E4036834312A20B9EE443A7EF217A4B6C03E5941272BA55B46806666E',$metadata.dllSha256){
+     (Get-FileHash -LiteralPath $previous).Hash -notin $knownPrevious){
    throw '旧版 DLL 的保留位置已有文件，请先核对原安装记录。'
   }
  }

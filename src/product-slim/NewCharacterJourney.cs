@@ -19,7 +19,7 @@ using Xunji.ProductHost;
 
 namespace Xunji.StoryMap
 {
-    internal sealed class NewCharacterJourney:INewCharacterEntry
+    internal sealed class NewCharacterJourney:INewCharacterEntry,ITitleSaveLibrary
     {
         private enum Step { Idle,OpenSlots,ChooseSlot,WaitForOpening,Difficulty,Receipt }
         private Step step;
@@ -38,6 +38,32 @@ namespace Xunji.StoryMap
         internal NewCharacterJourney(NativeExecutionConnection execution,Func<bool> enabled)
         {this.execution=execution;this.enabled=enabled;}
 
+        // 每次从标题开卷只查一次文件名。跨周目记录本身不能读回人物。
+        public bool IsEmpty
+        {
+            get
+            {
+                try
+                {
+                    if(SaveSystem.Instance==null)return false;
+                    var path=(string)NativeFields.Method(typeof(SaveSystem),"GetSaveDataFile",typeof(string))
+                        .Invoke(SaveSystem.Instance,new object[]{"universe"});
+                    if(!Path.IsPathRooted(path) || Path.GetFileName(path)!="Save_universe.dat")return false;
+                    return EmptyDirectory(Path.GetDirectoryName(path));
+                }
+                catch(Exception){return false;}
+            }
+        }
+        internal static bool EmptyDirectory(string path)
+        {
+            // 目录缺失等于从未建档。权限错误、第三方槽位或未知文件名保留原版选择。
+            try
+            {
+                return !Directory.EnumerateFiles(path,"Save_*.dat").Any(f=>
+                    !string.Equals(Path.GetFileName(f),"Save_universe.dat",StringComparison.OrdinalIgnoreCase));
+            }
+            catch(DirectoryNotFoundException){return true;}
+        }
         private static bool Empty(string candidate)
         {
             var method=NativeFields.Method(typeof(SaveSystem),"GetSaveDataFile",typeof(string));

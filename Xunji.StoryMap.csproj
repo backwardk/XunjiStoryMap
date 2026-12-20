@@ -131,6 +131,7 @@
     <Compile Include="src/product-native/NativeMenuSkin.cs" />
     <Compile Include="src/product-native/NativePortraitLoader.cs" />
     <Compile Include="src/product-native/PlateDisabledLook.cs" />
+    <Compile Include="src/product-native/PortraitAside.cs" />
     <Compile Include="src/product-native/StandingPortrait.cs" />
     <Compile Include="src/product-native/StoryChronicleView.cs" />
     <Compile Include="generated/product-native/StorySceneIndex.cs" />

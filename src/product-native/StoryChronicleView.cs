@@ -45,7 +45,8 @@ namespace Xunji.ProductNative
             private NativePortraitLoader Art=>page.shelfArt;
             private bool Active(int stamp)=>root!=null && root==page.shelfRoot && stamp==page.shelfGeneration && page.ShelfValid();
 
-            private BookPlace resume;
+            private BookPlace resume,previous;
+            private Button back,previousPage,nextPage;
             internal Chronicle(NativeBeaconPage host,StoryJournal journal,bool byPerson,BookPlace place)
             {
                 page=host;story=journal;root=page.shelfRoot;
@@ -53,7 +54,7 @@ namespace Xunji.ProductNative
                 periods=story.Calendar(Model).ToArray();
                 year=periods.Any(t=>t.Year==page.overviewYear)?page.overviewYear:periods.FirstOrDefault()?.Year??1;
                 index=Math.Max(0,Array.FindIndex(periods,t=>t.Year==year));
-                person=Model.Catalog.Romance.Characters[0].Id;
+                person=page.coverPerson;
                 people=byPerson || periods.Length==0;
                 if(place==null)return;
                 if(people)
@@ -65,7 +66,7 @@ namespace Xunji.ProductNative
                 if(slot<0)return;
                 index=slot;year=periods[slot].Year;
                 part=Array.FindIndex(periods[slot].Nodes.ToArray(),n=>n.Mission==place.Mission);
-                resume=place;
+                resume=place;previous=place.Previous;
             }
 
             private void Finish(bool selected,string focus)
@@ -76,6 +77,7 @@ namespace Xunji.ProductNative
                 else
                 {
                     place.Mission=periods[index].Nodes[part].Mission;
+                    place.Previous=previous;
                     place.Scroll=rail.content.anchoredPosition.x;
                 }
                 page.LeaveBook(place);
@@ -98,7 +100,7 @@ namespace Xunji.ProductNative
                 Clear(root);++page.shelfGeneration;
                 Block(root,"Seal",new JournalBox(left,46,8,55),Cinnabar);
                 Label("Section",left+26,22,340,100,people?"人物因缘":"江湖年卷",48);
-                Tab("ChronicleBack",left+width-178,39,178,"返回",page.CloseJournal);
+                back=Tab("ChronicleBack",left+width-178,39,178,previous==null?"返回":"返回上段",page.BackJournal);
                 Block(root,"Rule",new JournalBox(left,128,width,2),Faint);
                 if(people)DrawPeople();else DrawYear();
                 var place=resume;resume=null;
@@ -108,7 +110,7 @@ namespace Xunji.ProductNative
                 if(people)
                 {
                     var scroll=focus.GetComponentInParent<ScrollRect>();
-                    scroll.content.anchoredPosition=new Vector2(0,Mathf.Clamp(place.Scroll,0,Math.Max(0,scroll.content.rect.height-scroll.viewport.rect.height)));
+                    if(scroll!=null)scroll.content.anchoredPosition=new Vector2(0,Mathf.Clamp(place.Scroll,0,Math.Max(0,scroll.content.rect.height-scroll.viewport.rect.height)));
                 }
                 page.inputSystem.SetSelectedGameObject(focus.gameObject);
             }
@@ -136,8 +138,8 @@ namespace Xunji.ProductNative
                 // 刻度标出全卷位置。年份仅作定位，不截断相邻年月。
                 mapX=left+years.Length*tabStep+46;
                 scaleWidth=left+width-340-mapX;
-                Tab("ChroniclePrev",left+width-300,148,144,"往前",()=>Shift(-1));
-                Tab("ChronicleNext",left+width-144,148,144,"往后",()=>Shift(1));
+                previousPage=Tab("ChroniclePrev",left+width-300,148,144,"往前",()=>Shift(-1));
+                nextPage=Tab("ChronicleNext",left+width-144,148,144,"往后",()=>Shift(1));
 
                 stride=(width+24)/Visible;
                 var strip=page.widgets.Scroll(root,"ChronicleRail",new JournalBox(left,228,width,316),316);
@@ -150,7 +152,7 @@ namespace Xunji.ProductNative
                 strip.sizeDelta=new Vector2(length,316);
                 var range=page.Text(root,"YearRange",new JournalBox(mapX,40,scaleWidth,66),"",25,InkSoft,false,TextAnchor.MiddleCenter);
                 marker=ReadingRail.Across(rail,mapX-left,scaleWidth,periods.Length,Math.Min(Visible,periods.Length),range,
-                    first=>Date(periods[first])+" ～ "+Date(periods[first+Visible-1]));
+                    first=>Date(periods[first])+" ～ "+Date(periods[Math.Min(first+Visible-1,periods.Length-1)]));
                 Block(strip,"Axis",new JournalBox(0,20,length,2),InkSoft);
                 cards=new Button[periods.Length];
                 for(int i=0;i<periods.Length;i++)
@@ -175,7 +177,8 @@ namespace Xunji.ProductNative
 
             private void Shift(int step)
             {
-                int first=Mathf.RoundToInt(-rail.content.anchoredPosition.x/stride);
+                float pos=-rail.content.anchoredPosition.x/stride;
+                int first=step>0?Mathf.FloorToInt(pos+.0001f):Mathf.CeilToInt(pos-.0001f);
                 int slot=first+(step>0?Visible:-1);
                 if(slot>=0 && slot<periods.Length)Choose(slot,0,false);
             }
@@ -188,9 +191,27 @@ namespace Xunji.ProductNative
                 rail.content.anchoredPosition=new Vector2(-target,0);
                 ShowWindow();
             }
+            private static void Edge(Button tab,bool available,string action,string bound)
+            {
+                if(tab.interactable==available)return;
+                tab.interactable=available;
+                JournalTypography.Set(Caption(tab),available?action:bound);
+                tab.transform.Find("Hem").gameObject.SetActive(available);
+                var fx=tab.GetComponent<JournalButtonFx>();
+                fx.IdleColor=available?Ink:InkSoft;
+                fx.FocusInk=(focused,hovered)=>tab.interactable && (focused || hovered);
+                fx.SetCurrent(false);
+            }
             private void ShowWindow()
             {
-                float pos=-rail.content.anchoredPosition.x/stride;
+                int end=Math.Max(0,periods.Length-Visible);
+                float pos=Mathf.Clamp(-rail.content.anchoredPosition.x/stride,0,end);
+                Edge(previousPage,pos>.0001f,"往前","卷首");
+                Edge(nextPage,pos<end-.0001f,"往后","卷末");
+                var focus=page.inputSystem.currentSelectedGameObject;
+                if((focus==previousPage.gameObject && !previousPage.interactable) ||
+                   (focus==nextPage.gameObject && !nextPage.interactable))
+                    page.inputSystem.SetSelectedGameObject(cards[focus==previousPage.gameObject?0:cards.Length-1].gameObject);
                 marker.anchoredPosition=new Vector2(0,-pos*scaleWidth/periods.Length);
                 int first=Mathf.FloorToInt(pos+.0001f);
                 if(first==startWindow)return;
@@ -219,17 +240,43 @@ namespace Xunji.ProductNative
                 page.Text(mount,"Date",new JournalBox(16,158,cw-32,42),Date(period),24,chosen?Cinnabar:InkSoft,false,TextAnchor.MiddleLeft);
                 string title=Episode(shown);
                 page.Text(mount,"Title",new JournalBox(16,194,cw-32,64),title,title.Length>10?25:30,Ink,true,TextAnchor.MiddleLeft);
-                b.targetGraphic=Block(b.transform,"Focus",new JournalBox(0,303,cw,7),Color.white).GetComponent<Image>();
+                if(chosen)Block(b.transform,"Current",new JournalBox(0,303,cw,7),Cinnabar);
+                // 朱线认展开的段落，左上墨签只跟随手柄、键盘和鼠标。
+                var mark=Block(b.transform,"Focus",new JournalBox(0,42,7,42),Color.white).GetComponent<Image>();
+                b.targetGraphic=mark;
                 var colors=b.colors;
                 // 朱线只认下方展开的那一段。移鼠与方向键探看别处时分别用淡墨、浓墨。
-                colors.normalColor=chosen?Cinnabar:Color.clear;
-                colors.highlightedColor=chosen?Cinnabar:InkSoft;
-                colors.selectedColor=colors.pressedColor=chosen?Cinnabar:Ink;
+                colors.normalColor=Color.clear;
+                colors.highlightedColor=InkSoft;
+                colors.selectedColor=colors.pressedColor=Ink;
                 colors.fadeDuration=0;
                 b.colors=colors;
             }
-            private void Choose(int slot,int branch,bool align)
+            // 只给明点的后续留书签。手动换线就从新位置开始，滚动或移焦不入栈。
+            internal bool TryBack()
             {
+                while(previous!=null)
+                {
+                    var origin=previous;
+                    previous=origin.Previous;
+                    int slot=Array.FindIndex(periods,t=>t.Nodes.Any(n=>n.Mission==origin.Mission));
+                    if(slot<0)continue;
+                    int branch=Array.FindIndex(periods[slot].Nodes.ToArray(),n=>n.Mission==origin.Mission);
+                    rail.content.anchoredPosition=new Vector2(origin.Scroll,0);
+                    Choose(slot,branch,false,previous);
+                    var link=article.GetComponentsInChildren<Button>().FirstOrDefault(b=>b.name==origin.Focus);
+                    if(link!=null && link.IsInteractable())page.inputSystem.SetSelectedGameObject(link.gameObject);
+                    return true;
+                }
+                return false;
+            }
+
+            private void Choose(int slot,int branch,bool align,BookPlace trail=null)
+            {
+                if(slot<0 || slot>=periods.Length)return;
+                if(slot==index && branch==part && !align){Reveal(index,false);return;}
+                previous=trail;
+                JournalTypography.Set(Caption(back),previous==null?"返回":"返回上段");
                 int old=index;
                 index=slot;part=branch;year=periods[index].Year;
                 Reveal(index,align);
@@ -308,7 +355,7 @@ namespace Xunji.ProductNative
                     page.Text(article,name,new JournalBox(dx+20,linksTop,170,50),label,31,Ink,true,TextAnchor.MiddleLeft);
                     Block(article,name+"Rule",new JournalBox(dx+label.Length*32+38,linksTop+26,length-label.Length*32-62,2),Faint);
                 }
-                Heading("From",x,starts.Count>1?"选择前情":"剧情起点",w);
+                Heading("From",x,node.Routes.Count==0?"由前段起":starts.Count>1?"选择前情":"剧情起点",w);
                 var body=page.widgets.Scroll(article,"ChronicleRoutes",new JournalBox(x,linksTop+62,w,space-62),space-62);
                 float pos=0;
                 foreach(var route in starts)
@@ -336,7 +383,11 @@ namespace Xunji.ProductNative
                         int sub=Array.IndexOf(periods[slot].Nodes.ToArray(),child);
                         int stamp=page.shelfGeneration;
                         var b=page.TextAction(tree,"Following_"+child.Mission,ref y,Episode(child),()=>page.Guard(()=>
-                        {if(Active(stamp) && generation==articleStamp)Choose(slot,sub,false);}),trailingSpace:54,inset:38);
+                        {
+                            if(!Active(stamp) || generation!=articleStamp)return;
+                            Choose(slot,sub,false,new BookPlace {Mission=node.Mission,Focus="Following_"+child.Mission,
+                                Scroll=rail.content.anchoredPosition.x,Previous=previous});
+                        }),trailingSpace:54,inset:38);
                         b.gameObject.AddComponent<JournalIndexRow>().Key=b.name;
                         Row(b);
                         float mid=((RectTransform)b.transform).rect.height/2;
@@ -426,6 +477,9 @@ namespace Xunji.ProductNative
             private void DrawPeople()
             {
                 var roster=story.PortraitRoster(Model);
+                if(roster.Length==0)return;
+                // 从卷首来就沿用选中的人，从详情回来则优先用原书签。
+                person=StoryJournal.RosterSelection(roster,person);
                 float each=width/roster.Length,x=left;
                 Button focus=null;
                 foreach(var who in roster)

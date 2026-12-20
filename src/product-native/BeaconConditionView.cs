@@ -69,7 +69,7 @@ namespace Xunji.ProductNative
                 string when=BeaconDetailText.Timing(detail.TimingNote);
                 if(note.Length==0 && when.Length==0)continue;
                 any=true;
-                TextAction(content,"ConditionDetail",ref y,detail.Title+"　→",()=>Guard(()=>
+                TextAction(content,"ConditionDetail",ref y,model.DetailTitle(detail)+"　→",()=>Guard(()=>
                 {
                     if(token!=detailGeneration || !model.ConditionsOpen || model.RouteMode ||
                        !model.PrimaryDetails.Contains(detail))return;

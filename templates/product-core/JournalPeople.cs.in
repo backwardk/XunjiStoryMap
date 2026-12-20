@@ -89,6 +89,24 @@ namespace Xunji.Product
                 .OrderByDescending(Count).ToArray();
         }
 
+        // 仅从可见名册恢复焦点，不能因缺少见闻资料选择隐藏人物。
+        public static string RosterSelection(RomanceCharacter[] roster,string preferred)
+            =>roster.FirstOrDefault(p=>p.Id==preferred)?.Id??roster.FirstOrDefault()?.Id;
+
+        public static int PortraitSlots(int screenWidth,float inner,float canvasWidth)
+        {
+            float pixels=canvasWidth>0 && inner>0?screenWidth*(inner/canvasWidth):0;
+            return pixels>=1480?7:pixels>=1100?6:5;
+        }
+
+        // 只标记当前册页可公开的人物关联，绝不根据立绘、全文或剧情结果推断。
+        public static bool PortraitLink(BeaconBrowserModel page,string person,string chapter)
+        {
+            if(page==null || page.Closed || page.Draft!=null || string.IsNullOrEmpty(person) || string.IsNullOrEmpty(chapter))return false;
+            return page.Catalog.Romance.ForEvent(chapter,person).Any(l=>l.CanShowName(page.ShowSpoilers)) ||
+                page.ReadingsFor(person).Any(r=>r.EventId==chapter);
+        }
+
         public IReadOnlyList<JournalPath> ScenePaths(JournalMention mention)=>
             mention==null?Array.Empty<JournalPath>():CharacterPaths(mention.Page,mention);
 

@@ -77,15 +77,28 @@ namespace Xunji.StoryMap
             ExecutionOwnerGuard.Require();
             catalog=BeaconCatalog.Read(CatalogBytes());
             var connection=NativeExecutionConnection.AttachTested(catalog,log,versionOpen);
-            connection.ExternalLoadStarting=NativeMenuSnapshot.WorldChanging;
-            var assist=BattleAssist.Install(versionOpen,log);
-            if(assist!=null)
+            // 初始化尚未返回时，宿主还拿不到桥。后续步骤失败，在这里撤回已安装的监听。
+            BattleAssist assist=null;
+            try
             {
-                connection.StoryHandedOff=assist.Arm;
-                connection.StoryStarted=assist.ObserveScript;
-                connection.ExternalLoadStarting+=assist.Clear;
+                connection.ExternalLoadStarting=NativeMenuSnapshot.WorldChanging;
+                assist=BattleAssist.Install(versionOpen,log);
+                if(assist!=null)
+                {
+                    connection.StoryHandedOff=assist.Arm;
+                    connection.StoryStarted=assist.ObserveScript;
+                    connection.ExternalLoadStarting+=assist.Clear;
+                }
+                return new Bridge(connection,assist);
             }
-            return new Bridge(connection,assist);
+            catch
+            {
+                try{connection.Dispose();}
+                catch(Exception error){log?.Invoke("接入失败后执行监听未清理："+error.Message);}
+                try{assist?.Release();}
+                catch(Exception error){log?.Invoke("接入失败后战斗监听未清理："+error.Message);}
+                throw;
+            }
         }
         public NativeMenuExecutionAdapter CreateAdapter(IHostBridge bridge)=>new NativeMenuExecutionAdapter(((Bridge)bridge).Connection,catalog);
         public IHostMenu CreateMenu(NativeMenuExecutionAdapter adapter)
@@ -134,7 +147,11 @@ namespace Xunji.StoryMap
             var entry=enabledSetting;Func<bool> open=()=>entry.Value && VersionGate.Check(build,version,true)==null;
             var lifecycle=new ExecutionHostLifecycle<NativeMenuExecutionAdapter>(new StoryMapFactory(report,open),report);
             HostPhase last=HostPhase.Off;
-            schedule=new ExecutionSchedule(open,wanted=>{lifecycle.Tick(wanted);if(lifecycle.Phase!=last){debug("阶段 "+last+" → "+lifecycle.Phase);last=lifecycle.Phase;}},
+            schedule=new ExecutionSchedule(open,wanted=>{lifecycle.Tick(wanted);if(lifecycle.Phase!=last){debug("阶段 "+last+" → "+lifecycle.Phase);last=lifecycle.Phase;
+                // 仅在真正接入时记录版本、模块与时间，供本机按需核对；没有路径或存档字段。
+                if(last==HostPhase.Running)logger.LogInfo("XUNJI_HOST_READY build="+build+
+                    " module="+typeof(StoryMapPlugin).Module.ModuleVersionId.ToString("N")+" utc="+DateTime.UtcNow.Ticks);
+            }},
                 lifecycle.Stop,()=>ExecutionDrainOwner.Active,ExecutionDrainOwner.Adopt,report);
             ExecutionDispatcher.Create(schedule,debug);
             // 隔离安装失败时 Unity 会在帧末退出，期间也不能启动自动操作。

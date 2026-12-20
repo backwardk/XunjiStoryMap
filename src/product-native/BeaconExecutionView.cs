@@ -52,7 +52,7 @@ namespace Xunji.ProductNative
                 }
                 // 标题页已经列明所需存档。省去笼统的读档提示，保留运行、过期和错误信息。
                 if(!state.Active && message=="沿用本局人物，须先读档进入自由行动。")
-                    message=inlineRoleIssue==null?"沿用本局，须先读档至自由行动。":"";
+                    message=inlineRoleIssue==null && !EmptyLibrary?"沿用本局，须先读档至自由行动。":"";
                 else if(!state.Active && inlineRoleIssue!=null && message==inlineRoleIssue)message="";
                 Notice(message);
             }
@@ -61,7 +61,7 @@ namespace Xunji.ProductNative
         {
             var route=model.RouteMode?model.SelectedRoute:null;var id=model.SelectedId;var title=route?.Title??model.Selected?.Title;
             if(model.StudyRequest || model.FarewellDetail!=null || model.LinanDetail!=null || model.SeekingZhuLastStand || model.SeekingYeAid)
-                title=model.RouteDestination.Title;
+                title=model.DetailTitle(model.RouteDestination);
             if(model.SelectedBranchContext!=null)title=model.SelectedBranchContext.EntryTitle;
             var state=executionState(id);
             var target=DeparturePanel.Target(model);

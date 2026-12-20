@@ -2,13 +2,13 @@
 
 带着这一局养成的赵活，回到想再走一遍的江湖旧事。按年月翻年卷，或从人物画像找到她的故事。到了岔路，选项、掷骰和交手都由你自己来。
 
-**[下载 R473 试玩版](https://github.com/backwardk/XunjiStoryMap/releases/download/v0.4.0-r473/XunjiStoryMap-R473-Build27412509.zip)**　·　[版本说明与校验](https://github.com/backwardk/XunjiStoryMap/releases/tag/v0.4.0-r473)　·　[安装与卸载](安装与卸载说明.md)　·　[试玩指引](试玩指引.md)　·　[已知问题](已知问题.md)
+**[下载 R485 试玩版](https://github.com/backwardk/XunjiStoryMap/releases/download/v0.4.0-r485/XunjiStoryMap-R485-Build27412509.zip)**　·　[版本说明与校验](https://github.com/backwardk/XunjiStoryMap/releases/tag/v0.4.0-r485)　·　[安装与卸载](安装与卸载说明.md)　·　[试玩指引](试玩指引.md)　·　[已知问题](已知问题.md)
 
 > 仅适用于 Windows 64 位 Steam《活侠传》**Build 27412509**（`release_1.0.6001.5`）。请先备份存档。动身前另存一格，「继续游戏」会接上新剧情。
 
 ### 安装与开关
 
-下载上面的**玩家 ZIP**，完整解压后双击 **寻迹江湖.cmd**（需要 [PowerShell 7](https://github.com/PowerShell/PowerShell/releases/latest)）。检查 Steam 游戏目录，点「安装 / 更新」。退出游戏后，可在同一窗口开启、关闭或卸载。保留解压目录和备份。绿色 Code 按钮下载的是开发源码。
+下载上面的**玩家 ZIP**，完整解压后双击 **寻迹江湖.cmd**（需要 [PowerShell 7](https://github.com/PowerShell/PowerShell/releases/latest)）。检查 Steam 游戏目录，点「安装 / 更新」。退出游戏后，可在同一窗口开启、关闭或卸载。点「检查安装」可分别查看插件、开关和最近的加载记录。保留解压目录和备份。绿色 Code 按钮下载的是开发源码。
 
 若 Steam 可以启动游戏，标题却没出现入口，新安装器会检查旧版加载器。仅在确认后切换已识别的旧入口，卸载时还原。详见[安装说明](安装与卸载说明.md)。
 
@@ -16,9 +16,9 @@
 
 ### 卷首 · 从九个人的画像翻起
 
-点画像看她的故事。滚轮、横条和箭头都能翻页，键盘或手柄移到哪一位，姓名两边就会亮起朱色记号。
+每屏显示五至七人，点画像看她的故事。滚轮、横条和箭头都能翻页，键盘或手柄移到哪一位，姓名两边就会亮起朱色记号。
 
-![卷首人物与因缘，魏菊和上官萤标有见闻](docs/screenshots/overview.png)
+![卷首横卷，九人可左右翻看](docs/screenshots/overview.png)
 
 ### 年卷 · 按年月找剧情
 
@@ -47,7 +47,13 @@
 
 </details>
 
-以上均取自 Build 27412509 上的 R473 隔离实机，弹窗只截取窗口本身。
+卷首、龙湘人物页和空档示例来自 R485 的游戏内相机。其余为同一 Build 的 R473 实机示意，个别按钮和短题以当前版本为准。
+
+### 没有存档时
+
+在年卷选好起点，点「新建人物」。留空沿用初值，核对空槽再启程。已有进度时，也可以直接读取原版存档。
+
+![无存档时的年卷起点](docs/screenshots/empty-route.png)
 
 ## 从哪里动身
 
@@ -72,6 +78,8 @@
 | [lom_modkit](https://github.com/mohui666/lom_modkit) | mohui666 | 保存点与实际存档槽位的对应 |
 
 上述五个模组无需另装。具体参考版本、代码位置及加载器许可见[参考与致谢](参考与致谢.md)。
+
+本版还参考了 [BepInEx.ConfigurationManager](https://github.com/BepInEx/BepInEx.ConfigurationManager) 的配置管理和 [UnityExplorer](https://github.com/sinai-dev/UnityExplorer) 的界面输入处理。仅参考交互与设计方法。
 
 ## 反馈与协作
 

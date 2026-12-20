@@ -69,11 +69,11 @@ namespace Xunji.ProductNative
             uvRect = new Rect(bounds.x, 1f - bounds.yMax, bounds.width, bounds.height);
             float ratio = normal.width * bounds.width / (normal.height * bounds.height);
             // 墨卷设计稿按去除透明留白后的立绘定尺寸。事件图高 330，人物高 300/250，向下出画 40。
-            // 人物小卡图高 180，立绘高 330，头顶距上缘 6。
-            float artHeight = height * (card ? 330f / 180f : (front ? 300f : 250f) / 330f);
+            // 横卷小像给发髻留出纸边，独立于大图的站位。
+            float artHeight = height * (card ? 1.70f : (front ? 300f : 250f) / 330f);
             if (!card) artHeight = Mathf.Min(artHeight, width * .98f / ratio);
             float artWidth = artHeight * ratio;
-            float top = card ? height * 6f / 180f : height * (1f + 40f / 330f) - artHeight;
+            float top = card ? height * .078f : height * (1f + 40f / 330f) - artHeight;
             rectTransform.sizeDelta = new Vector2(artWidth, artHeight);
             rectTransform.anchoredPosition = new Vector2((width - artWidth) / 2f, -top);
             // S0017_03：龙湘从右侧原地淡入一秒，后续表情交给剧情对白。

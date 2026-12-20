@@ -169,7 +169,7 @@ namespace Xunji.ProductNative
             {
                 var button=widgets.Button(body,name,box,label,()=>Guard(()=>{if(Valid())click();}));
                 DeparturePanel.Align((RectTransform)button.transform);
-                bool main=name=="PersonLoad" || name=="PersonStart" && model.AllowedEntryMode!=EntryMode.NewRole;
+                bool main=name=="PersonLoad" || name=="PersonStart" && (EmptyLibrary || model.AllowedEntryMode!=EntryMode.NewRole);
                 JournalActionInk.Leaf(button,main,!main);
                 return button;
             }
@@ -201,7 +201,7 @@ namespace Xunji.ProductNative
                 return;
             }
             var paths=book.ScenePaths(here);
-            bool title=here.Reading==null && model.AllowedEntryMode==EntryMode.NewRole && OpenTitleSlots!=null;
+            bool title=here.Reading==null && model.AllowedEntryMode==EntryMode.NewRole && (EmptyLibrary || OpenTitleSlots!=null);
             bool single=title && paths.Count==1;
             float area=single || paths.Count==0 && here.Reading==null?pictureHeight-76:pictureHeight-Math.Min(2,paths.Count)*82;
             var info=widgets.Scroll(body,"PersonInfo",new JournalBox(rx,top,rw,area),area);
@@ -212,12 +212,14 @@ namespace Xunji.ProductNative
             if(detail.Id=="marriage-guests")when="三年五月上旬";
             widgets.Paragraph(info,ref offset,"When",when,26);
             info.Find("When").GetComponent<Graphic>().color=Cinnabar;
-            widgets.Paragraph(info,ref offset,"SceneTitle",here.Reading?.Title??detail.Title,36,true);
+            widgets.Paragraph(info,ref offset,"SceneTitle",here.Reading?.Title??detail.DisplayTitle(here.Matches(JournalFilter.Experienced)),36,true);
             var note=BeaconDetailText.CurrentNote(detail,false,Lodging,Farewell,Visit,CampusForge,Journey);
             if(detail.Id=="marriage-talk")note="代掌门提起小师妹的亲事。话到嘴边，说不说？";
             if(detail.Id=="marriage-guests")note="各派陆续登门，都是为小师妹的亲事而来。";
-            if(here.Reading!=null)note=actor.Name+"见闻  ·  "+detail.Title;
+            if(here.Reading!=null)note=actor.Name+"见闻  ·  "+item.BrowseTitle;
             if(!string.IsNullOrEmpty(note))widgets.Paragraph(info,ref offset,"Note",note,25);
+            if(here.Reading==null && item.Location!=JournalLocation.None)
+                widgets.Paragraph(info,ref offset,"LocalCondition","亲往"+item.DeparturePlace,26,true);
             if(single)
             {
                 var start=paths[0].Title;
@@ -229,27 +231,25 @@ namespace Xunji.ProductNative
             offset=Math.Max(0,offset-16);
             Fit(info,area,offset);
             if(offset>area)info.gameObject.AddComponent<BookScroll>().Bind(info,area);
-            if(title)ActionKey("PersonLoad",new JournalBox(w-286,h-68,286,68),"读取存档  →",OpenTitleSlots);
+            if(title && !EmptyLibrary)ActionKey("PersonLoad",new JournalBox(w-286,h-68,286,68),"读取存档  →",OpenTitleSlots);
             for(int i=0;i<paths.Count;i++)
             {
                 var path=paths[i];
-                var via=model.Routes?.Find(path.Id,model.Catalog.Build);
-                string label=path.Title;
-                if(label.StartsWith(chapter.Title+" · ",StringComparison.Ordinal))label=label.Substring(chapter.Title.Length+3);
-                if(via!=null && paths.Count(p=>p.Title==path.Title)>1)label+=" · "+model.Routes.ViaCaption(via);
+                var label=path.Caption(model,paths,true);
                 if(single)
                 {
-                    ActionKey("PersonStart",new JournalBox(w-520,h-68,208,68),"新建人物",()=>EnterPersonScene(leaf,path));
+                    ActionKey("PersonStart",new JournalBox(EmptyLibrary?w-286:w-520,h-68,EmptyLibrary?286:208,68),"新建人物",()=>EnterPersonScene(leaf,path));
                     continue;
                 }
-                string caption=title?"新建人物，从「"+label+"」起":"从「"+label+"」起  →";
+                string caption=title?"新建人物，"+label:label+"  →";
                 var go=ActionKey("PersonStart",new JournalBox(rx,top+area+i*82+6,rw,76),caption,()=>EnterPersonScene(leaf,path));
                 ((Text)Caption(go)).fontSize=Math.Min(30,Math.Max(23,(int)((rw-24)/caption.Length)));
             }
             if(paths.Count==0 && here.Reading==null)
-                ActionKey("PersonChapter",new JournalBox(rx,top+pictureHeight-76,rw,76),"查看本篇来路  →",()=>EnterPersonScene(leaf,null));
-            if(lines.Length>0 || detail.OptionParagraphs.Count>0)
-                ActionKey("PersonText",here.Reading!=null?new JournalBox(w-312,h-68,312,68):single?new JournalBox(rx,top+area+6,284,66):new JournalBox(w-300-(title?314:0),h-68,300,68),"看原文（剧透）",()=>
+                ActionKey("PersonChapter",new JournalBox(rx,top+pictureHeight-76,rw,76),item.Location==JournalLocation.None?"查看本篇来路  →":"查看本篇前情  →",()=>EnterPersonScene(leaf,null));
+            bool textAvailable=lines.Length>0 || detail.OptionParagraphs.Count>0;
+            if(textAvailable || here.Reading==null && !here.Matches(JournalFilter.Experienced) && detail.DisplayTitle(false)!=detail.Title)
+                ActionKey("PersonText",here.Reading!=null?new JournalBox(w-312,h-68,312,68):single?new JournalBox(rx,top+area+6,284,66):new JournalBox(w-300-(title?314:0),h-68,300,68),textAvailable?"看原文（剧透）":"看原题（剧透）",()=>
                 {
                     leaf.Reading=true;
                     DrawDetails();

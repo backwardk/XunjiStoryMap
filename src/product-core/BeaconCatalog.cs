@@ -36,7 +36,7 @@ namespace Xunji.Product
                 AssemblyMvids=new ReadOnlyDictionary<string,string>(new Dictionary<string,string>(packet.AssemblyMvids,StringComparer.Ordinal))};
         }
         public BeaconEvent[] Filter(string query="",int year=0,bool criticalOnly=false)=>Filter(query,year,criticalOnly,"");
-        internal BeaconEvent[] Filter(string query,int year,bool criticalOnly,string characterId)
+        internal BeaconEvent[] Filter(string query,int year,bool criticalOnly,string characterId,Func<BeaconDetail,string> title=null)
         {
             var terms=QueryTerms(query);
             return Events.Where(e=>(year==0 || e.Years.Contains(year)) && (!criticalOnly || e.Importance!="normal"))
@@ -44,12 +44,12 @@ namespace Xunji.Product
                     if(terms.Length==0)return true;
                     string chapter=e.Title+" "+e.Place+" "+e.Summary;
                     if(terms.All(t=>ContainsTerm(chapter,t) || Romance.ForEvent(e.Id).Any(l=>l.Character.Matches(t) && l.CanShowName(l.Character.Id==characterId))))return true;
-                    return MatchingDetails(e,terms,characterId).Any();
+                    return MatchingDetails(e,terms,characterId,title).Any();
                 }).ToArray();
         }
         private static string DetailText(BeaconDetail detail)=>detail.Title+" "+detail.PlayerNote+JianglingJourney.SearchWords(detail);
         private static bool ContainsTerm(string text,string term)=>text.IndexOf(term,StringComparison.OrdinalIgnoreCase)>=0;
-        internal BeaconDetail[] FindDetails(BeaconEvent entry,string query,string characterId)
+        internal BeaconDetail[] FindDetails(BeaconEvent entry,string query,string characterId,Func<BeaconDetail,string> title=null)
         {
             var terms=QueryTerms(query);
             if(terms.Length==0)return Array.Empty<BeaconDetail>();
@@ -58,14 +58,16 @@ namespace Xunji.Product
             // 只搜篇名、篇章地点或人物时，保留整篇；细目结果必须同时符合其余关键词。
             if(terms.All(t=>ContainsTerm(heading,t) || links.Any(l=>l.Character.Matches(t))))
                 return Array.Empty<BeaconDetail>();
-            return MatchingDetails(entry,terms,characterId).ToArray();
+            return MatchingDetails(entry,terms,characterId,title).ToArray();
         }
-        private IEnumerable<BeaconDetail> MatchingDetails(BeaconEvent entry,string[] terms,string characterId)
+        private IEnumerable<BeaconDetail> MatchingDetails(BeaconEvent entry,string[] terms,string characterId,Func<BeaconDetail,string> title)
         {
             string heading=entry.Title+" "+entry.Place;
             var links=Romance.ForEvent(entry.Id);
             return entry.Details.Where(d=>{
-                string text=DetailText(d);
+                var label=title?.Invoke(d)??d.DisplayTitle(false);
+                // 未揭示的片段只搜可见题名，不能从旧题和完整攻略文字猜出结果。
+                string text=label==d.Title?DetailText(d):label;
                 return terms.Any(t=>ContainsTerm(text,t)) && terms.All(t=>ContainsTerm(heading,t) || ContainsTerm(text,t) ||
                     links.Any(l=>l.Character.Matches(t) && l.CanShowName(l.Character.Id==characterId,d)) ||
                     ContainsTerm(entry.Summary,t) && !links.Any(l=>l.Character.Matches(t)));
@@ -138,6 +140,38 @@ namespace Xunji.Product
     public sealed class BeaconDetail
     {
         public readonly string Id,Title,Kind,Note,PlayerNote,Script,SourceHash,TimingNote;
+
+        // 原题仍供脚本索引与原文使用。只给会透露结果的片段另拟目录短题。
+        public string DisplayTitle(bool reveal)=>reveal?Title:Id switch
+        {
+            "mei-lone-return"=>"襄阳归途",
+            "ye-qingcheng-rescue"=>"青城疗伤",
+            "zhu-family-conflict"=>"小竹家中 · 起了争执",
+            "meizhu-island-ending"=>"小梅 · 江湖之外",
+            "mei-poison-separation"=>"变故之后 · 小梅",
+            "ye-treatment-road"=>"求医之后 · 去留",
+            "ye-illness"=>"云裳病中 · 求援",
+            "ye-farewell"=>"云裳榻前",
+            "ye-sword-parry"=>"栈道交锋",
+            "ye-cliff"=>"栈道遇险",
+            "ye-valley-rescue"=>"谷底疗伤",
+            "ye-betrothal"=>"归山之后 · 云裳与家人",
+            "mei-prison-reunion"=>"崆峒再会 · 小梅",
+            "zhu-prison-reunion"=>"崆峒再会 · 小竹",
+            "mei-rescue-failure"=>"救人之际 · 危局",
+            "mei-rescue-turn"=>"救人之际 · 抉择",
+            "meizhu-vows"=>"掌派人选与去留",
+            "snow-turning-point"=>"雪山 · 师徒之间",
+            "snow-burial"=>"雪山临别",
+            "snow-home-together"=>"雪山归途",
+            "zhu-married-repair"=>"小竹相伴 · 一场误会",
+            "ye-war-fireworks"=>"唐门之战 · 烟火",
+            "ye-sword-gift"=>"外堡旧屋 · 云裳",
+            "ye-battle-ending"=>"战后 · 云裳",
+            "zhu-battle-loss"=>"与小竹并肩",
+            "meishan-verdict"=>"眉山 · 瑞笙",
+            _=>Title
+        };
         public readonly string AnchorMission,AnchorScript,AnchorScriptHash,LeadInRoute;
         public readonly string BranchLeadDetail;
         public readonly string PreparationRoute,PreparationScriptHash;

@@ -179,6 +179,19 @@ namespace Xunji.ProductNative
 
         internal static string Note(Xunji.Product.BeaconDetail detail,bool reveal)
         {
+            // 收起原文时保留出发条件，免得紧跟在短题后的提示又把结局说破。
+            if(!reveal)
+            {
+                switch(detail.Id)
+                {
+                    case "mei-lone-return":return "陪小梅走一趟襄阳，等小卉问起归期。";
+                    case "ye-cliff":return "心上人若是云裳，试试「@@LOM:O_S0208_01_01_002:1fedc8926ebd81f1bce8e2d0af3c4a57bd1d0583b13d9296ea021098b1b66845@@」。";
+                    case "ye-battle-ending":return "须先与云裳结缘。两盟交战时，连过两阵。";
+                    case "snow-turning-point":return "上山不妨带壶酒。";
+                    case "ye-sword-gift":return "云裳捎过话，四年二月下旬从大门往外堡去。须已学点破云关，尚未学同舟剑法。";
+                    case "meishan-verdict":return "赴眉山之约，先与瑞笙分个高下。";
+                }
+            }
             var value=detail.PlayerNote;
             if(detail.Id=="mei-xiangyang" && detail.Script=="S2321_01")
                 return reveal?"处世未满四十，或心上人是小梅且下崆峒前见过她，打拳才会出院。若能「@@LOM:O_3_8_2_005:f290f4167ef2612bfa0ba1cd03765f4c21702b2b2812837bce3fbc5ed66753d8@@」，别急着回房。":
@@ -199,8 +212,6 @@ namespace Xunji.ProductNative
                     "到夺魄门看稻草人。要拜师，得先设法进林子。";
             if(detail.Id=="ye-sword-parry" && detail.Script=="S0208_02_03")
                 return reveal?"栈道上与@@LOM:O_S0208_04_Break_01_003:05a273705217dcde267a0e25a7278089d455b3db83a4e229d7ed43a8f9e909ef@@交手，骰得「@@LOM:O_S0208_02_03_002:c8badaf0ec478071b374cbce5e1600d193888fb651c4493a236f917295841780@@」，云裳才会出剑。":"栈道上，云裳见兄长落了下风。";
-            if(detail.Id=="ye-cliff" && detail.Script=="S0208_03" && !reveal)
-                return "落到谷底，云裳有话问你。";
             if(detail.Id=="ye-valley-sword" && detail.Script=="S0208_04_break_start_01")
                 return reveal?"栈道上须见过云裳出剑。先问「@@LOM:O_S0208_04_Break_01_001:d98d7a00ee43211c6c1e51b342e6986943d7c756d728ccddb19a483a65382447@@」，再聊两回「@@LOM:O_S0208_04_Break_01_008:857786e59c32549ef41e7886f5cae660c9c37d2bcef1adcbf339caf85bcb181b@@」。问过「九泉丹」，便能请教她的武功。":
                     "云裳这一身武功，是跟谁学的？";

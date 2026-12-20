@@ -1,6 +1,6 @@
 #requires -Version 7
 [CmdletBinding()]
-param([string]$GameDir,[ValidateSet('Window','Status','Enable','Disable')][string]$Action='Window',[switch]$InspectWindow)
+param([string]$GameDir,[ValidateSet('Window','Status','Enable','Disable','Check')][string]$Action='Window',[switch]$InspectWindow)
 $ErrorActionPreference='Stop'
 function Find-SteamMortal {
  $dir=(Get-ItemProperty -LiteralPath 'HKCU:\Software\Valve\Steam' -ErrorAction SilentlyContinue).SteamPath
@@ -68,7 +68,96 @@ function Set-ModSwitch([string]$dir,[string]$mode){
   return $status
  }finally{if($owns){$lock.ReleaseMutex()};$lock.Dispose()}
 }
+function Get-StoryMapCheck([string]$dir) {
+ # 只读白名单文件，只返回定长标识和预定义状态。原始日志与路径不进入反馈文本。
+ $r=[ordered]@{Build='未核实';Expected='未核实';Plugin='未安装';Switch='无配置';Loader='缺少入口';Runtime='无匹配记录';Advice='请核对游戏目录。'}
+ try {
+  $pkg=Get-Content -LiteralPath (Join-Path $PSScriptRoot 'package.json') -Raw -Encoding utf8 | ConvertFrom-Json
+  if($pkg.gameBuild -match '^([0-9]+)/'){$r.Expected=$Matches[1]}
+  $game=Get-Item -LiteralPath $dir
+  if(!$game.PSIsContainer -or !(Test-Path -LiteralPath (Join-Path $game.FullName 'Mortal.exe') -PathType Leaf)){return [pscustomobject]$r}
+  $dir=$game.FullName
+  if($game.Parent.Name -eq 'common' -and $game.Parent.Parent.Name -eq 'steamapps'){
+   $acf=Join-Path $game.Parent.Parent.FullName 'appmanifest_1859910.acf'
+   if(Test-Path -LiteralPath $acf -PathType Leaf){
+    $raw=[IO.File]::ReadAllText($acf)
+    $fields=@{}
+    foreach($name in 'appid','installdir','buildid','StateFlags','TargetBuildID'){
+     $found=[regex]::Matches($raw,'(?im)^[ \t]*"'+$name+'"[ \t]+"([^"\r\n]+)"[ \t]*\r?$')
+     if($found.Count -eq 1){$fields[$name]=$found[0].Groups[1].Value}
+     elseif($found.Count -gt 1){$fields[$name]='?'}
+    }
+    if($fields.appid -eq '1859910' -and $fields.installdir -eq $game.Name -and $fields.buildid -match '^[0-9]{1,12}$'){
+     $r.Build=$fields.buildid
+     if($fields.StateFlags -ne '4' -or ($fields.TargetBuildID -and $fields.TargetBuildID -notin '0',$r.Build)){$r.Build='更新中'}
+    }
+   }
+  }
+  $proxy=Join-Path $dir 'winhttp.dll'
+  $old=Test-Path -LiteralPath (Join-Path $dir 'version.dll') -PathType Leaf
+  if(Test-Path -LiteralPath $proxy -PathType Leaf){
+   $approved=@($pkg.files|Where-Object {$_.path.Replace('\','/') -eq 'loader/winhttp.dll'})
+   $r.Loader=if($old){'双入口冲突'}elseif($approved.Count -ne 1 -or (Get-FileHash -LiteralPath $proxy).Hash -ne $approved[0].sha256){'入口版本不同'}
+    elseif(!(Test-Path -LiteralPath (Join-Path $dir 'doorstop_config.ini') -PathType Leaf) -or !(Test-Path -LiteralPath (Join-Path $dir 'BepInEx/core/BepInEx.dll') -PathType Leaf)){'加载器不完整'}else{'winhttp.dll 与包匹配'}
+  }elseif($old){$r.Loader='旧入口 version.dll'}
+  $cfg=Join-Path $dir 'BepInEx/config/local.mortal.storymap.xunji.cfg'
+  if(Test-Path -LiteralPath $cfg -PathType Leaf){
+   try{$r.Switch=if((Read-ModSwitch $cfg).Value -eq 'true'){'已开启'}else{'已关闭'}}catch{$r.Switch='配置异常'}
+  }
+  $dll=Join-Path $dir 'BepInEx/plugins/XunjiStoryMap/Xunji.StoryMap.dll'
+  $same=$false
+  if(Test-Path -LiteralPath $dll -PathType Leaf){
+   $hash=(Get-FileHash -LiteralPath $dll -Algorithm SHA256).Hash
+   $same=$hash -eq $pkg.dllSha256
+   $r.Plugin=$hash.Substring(0,8)+$(if($same){' · 与本包相同'}else{' · 与本包不同'})
+  }
+  $log=Join-Path $dir 'BepInEx/LogOutput.log'
+  if($same -and $r.Build -eq $r.Expected -and $r.Build -match '^\d+$' -and (Test-Path -LiteralPath $log -PathType Leaf)){
+   $stream=[IO.File]::OpenRead($dll)
+   try{
+    $pe=[Reflection.PortableExecutable.PEReader]::new($stream)
+    try{
+     $meta=[Reflection.Metadata.PEReaderExtensions]::GetMetadataReader($pe)
+     $module=$meta.GetGuid($meta.GetModuleDefinition().Mvid).ToString('N')
+    }finally{$pe.Dispose()}
+   }finally{$stream.Dispose()}
+   $handle=[IO.File]::Open($log,'Open','Read','ReadWrite, Delete')
+   try{
+    $handle.Position=[Math]::Max([long]0,$handle.Length-2097152)
+    $reader=[IO.StreamReader]::new($handle)
+    try{$tail=$reader.ReadToEnd()}finally{$reader.Dispose()}
+   }finally{$handle.Dispose()}
+   $entries=[regex]::Matches($tail,'(?m)XUNJI_HOST_READY build=(\d+) module=([a-f0-9]{32}) utc=(\d{18})\s*$')
+   if($entries.Count){
+    $entry=$entries[$entries.Count-1].Groups
+    $at=[datetime]::new([long]$entry[3].Value,[DateTimeKind]::Utc)
+    if($entry[1].Value -eq $r.Build -and $entry[2].Value -eq $module -and $at -le [datetime]::UtcNow -and
+       $at -ge (Get-Item -LiteralPath $dll).LastWriteTimeUtc -and $at -le (Get-Item -LiteralPath $log).LastWriteTimeUtc.AddSeconds(1)){
+     $r.Runtime='最近一次匹配 '+$at.ToLocalTime().ToString('yyyy-MM-dd HH:mm')
+     foreach($app in Get-Process -Name Mortal -ErrorAction SilentlyContinue){
+      if($app.Path -eq (Join-Path $dir 'Mortal.exe') -and $app.StartTime.ToUniversalTime() -le $at){$r.Runtime='本次启动有接入记录'}
+     }
+    }
+   }
+  }
+  $r.Advice=if($r.Build -eq '未核实'){'请选 Steam 库中含 Mortal.exe 的游戏目录。'}
+   elseif($r.Build -eq '更新中'){'请等待 Steam 完成更新。'}
+   elseif($r.Build -ne $r.Expected){'请换用与游戏 Build 匹配的包。'}
+   elseif($r.Plugin -eq '未安装'){'请先安装寻迹江湖。'}
+   elseif(!$same){'请用对应版本的安装包核对。'}
+   elseif($r.Switch -eq '已关闭'){'需要使用时，退出游戏后点「开启」。'}
+   elseif($r.Switch -ne '已开启'){'请核对本模组的配置。'}
+   elseif($r.Loader -ne 'winhttp.dll 与包匹配'){'请核对共用加载器，勿直接覆盖。'}
+   elseif($r.Runtime -eq '本次启动有接入记录'){'可在标题或系统菜单查看入口。'}
+   else{'下次启动时请看标题入口。旧记录不能证明本次载入。'}
+ }catch{$r.Advice='部分文件无法核对，请检查目录、安装包和日志。'}
+ return [pscustomobject]$r
+}
+function Format-StoryMapCheck($r){
+ @("游戏 Build $($r.Build)　　本包 $($r.Expected)","插件 $($r.Plugin)　　配置 $($r.Switch)","加载入口　$($r.Loader)","运行记录　$($r.Runtime)",$r.Advice) -join [Environment]::NewLine
+}
 if(!$GameDir){$GameDir=Find-SteamMortal}
+if($Action -eq 'Check'){Get-StoryMapCheck $GameDir;return}
 if($Action -ne 'Window'){Set-ModSwitch $GameDir $Action;return}
 Add-Type -AssemblyName System.Windows.Forms
 [Windows.Forms.Application]::EnableVisualStyles()
@@ -79,7 +168,7 @@ $f.AutoScaleMode='Dpi'
 $f.Font=[Drawing.Font]::new('Microsoft YaHei UI',10)
 $f.FormBorderStyle='FixedDialog'
 $f.MaximizeBox=$false
-$f.ClientSize=[Drawing.Size]::new(660,342)
+$f.ClientSize=[Drawing.Size]::new(660,402)
 function New-WindowItem($kind,$text,$x,$y,$width,$height){
  $c=New-Object "System.Windows.Forms.$kind"
  $c.SetBounds($x,$y,$width,$height)
@@ -102,11 +191,29 @@ $detail.Multiline=$true
 $detail.Height=130
 $detail.ReadOnly=$true
 $detail.ScrollBars='Vertical'
-$detail.Text='退出游戏后再操作。开关在下次启动时生效，只影响寻迹江湖。安装后请保留本文件夹和备份。'
+$detail.Text='开关在下次启动时生效，只影响寻迹江湖。安装后请保留本文件夹和备份。若菜单没有入口，请点「检查安装」。'
+$check=New-WindowItem Button '检查安装' 24 332 142 44
+$copy=New-WindowItem Button '复制检查结果' 178 332 160 44
+$copy.Enabled=$false
+$hint=New-WindowItem Label '只复制版本和状态，不含路径或原始日志。' 352 344 291 52
+$check.Add_Click({
+ $detail.Text=Format-StoryMapCheck (Get-StoryMapCheck $path.Text)
+ $copy.Enabled=$true
+})
+$copy.Add_Click({
+ try{
+  $detail.Text=Format-StoryMapCheck (Get-StoryMapCheck $path.Text)
+  [Windows.Forms.Clipboard]::SetText($detail.Text)
+  $hint.Text='已复制版本与状态。'
+ }catch{$hint.Text='剪贴板忙，请稍后再试。'}
+})
 function Refresh-State {
+ $copy.Enabled=$false
+ $hint.Text='只复制版本和状态，不含路径或原始日志。'
  try{$status.Text=Set-ModSwitch $path.Text 'Status'}catch{$status.Text='请核对游戏目录或配置'}
  $on.Enabled=$status.Text.StartsWith('已关闭')
  $off.Enabled=$status.Text.StartsWith('已开启')
+ if($on.Enabled -or $off.Enabled){$status.Text='配置'+$status.Text}
 }
 function Run-Operation($op){
  try{
@@ -142,7 +249,7 @@ $select.Add_Click({
  $p.Filter='活侠传|Mortal.exe'
  try{if($p.ShowDialog($f) -eq 'OK'){$path.Text=[IO.Path]::GetDirectoryName($p.FileName)}}finally{$p.Dispose()}
 })
-$path.Add_TextChanged({Refresh-State})
+$path.Add_TextChanged({$detail.Text='目录已更改，请重新检查。';Refresh-State})
 $install.Add_Click({Run-Operation 'Install'})
 $uninstall.Add_Click({Run-Operation 'Remove'})
 $on.Add_Click({Run-Operation 'Enable'})

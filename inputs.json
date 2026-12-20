@@ -1,8 +1,8 @@
 {
  "build": "27412509",
  "release": "release_1.0.6001.5",
- "revision": 473,
- "candidate": "709DA4422B962BFCC3317F16ACEF8C436AB48C0F6CE5D8E8C43928AF19530959",
+ "revision": 485,
+ "candidate": "F996F5528D5105F6050ED0DA0E0B073DE529809B183603F5181990203DDB6E92",
  "game": {
   "Managed/Ak.Wwise.Api.WAAPI.dll": "04a1bbbcf8fd9741762a4ed6b09921a47defc263ca20b62dc14ca4e59b352fa7",
   "Managed/AK.Wwise.Unity.API.dll": "cb66a82559ceeb123cbb2caa4c3b49c89824c5daa8ec777e1e5959dbb8b85fb2",
@@ -144,14 +144,14 @@
  },
  "outputs": {
   "product-core/JianglingJourney.cs": "54c7266b9e439a8617d2a7c47501e9d39f7c13417005f770b6412a141ac820ce",
-  "product-core/JournalPeople.cs": "7791afe84203def8eb140dbda2130de6e4c7bea13de2574c1b19e4ea2eee6180",
+  "product-core/JournalPeople.cs": "760a8c1364a1b2aef734a75e7d7185c4970c2c93f4935922f3e35f048e693270",
   "product-core/KongtongVisit.cs": "aa75c8a9a1d444fa73fbc0456a169f91497ab3267aa7b56724bb7dd2594bbbef",
   "product-core/RomanceEntryContextRegistry.cs": "6cf1e9aaa9068d8fb9f769e0ffd10c1965da33fba7381694fabf69855801fa9c",
   "product-core/RouteJumpRegistry.cs": "d4b49d390f625d25cd249bd58915b2d1761a408cf47185594901befd0c294ecd",
   "product-core/ZhuLastStand.cs": "9da2c2e4822a529cc09d37cdcfefad238948c954c52be99ec71a5d40ef00bbf8",
-  "product-native/BeaconDetailText.cs": "805e31310fd7f402b34f9c907ec7cfe084b77bc55f01b463cc79e16ecc5eb67f",
+  "product-native/BeaconDetailText.cs": "96c62480a1c5f080ba30a609a068bf9b76bd847b04878a55fa3610714c3ab96f",
   "product-native/BeaconRouteChartView.cs": "ab1dce7d3c636a4dd257e351d4378a6657181935bd0c1d13818238a61e8556de",
-  "product-native/BeaconRouteView.cs": "fb44f193bf110f79978c7eb9b6474f9e4e1c27e7a4900e95f283a24fe3662f6a",
+  "product-native/BeaconRouteView.cs": "b6f06db1e1be8dbe31f263313736d6a0d38fa47c1db0e796e6931a63a3565665",
   "product-native/StorySceneIndex.cs": "fa2cbc3c9c5f886f7952b19c1c441d06147efb59a28ee6a4292a6516883f2736",
   "Xunji.MenuEntries.json": "0961000D173BE359D116D6329733429761A99E38205128BE28DA694DB4787FA2",
   "Xunji.RouteJumps.json": "69D1A40910E32818FC7D9BB19CDFC9EAA61C347CBDD65056478F60285AE72718",

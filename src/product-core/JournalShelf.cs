@@ -61,6 +61,14 @@ namespace Xunji.Product
             Page=page;
             return true;
         }
+        // 卷首只提供起始页。历年仍能接着前翻、后翻或搜别年。
+        public bool TurnToYear(int year)
+        {
+            if(Year!=0 || year<=0)return false;
+            for(int i=0;i<Chapters.Count;i++)
+                if(Chapters[i].Years[0]==year)return TurnTo(i);
+            return false;
+        }
         public bool TurnTo(int chapterIndex)
         {
             if(chapterIndex<0 || chapterIndex>=Chapters.Count)return false;

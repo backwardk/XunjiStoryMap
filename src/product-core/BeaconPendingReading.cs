@@ -32,7 +32,7 @@ namespace Xunji.Product
             var items=ReadingsFor(CharacterId);
             var terms=BeaconCatalog.QueryTerms(Query);
             return Catalog.Filter("",Year,CriticalOnly).Where(e=>items.Where(r=>r.EventId==e.Id).Any(r=>{
-                string text=e.Title+" "+e.Place+" "+r.Title+" "+e.Details.First(d=>d.Id==r.DetailId).Title;
+                string text=e.Title+" "+e.Place+" "+r.Title+" "+BrowseTitle(e.Details.First(d=>d.Id==r.DetailId));
                 return terms.All(term=>Character.Matches(term) || text.IndexOf(term,StringComparison.OrdinalIgnoreCase)>=0);
             })).ToArray();
         }

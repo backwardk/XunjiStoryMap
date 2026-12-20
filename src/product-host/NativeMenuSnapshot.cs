@@ -260,7 +260,7 @@ namespace Xunji.ProductHost
             if(script==StoryMenuPolicy.JianglingMenu)return "江陵街头";
             if(script==StoryMenuPolicy.KongtongCaveMenu)return "玄功洞";
             if(script==StoryMenuPolicy.KongtongMenu)return "崆峒日常";
-            foreach(var entry in catalog.Events)foreach(var detail in entry.Details)if(detail.Script==script)return entry.Title+" · "+detail.Title;
+            foreach(var entry in catalog.Events)foreach(var detail in entry.Details)if(detail.Script==script)return entry.Title+" · "+detail.DisplayTitle(false);
             return "剧情中";
         }
     }

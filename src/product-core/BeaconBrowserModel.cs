@@ -16,6 +16,15 @@ namespace Xunji.Product
         public RomanceCharacter Character=>RomanceMode?Catalog.Romance.Characters.FirstOrDefault(c=>c.Id==CharacterId):null;
         public bool OtherDetailsOpen {get;private set;}
         public bool ShowSpoilers {get;private set;}
+        // 只留本次开卷已见的细目 ID。局部展开不反写经历，也不令搜索结果换行。
+        private readonly HashSet<string> experienced=new HashSet<string>(StringComparer.Ordinal);
+        public void SetExperiencedDetails(IEnumerable<string> ids)
+        {
+            experienced.Clear();
+            if(ids!=null)experienced.UnionWith(ids);
+        }
+        public string BrowseTitle(BeaconDetail detail)=>detail.DisplayTitle(experienced.Contains(detail.Id));
+        public string DetailTitle(BeaconDetail detail)=>ShowSpoilers?detail.Title:BrowseTitle(detail);
         public bool ConditionsOpen {get;private set;}
         public bool Closed {get;private set;}
         public BeaconEvent Selected {get;private set;}
@@ -208,7 +217,7 @@ namespace Xunji.Product
         public BeaconBrowserModel(BeaconCatalog catalog,EntryMode? allowedEntryMode,RouteJumpRegistry routes,Func<RouteChart> chart,Func<RomanceBranchRegistry> branches,Func<PendingReadingRegistry> readings)
         {Catalog=catalog??throw new ArgumentNullException(nameof(catalog));if(allowedEntryMode.HasValue && !Enum.IsDefined(typeof(EntryMode),allowedEntryMode.Value))throw new ArgumentException("宿主入口模式无效");AllowedEntryMode=allowedEntryMode;Selected=catalog.Events[0];Routes=routes;chartSource=chart??(()=>RouteChart.Current);branchSource=branches??(()=>RomanceBranchRegistry.Current);readingSource=readings??(()=>PendingReadingRegistry.Current);}
         private bool InCategory(BeaconEvent entry)=>!RomanceMode || (Catalog.Romance.Contains(entry.Id,CharacterId) || ReadingIncludes(entry.Id)) && (SelectedBranch==null || SelectedBranch.IncludesEvent(entry.Id));
-        public BeaconEvent[] Visible=>ReadingMode?VisibleReadingEvents():RouteLookup.IncludeSideRoutes(this,Catalog.Filter(RomanceMode && SelectedBranch!=null && SelectedBranch.Title.IndexOf(Query,StringComparison.OrdinalIgnoreCase)>=0?"":Query,Year,CriticalOnly,CharacterId).Where(InCategory).ToArray());
+        public BeaconEvent[] Visible=>ReadingMode?VisibleReadingEvents():RouteLookup.IncludeSideRoutes(this,Catalog.Filter(RomanceMode && SelectedBranch!=null && SelectedBranch.Title.IndexOf(Query,StringComparison.OrdinalIgnoreCase)>=0?"":Query,Year,CriticalOnly,CharacterId,BrowseTitle).Where(InCategory).ToArray());
         public int[] Years=>ShowRouteIndex?Routes.Entries.Where(e=>!e.SideStory).Select(e=>e.Year).Distinct().OrderBy(y=>y).ToArray():
             Catalog.Events.Where(InCategory).SelectMany(e=>e.Years).Distinct().OrderBy(y=>y).ToArray();
         // 一个节点按来路有几个方案；列表按流程图顺序，每个节点只列一次，选中时默认第一条来路。
@@ -277,7 +286,7 @@ namespace Xunji.Product
             if(entry==null || Query.Length==0 || RouteMode || ReadingMode)return Array.Empty<BeaconDetail>();
             if(RomanceMode && SelectedBranch!=null && SelectedBranch.Title.IndexOf(Query,StringComparison.OrdinalIgnoreCase)>=0)
                 return Array.Empty<BeaconDetail>();
-            var hits=Catalog.FindDetails(entry,Query,CharacterId);
+            var hits=Catalog.FindDetails(entry,Query,CharacterId,BrowseTitle);
             if(SelectedBranch!=null && (RomanceMode || entry==Selected))
                 return hits.Where(d=>SelectedBranch.IncludesDetail(entry.Id,d.Id)).ToArray();
             if(!RomanceMode)return hits;

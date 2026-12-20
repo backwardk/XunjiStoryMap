@@ -123,6 +123,14 @@ namespace Xunji.ProductNative
         // 视图自己的页面提示：先记下来，执行状态刷新时按 PageNoticePolicy 决定是否保留。
         private string pageNotice,inlineRoleIssue;
         private void PageNotice(string value){pageNotice=value;Notice(value);}
+        private void ClearSearch()
+        {
+            search.SetTextWithoutNotify("");
+            ApplyFilter("",0,false);
+            var row=index.GetComponentsInChildren<Button>().FirstOrDefault(b=>b.IsInteractable() && b.GetComponent<JournalIndexRow>()!=null);
+            if(row!=null)inputSystem.SetSelectedGameObject(row.gameObject);
+            else FocusBrowser();
+        }
         private void ApplyFilter(string query,int year,bool critical)
         {if(!model.Filter(query,year,critical))return;yearPicker=false;characterPicker=false;DrawIndex();DrawDetails(focusDetailId:model.SingleSearchDetailId);RefreshToolbar();}
         private void RefreshToolbar()

@@ -267,7 +267,7 @@ namespace Xunji.ProductNative
             {
                 var visible=model.Visible;var pending=model.Character?.Pending==true;
                 JournalTypography.Set(count,PersonIndex?model.Character.Name+(model.ReadingMode?" · 见闻":" · 因缘"):model.ReadingMode?visible.Length+"个相关事件":pending?"此线尚待收录":visible.Length+(model.RomanceMode?"段相关故事":"个大事件"));
-                if(visible.Length==0)widgets.Paragraph(content,ref y,"Empty",pending?"尚未收录":"未寻得相应篇章",24);
+                if(visible.Length==0 && pending)widgets.Paragraph(content,ref y,"Empty","尚未收录",24);
                 foreach(var entry in visible)
                 {
                     var selected=entry;
@@ -280,7 +280,7 @@ namespace Xunji.ProductNative
                     {if(token==indexGeneration && !returnReview && model.Select(selected.Id)){yearPicker=false;DrawIndex(keepScroll:true);DrawDetails(focusDetailId:model.SingleSearchDetailId);}}));
                     foreach(var hit in model.SearchDetails(entry))
                     {
-                        var row=TextAction(content,"SearchDetail",ref y,hit.Title,()=>Guard(()=>
+                        var row=TextAction(content,"SearchDetail",ref y,model.BrowseTitle(hit),()=>Guard(()=>
                         {
                             if(token!=indexGeneration || returnReview || !model.SelectSearchDetail(entry.Id,hit.Id))return;
                             DrawIndex(keepScroll:true);
@@ -474,7 +474,7 @@ namespace Xunji.ProductNative
             if(entry==null)
             {
                 widgets.Paragraph(content,ref y,"NoSelection","未寻得相应篇章",36,true);
-                TextAction(content,"ClearFilter",ref y,"清除搜索与筛选",()=>Guard(()=>{search.SetTextWithoutNotify("");ApplyFilter("",0,false);}));
+                TextAction(content,"ClearFilter",ref y,"清除搜索与筛选",()=>Guard(ClearSearch));
                 PageNotice("");return;
             }
             if(InkOverviewEnabled && Landscapes.TryGetValue(entry.Id,out var scene))
@@ -500,7 +500,7 @@ namespace Xunji.ProductNative
                 foreach(var item in model.ReadingsFor(model.CharacterId))
                 {
                     if(item.EventId!=entry.Id)continue;
-                    var caption=item.Title.Length>0?item.Title:entry.Details.First(d=>d.Id==item.DetailId).Title;
+                    var caption=item.Title.Length>0?item.Title:model.DetailTitle(entry.Details.First(d=>d.Id==item.DetailId));
                     PageLink(content,"Reading_"+item.Id,ref y,caption,generation,()=>model.LocateReading(item.Id),item.DetailId);
                     if(model.ShowSpoilers)
                     {

@@ -40,8 +40,25 @@ namespace Xunji.Product
     {
         public readonly BeaconEvent Chapter;
         public readonly BeaconDetail Detail;
+        public string BrowseTitle=>Detail.DisplayTitle(State==JourneyState.Experienced);
         internal readonly JourneyState State;
         public readonly JournalOpportunity Opportunity;
+
+        // 地点活动要在地图上亲自触发。全局经历不代表本局此刻满足条件。
+        public string LocationHint=>Location==JournalLocation.None?"":Opportunity switch
+        {
+            JournalOpportunity.AlreadyPassed=>"本局已过了这一段，须读早些的档。",
+            JournalOpportunity.TooEarly=>"时日未到。",JournalOpportunity.TooLate=>"这趟已赶不及了，须读早些的档。",
+            JournalOpportunity.NeedCampus=>"须在崆峒留学时前往。",
+            JournalOpportunity.NeedFreeMap=>"到自由行动时再去。",JournalOpportunity.NoActions=>"本旬已无余暇。",
+            JournalOpportunity.MoreVisits=>"先去铁拳巷走动，凑足四回。",
+            JournalOpportunity.LowAffinity=>Location==JournalLocation.TangmenGate?"与小竹的交情须满五十。":"与小竹的交情须满二十五。",
+            JournalOpportunity.NotAcquainted=>"还须先相识。",JournalOpportunity.MeiAway=>"小梅须在唐门。",
+            JournalOpportunity.ZhuAway=>"小竹须在唐门。",JournalOpportunity.RestFirst=>"这一趟兴许要先歇脚。",
+            JournalOpportunity.ErrandFirst=>"这一趟还有别的差事。",JournalOpportunity.RequiresForgeOutcome=>"先帮小竹铸剑，再看她的打算。",
+            JournalOpportunity.GateMet=>"可去"+DeparturePlace+"走一趟。",
+            _=>"须亲往"+DeparturePlace+"。"
+        };
         // 原版活动从地点触发，只提供目的地与定位，不把调度脚本包装成跳转。
         public JournalLocation Location=>Detail.Id switch
         {
@@ -86,6 +103,23 @@ namespace Xunji.Product
         public readonly JournalItem Item;
         public readonly JournalStart Kind;
         public readonly string Id,Title;
+        // 同名来路给出承接处。感情入口用人物区分，不泄露分支结局。
+        public string Caption(BeaconBrowserModel page,IReadOnlyList<JournalPath> choices,bool compact=false)
+        {
+            string name=Title,via="";
+            if(compact && name.StartsWith(Item.Chapter.Title+" · ",StringComparison.Ordinal))
+                name=name.Substring(Item.Chapter.Title.Length+3);
+            var route=page.Routes?.Find(Id,page.Catalog.Build);
+            if(Kind==JournalStart.Romance)
+            {
+                var entry=RomanceEntryContextRegistry.Current.Entries.Single(e=>e.BranchId==Id);
+                via=page.Catalog.Romance.Characters.Single(c=>c.Id==entry.CharacterId).Name;
+            }
+            else if(route!=null && choices.Count(p=>p.Title==Title)>1)via=page.Routes.ViaCaption(route);
+            bool earlier=Kind==JournalStart.Chapter || Kind==JournalStart.ChapterRoute ||
+                route!=null && route.Script!=Item.Detail.Script;
+            return (earlier?"先从「":"从「")+name+"」起"+(via.Length==0?"":" · "+via);
+        }
         internal JournalPath(JournalItem item,JournalStart kind,string id,string title)
         {Item=item;Kind=kind;Id=id;Title=title;}
     }
@@ -123,7 +157,7 @@ namespace Xunji.Product
             foreach(var row in Items)
             {
                 if(chapterId!=null && row.Chapter.Id!=chapterId || !row.Matches(filter))continue;
-                string text=row.Chapter.Title+" "+row.Detail.Title+" "+row.Chapter.Place+" "+row.DeparturePlace;
+                string text=row.Chapter.Title+" "+row.BrowseTitle+" "+row.Chapter.Place+" "+row.DeparturePlace;
                 if(terms.All(t=>text.IndexOf(t,StringComparison.OrdinalIgnoreCase)>=0))yield return row;
             }
         }

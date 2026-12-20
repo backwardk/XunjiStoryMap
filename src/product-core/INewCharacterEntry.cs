@@ -2,6 +2,11 @@ using System.Collections.Generic;
 
 namespace Xunji.Product
 {
+    public interface ITitleSaveLibrary
+    {
+        bool IsEmpty { get; }
+    }
+
     public interface INewCharacterEntry
     {
         string AvailableSlot(string eventId,out string reason);
