@@ -47,8 +47,9 @@ namespace Xunji.StoryMap
         private bool assisted;
         private bool duelMoveSubmitted;
 
-        internal static BattleAssist Install(Func<bool> enabled,Action<string> log)
+        internal static BattleAssist Install(Func<bool> enabled,Action<string> log,out bool conflict)
         {
+            conflict=false;
             if(!ReferenceEquals(instance,null))return null;
             var harmony=new Harmony("local.mortal.storymap.xunji.battle.assist");
             GameObject owner=null;
@@ -70,9 +71,12 @@ namespace Xunji.StoryMap
                 var submit=AccessTools.DeclaredMethod(typeof(CombatActionButton),"OnSubmit");
                 var retry=AccessTools.DeclaredMethod(typeof(GameOverPanel),"RestartButtonClick",Type.EmptyTypes);
                 var resume=AccessTools.DeclaredMethod(typeof(CombatManager),"LoadNextScene",Type.EmptyTypes);
-                if(new[]{duel,attack,ultimate,single,battle,submit,retry,knife,ball,resume}.Any(method=>method==null || Harmony.GetPatchInfo(method)?.Owners.Count>0) ||
+                var gameOver=AccessTools.DeclaredMethod(typeof(CombatManager),"GameOver",new[]{typeof(bool)});
+                var targets=new[]{duel,attack,ultimate,single,battle,submit,retry,knife,ball,resume,gameOver};
+                if(targets.Any(method=>method==null) ||
                     NativeFields.Field(typeof(CombatCharacterController),"_targetAction").FieldType!=typeof(CombatActionController))
-                    throw new InvalidOperationException("原版战斗入口缺失或已有补丁");
+                    throw new InvalidOperationException("原版战斗入口缺失");
+                foreach(var target in targets)NativeFields.RequireFree("单场减伤",target);
                 var hits=new HarmonyMethod(typeof(BattleAssist),nameof(AdjustDuelHits));
                 patching=true;
                 harmony.Patch(attack,prefix:hits);
@@ -85,7 +89,7 @@ namespace Xunji.StoryMap
                 harmony.Patch(submit,prefix:new HarmonyMethod(typeof(BattleAssist),nameof(MarkFirstDuelMove)));
                 harmony.Patch(retry,postfix:new HarmonyMethod(typeof(BattleAssist),nameof(AfterNativeRestart)));
 
-                harmony.Patch(AccessTools.DeclaredMethod(typeof(CombatManager),"GameOver",new[]{typeof(bool)}),
+                harmony.Patch(gameOver,
                     postfix:new HarmonyMethod(typeof(BattleAssist),nameof(EndDuel)));
                 harmony.Patch(resume,postfix:new HarmonyMethod(typeof(BattleAssist),nameof(ResumeScriptedDuel)));
                 owner=new GameObject("Xunji_BattleAssist");
@@ -102,6 +106,7 @@ namespace Xunji.StoryMap
             {
                 if(owner!=null)Destroy(owner);
                 if(patching)harmony.UnpatchSelf();
+                conflict=error is Xunji.Product.OccupiedHook;
                 log("单场减伤未启用："+error.GetBaseException().Message);
                 return null;
             }

@@ -16,7 +16,7 @@ namespace Xunji.ExecutionNative
         {
             var type=BattleLevel;if(type==null)return;
             var method=AccessTools.DeclaredMethod(type,"ShowGameOver")??throw new MissingMethodException(type.FullName,"ShowGameOver");
-            if(Harmony.GetPatchInfo(method)?.Owners.Count>0)throw new InvalidOperationException("战役结算已有补丁，阵亡观察不叠加");
+            NativeFields.RequireFree("战役结算",method);
             harmony.Patch(method,prefix:new HarmonyMethod(typeof(NativeExecutionConnection),nameof(BattleGameOverStarting)),
                 postfix:new HarmonyMethod(typeof(NativeExecutionConnection),nameof(BattleGameOverShown)));
         }

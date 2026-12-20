@@ -79,27 +79,27 @@ namespace Xunji.ExecutionNative
         private void Patch(Type type,string name,string callback,params Type[] args)
         {
             var method=NativeFields.Method(type,name,args);
-            if(Harmony.GetPatchInfo(method)?.Owners.Count>0)throw new InvalidOperationException("生命周期已有补丁："+name);
+            NativeFields.RequireFree("剧情进程",method);
             harmony.Patch(method,prefix:new HarmonyMethod(typeof(NativeExecutionConnection),callback));
         }
         private void PatchExternalLoad(string name,params Type[] args)
         {
             var method=NativeFields.Method(typeof(SaveSystem),name,args);
-            if(Harmony.GetPatchInfo(method)?.Owners.Count>0)throw new InvalidOperationException("读档已有补丁："+name);
+            NativeFields.RequireFree("读档",method);
             harmony.Patch(method,prefix:new HarmonyMethod(typeof(NativeExecutionConnection),nameof(BeforeExternalLoad)),
                 finalizer:new HarmonyMethod(typeof(NativeExecutionConnection),nameof(AfterExternalLoad)));
         }
         private void PatchStory()
         {
             var method=NativeFields.Method(typeof(LuaManager),"ExecuteLuaScript");
-            if(Harmony.GetPatchInfo(method)?.Owners.Count>0)throw new InvalidOperationException("剧情执行已有补丁");
+            NativeFields.RequireFree("剧情执行",method);
             harmony.Patch(method,prefix:new HarmonyMethod(typeof(NativeExecutionConnection),nameof(BeforeScript)),
                 finalizer:new HarmonyMethod(typeof(NativeExecutionConnection),nameof(AfterScript)));
         }
         private void PatchSourceText()
         {
             var method=NativeFields.Method(typeof(LuaManager),"GetStoryText",typeof(string));
-            if(Harmony.GetPatchInfo(method)?.Owners.Count>0)throw new InvalidOperationException("剧情文本已有补丁，来源观察不叠加");
+            NativeFields.RequireFree("剧情文本",method);
             harmony.Patch(method,prefix:new HarmonyMethod(typeof(NativeExecutionConnection),nameof(SourceTextStarting)),
                 postfix:new HarmonyMethod(typeof(NativeExecutionConnection),nameof(SourceTextObserved)),
                 finalizer:new HarmonyMethod(typeof(NativeExecutionConnection),nameof(SourceTextFinished)));
@@ -278,7 +278,7 @@ namespace Xunji.ExecutionNative
         private void PatchPlayerRead(string name,params Type[] args)
         {
             var method=NativeFields.Method(typeof(SaveSystem),name,args);
-            if(Harmony.GetPatchInfo(method)?.Owners.Count>0)throw new InvalidOperationException("读档已有补丁："+name);
+            NativeFields.RequireFree("读档",method);
             harmony.Patch(method,prefix:new HarmonyMethod(typeof(NativeExecutionConnection),nameof(BeginPlayerRead)),
                 finalizer:new HarmonyMethod(typeof(NativeExecutionConnection),nameof(EndPlayerRead)));
         }

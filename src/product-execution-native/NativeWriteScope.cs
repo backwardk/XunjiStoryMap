@@ -31,7 +31,7 @@ namespace Xunji.ExecutionNative
             Add(typeof(LibraryItemData),"Add","Set","Reset");
             Add(typeof(LibrarySystem),"Reset","Load");
             Add(typeof(ReadStorySystem),"AddKey","Reset","Load","ClearReadStory");
-            if(methods.Any(m=>Harmony.GetPatchInfo(m)?.Owners.Any()==true))throw new InvalidOperationException("保存/全局写入已有其他补丁，拒绝叠加");
+            foreach(var method in methods)NativeFields.RequireFree("存档或全局写入",method);
             try
             {
                 active=this;

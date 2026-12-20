@@ -19,7 +19,7 @@ namespace Xunji.ExecutionNative
             var add=NativeFields.Method(typeof(StoryLogData),"AddEntry",typeof(StoryLogType),typeof(string),typeof(string),typeof(StoryLogArg[]),typeof(string),typeof(bool));
             var reset=NativeFields.Method(typeof(StoryLogData),"Reset");var load=NativeFields.Method(typeof(StoryLogData),"Load",typeof(GameSave));
             foreach(var method in new[]{add,reset,load})
-                if(Harmony.GetPatchInfo(method)?.Owners.Count>0)throw new InvalidOperationException("回想记录已有补丁，不能签追加见证："+method.Name);
+                NativeFields.RequireFree("回想记录",method);
             var witness=new NativeStoryLogWitness();
             try
             {

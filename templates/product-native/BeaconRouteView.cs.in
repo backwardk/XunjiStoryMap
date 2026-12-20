@@ -495,7 +495,7 @@ namespace Xunji.ProductNative
         {
             var notes=route.Flags.Select(f=>f.Note).Where(note=>!captionVisible || note!=route.CustomPremise).Distinct().ToArray();
             if(notes.Length>0)widgets.Paragraph(content,ref y,"PresetTitle","前情",26,true);
-            foreach(var note in notes)widgets.Paragraph(content,ref y,"Preset","· "+note,24);
+            foreach(var note in notes)widgets.Paragraph(content,ref y,"Preset","· "+note,ReadingSize(24));
             // 通用备注重复了来路和日期；有额外条件的备注仍显示。
             var origin=route.Via.Length>0?"从「"+route.ViaTitle+"」来。":route.Mission=="M0001"?"从故事开端进入。":"从本段起。";
             var generic=origin+"故事时点："+route.TimeLabel+"。";

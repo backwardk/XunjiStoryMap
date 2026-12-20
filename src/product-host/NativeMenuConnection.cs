@@ -25,6 +25,7 @@ namespace Xunji.ProductHost
         private NativeBeaconPage page;
         private NativeInputLease lease;
         private NativeTheme theme;
+        private string previousThemeDiagnostic;
         private MenuPageSession.Ticket ticket;
         private float nextEntryCheck;
         private int entryFailures;
@@ -135,7 +136,11 @@ namespace Xunji.ProductHost
                 var opened=session.Begin(snapshot.Context);if(opened==null){NoteEntryMiss("页面会话未开始");return;}ticket=opened;
                 lastPageWorld=snapshot.Context;
                 ReleaseNotice();
-                theme=NativeTheme.Prepare(snapshot,profile);if(theme.Diagnostic!=null)log?.Invoke("册页素材："+theme.Diagnostic);
+                theme=NativeTheme.Prepare(snapshot,profile);
+                // 每次仍取新场景的素材，同一宿主只在诊断内容改变时写日志。
+                if(theme.Diagnostic!=null && previousThemeDiagnostic!=theme.Diagnostic)
+                    log?.Invoke("册页素材："+theme.Diagnostic);
+                previousThemeDiagnostic=theme.Diagnostic;
                 page=NativeBeaconPage.CreateForHost(snapshot.Canvas,catalog,theme.Font,theme.Paper,theme.Brush,
                     ()=>lease=new NativeInputLease(snapshot.Canvas,snapshot.Canvas.transform.Find("Xunji_BeaconPage").gameObject,snapshot.Context),
                     ()=>{if(session.IsCurrent(opened))ClosePage();},()=>observer?.Snapshot()??ConditionPanelState.Disconnected,

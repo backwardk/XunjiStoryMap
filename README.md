@@ -2,7 +2,7 @@
 
 带着这一局养成的赵活，回到想再走一遍的江湖旧事。按年月翻年卷，或从人物画像找到她的故事。到了岔路，选项、掷骰和交手都由你自己来。
 
-**[下载 R485 试玩版](https://github.com/backwardk/XunjiStoryMap/releases/download/v0.4.0-r485/XunjiStoryMap-R485-Build27412509.zip)**　·　[版本说明与校验](https://github.com/backwardk/XunjiStoryMap/releases/tag/v0.4.0-r485)　·　[安装与卸载](安装与卸载说明.md)　·　[试玩指引](试玩指引.md)　·　[已知问题](已知问题.md)
+**[下载 R491 试玩版](https://github.com/backwardk/XunjiStoryMap/releases/download/v0.4.0-r491/XunjiStoryMap-R491-Build27412509.zip)**　·　[版本说明与校验](https://github.com/backwardk/XunjiStoryMap/releases/tag/v0.4.0-r491)　·　[安装与卸载](安装与卸载说明.md)　·　[试玩指引](试玩指引.md)　·　[已知问题](已知问题.md)
 
 > 仅适用于 Windows 64 位 Steam《活侠传》**Build 27412509**（`release_1.0.6001.5`）。请先备份存档。动身前另存一格，「继续游戏」会接上新剧情。
 
@@ -11,6 +11,12 @@
 下载上面的**玩家 ZIP**，完整解压后双击 **寻迹江湖.cmd**（需要 [PowerShell 7](https://github.com/PowerShell/PowerShell/releases/latest)）。检查 Steam 游戏目录，点「安装 / 更新」。退出游戏后，可在同一窗口开启、关闭或卸载。点「检查安装」可分别查看插件、开关和最近的加载记录。保留解压目录和备份。绿色 Code 按钮下载的是开发源码。
 
 若 Steam 可以启动游戏，标题却没出现入口，新安装器会检查旧版加载器。仅在确认后切换已识别的旧入口，卸载时还原。详见[安装说明](安装与卸载说明.md)。
+
+**与其他模组共用时**　战斗补丁冲突可能只停用减伤。若入口消失，请点「检查安装」，在加载器日志中搜索「已有补丁」核对来源。请勿直接覆盖共用加载器。
+
+## R491 更新
+
+重写 131 段剧情和 16 条人物见闻的简介与梗概。改了 4 个篇名、93 个段名和 4 个见闻题名，旧篇名仍可查找。原版选项和战斗照常由玩家决定。
 
 ## 实机预览
 
@@ -38,22 +44,26 @@
 | 龙湘 · 调整前情 | 唐门内战 · 确认来路 |
 | :--- | :--- |
 | ![确认采用前先看龙湘的同行和好感变化，含轻微剧透](docs/screenshots/adjust.png) | ![沿用本局，动身前核对来路与风险](docs/screenshots/review.png) |
-| 魏菊 · 正心堂旁听 | 上官萤 · 修书邀魏菊 |
-| ![魏菊见闻详情](docs/screenshots/wei.png) | ![上官萤见闻详情](docs/screenshots/sg.png) |
+| 上官萤 · 拜见唐世伯 | 章节细目 · 掌门醒转 |
+| ![上官萤在正心堂的见闻梗概](docs/screenshots/sg.png) | ![掌门醒转的梗概与出发入口](docs/screenshots/chapter-parts.png) |
 
-详录按年份和篇章查找，原文默认收起。
+详录按年份分章。先读一句引子，想看经过再点「看梗概（剧透）」。换段或返回会收起梗概。翻看不会改变经历记录，也不会替你作选择。
 
-![详录按章节分组查阅小师妹招亲](docs/screenshots/detail.png)
+![小师妹招亲，按场景选段，查看招亲议事和动身起点](docs/screenshots/detail.png)
 
 </details>
 
-卷首、龙湘人物页和空档示例来自 R485 的游戏内相机。其余为同一 Build 的 R473 实机示意，个别按钮和短题以当前版本为准。
+卷首、龙湘人物页、上官萤见闻、章节细目、详录和空档示例取自 R491 的游戏内相机。其余为同一 Build 的 R473 实机示意，部分按钮与短题以当前版本为准。
 
 ### 没有存档时
 
 在年卷选好起点，点「新建人物」。留空沿用初值，核对空槽再启程。已有进度时，也可以直接读取原版存档。
 
-![无存档时的年卷起点](docs/screenshots/empty-route.png)
+| 选择起点 | 设定人物 |
+|---|---|
+| ![无存档时的年卷起点](docs/screenshots/empty-route.png) | ![新建人物的难度和属性设定](docs/screenshots/new-role.png) |
+
+在核对页按 Esc，先回到设定页修改。再返回才取消这次设定。
 
 ## 从哪里动身
 
@@ -117,6 +127,8 @@ pwsh -NoProfile -File ./tools/Verify-Release.ps1 -RequireExact -PublishedDll "..
 以赴宴来路 route:M2004_01@M2000_01 为例。在 templates/Xunji.RouteJumps.json.in 查前情 M2000_01、第一年十一月上旬和三师兄献画 M20003=3。核对脚本 ch2_2_4_1 与对应原版条件，再对照 RouteChart 连线及 Catalog 中的章节。不要把单条来路的前情写进所有赴宴分支。
 
 先预览，取消后检查人物、时间、道具、武学和任务均未变。确认时只准应用已核前情，检查本局人物数值沿用。由原版处理后续选择、战斗和去向。分别核对分岔的出口与任务变化。可继续时用独立空槽另存，回标题读回后再行动一次。另验战败时可读回战前档。不要提交验收档。
+
+玩家题名、简介和梗概见 `templates/product-core/StorySynopsis.cs.in`。细目按剧情编号识别，同场人物见闻按各自编号识别。原版脚本摘要有变时，先核对触发条件、人物视角和可选结局，复读后再更新对应文案与摘要。
 
 游戏更新后先比对脚本、人物标记、条件和后继，再更新 inputs.json 与 src/contracts/ProductBuild.g.cs 及相应表。新人物先登记 Catalog 与事件关联，再补 RomanceBranches 和 RomanceEntryContexts。新支线从原版任务或活动接入。未实装内容保留在维护计划里。确定可达并能继续游玩后才开放入口。修改后核对单元测试、八份资源、玩家输入、存读和受影响分支，重新冻结对应摘要。
 

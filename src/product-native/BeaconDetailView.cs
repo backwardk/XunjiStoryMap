@@ -11,6 +11,31 @@ namespace Xunji.ProductNative
         public KongtongFarewell Farewell {private get;set;}
         public JianglingJourney Journey {private get;set;}
         public KongtongVisit Visit {private get;set;}
+        // 梗概只属于当前片段。每次重绘先收起，只有当次点击能请求展开。
+        private string openSynopsis,requestedSynopsis;
+        private static string SynopsisLabel(bool open)=>open?"收起梗概":"看梗概（剧透）";
+
+        private void ToggleSynopsis(string id)
+        {
+            requestedSynopsis=openSynopsis==id?null:id;
+            DrawDetails(true);
+            var focus=details.GetComponentsInChildren<UnityEngine.UI.Button>().FirstOrDefault(b=>
+                b.name=="SynopsisToggle" && b.GetComponent<JournalIndexRow>()?.Key==id);
+            if(focus!=null)inputSystem.SetSelectedGameObject(focus.gameObject);
+        }
+
+        private void DrawSynopsis(RectTransform content,ref float y,int token,string id,StorySynopsis story)
+        {
+            if(story==null)return;
+            bool shown=openSynopsis==id;
+            var toggle=TextAction(content,"SynopsisToggle",ref y,SynopsisLabel(shown),()=>Guard(()=>
+            {
+                if(token==detailGeneration && content!=null && content.gameObject.activeInHierarchy)ToggleSynopsis(id);
+            }));
+            toggle.gameObject.AddComponent<JournalIndexRow>().Key=id;
+            widgets.Paragraph(content,ref y,shown?"SceneSynopsis":"SceneBrief",story.Text(shown),ReadingSize(26));
+        }
+
         private void DrawGroupedDetails(RectTransform content,ref float y,string focusDetailId)
         {
             var primary=model.PrimaryDetails;var other=model.OtherDetails;var token=detailGeneration;
@@ -29,21 +54,16 @@ namespace Xunji.ProductNative
         {
             if(branchDetailTop<0 && model.SelectedBranch?.IncludesDetail(model.Selected.Id,detail.Id)==true)branchDetailTop=y;
             var links=EventLinks().Where(l=>l.CanShowName(model.ShowSpoilers,detail)).ToArray();
-            var visibleRelation=links.Any(l=>model.ShowSpoilers || !IsCurrentCharacter(l) && l.Character.Id!=model.SelectedBranch?.CharacterId);
             var readings=model.RomanceMode?System.Array.Empty<PendingReading>():model.ReadingsAt(model.Selected.Id,detail.Id);
             var timing=BeaconDetailText.Timing(detail.TimingNote);
-            var note=BeaconDetailText.CurrentNote(detail,model.ShowSpoilers,Lodging,Farewell,Visit,CampusForge,Journey);
+            var note=BeaconDetailText.DepartureHint(detail,model.ShowSpoilers,Lodging,Farewell,Visit,CampusForge,Journey);
             var routes=model.RoutesToDetail(detail);
             var branches=links.Length==0?System.Array.Empty<RomanceEntryContext>():model.BranchesToDetail(detail);
-            if(!visibleRelation && readings.Length==0 && routes.Length==0 && branches.Length==0 && timing.Length==0 && note.Length==0 && !(model.ShowSpoilers && detail.Options.Count>0))
-            {
-                widgets.Paragraph(content,ref y,"DetailTitle",model.DetailTitle(detail),24);
-                return;
-            }
             var detailAction=TextAction(content,"Detail",ref y,(model.Expanded(detail.Id)?"－ ":"＋ ")+model.DetailTitle(detail)+(!model.RomanceMode && model.SelectedBranch==null && links.Length>0?" · 感情线":""),()=>Guard(()=>
             {if(token==detailGeneration && model.ToggleDetail(detail.Id))DrawDetails(true);}));
             detailAction.gameObject.AddComponent<JournalIndexRow>().Key="detail:"+detail.Id;
             if(!model.Expanded(detail.Id))return;
+            DrawSynopsis(content,ref y,token,detail.Id,detail.Synopsis);
             foreach(var entry in branches)
             {
                 string caption="从「"+entry.EntryTitle+"」起";
@@ -89,13 +109,8 @@ namespace Xunji.ProductNative
                 var who=model.Catalog.Romance.Characters.First(c=>c.Id==reading.CharacterId);
                 var title=reading.Title.Length==0 || reading.Title==detail.Title?who.Name:who.Name+" · "+reading.Title;
                 widgets.Paragraph(content,ref y,"ReadingTitle",title,24,true);
-                if(!model.ShowSpoilers)continue;
-                if(reading.Premise.Length>0)widgets.Paragraph(content,ref y,"ReadingPremise",reading.Premise,24);
-                foreach(var line in reading.Speech)widgets.Paragraph(content,ref y,"Speech",line,24);
+                DrawSynopsis(content,ref y,token,reading.Id,reading.Synopsis);
             }
-            if(!model.ShowSpoilers)return;
-            if(detail.Options.Count>0)widgets.Paragraph(content,ref y,"OptionHeading","原文选项",24);
-            foreach(var paragraph in detail.OptionParagraphs)widgets.Paragraph(content,ref y,"Option",paragraph,24);
         }
     }
 }

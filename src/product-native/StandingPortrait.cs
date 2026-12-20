@@ -71,7 +71,8 @@ namespace Xunji.ProductNative
             // 墨卷设计稿按去除透明留白后的立绘定尺寸。事件图高 330，人物高 300/250，向下出画 40。
             // 横卷小像给发髻留出纸边，独立于大图的站位。
             float artHeight = height * (card ? 1.70f : (front ? 300f : 250f) / 330f);
-            if (!card) artHeight = Mathf.Min(artHeight, width * .98f / ratio);
+            // 横卷按实际可见宽度约束斗笠等宽形轮廓，仍等比取景。
+            artHeight = Mathf.Min(artHeight, width * (card ? .94f : .98f) / ratio);
             float artWidth = artHeight * ratio;
             float top = card ? height * .078f : height * (1f + 40f / 330f) - artHeight;
             rectTransform.sizeDelta = new Vector2(artWidth, artHeight);

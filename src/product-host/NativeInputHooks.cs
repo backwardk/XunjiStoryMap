@@ -52,8 +52,11 @@ namespace Xunji.ProductHost
             var boundaries=new[]{Method(typeof(CommonPanel),"Show",typeof(bool),typeof(bool)),Method(typeof(SceneController),"LoadNewScene",typeof(string)),
                 Method(typeof(SceneController),"LoadScene",typeof(string)),Method(typeof(SceneController),"LoadNextScene"),Method(typeof(MenuPanel),"OnInnerPanelOpen"),Method(typeof(TitleManager),"OnPanelOpen")};
             var all=native.Concat(new[]{raycast,focus,pointer,submit}).Concat(boundaries).Distinct().ToArray();
-            var others=all.SelectMany(m=>Harmony.GetPatchInfo(m)?.Owners??Enumerable.Empty<string>()).Distinct().ToArray();
-            if(others.Length>0)throw new InvalidOperationException("已有菜单或输入补丁，候选宿主不叠加接管："+string.Join("、",others));
+            foreach(var method in all)
+            {
+                var owners=Harmony.GetPatchInfo(method)?.Owners;
+                if(owners!=null && owners.Count>0)throw new OccupiedHook("菜单或输入",method,owners);
+            }
             try
             {
                 foreach(var target in native)harmony.Patch(target,prefix:Patch(nameof(NativePrefix)));

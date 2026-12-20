@@ -63,7 +63,7 @@ namespace Xunji.ExecutionNative
         private void PatchReadReplay()
         {
             var method=NativeFields.Method(typeof(ReadStorySystem),"ExistKey",typeof(string));
-            if(Harmony.GetPatchInfo(method)?.Owners.Count>0)throw new InvalidOperationException("已读查询已有接管，不叠加重建视图");
+            NativeFields.RequireFree("经历查询",method);
             harmony.Patch(method,prefix:new HarmonyMethod(typeof(NativeExecutionConnection),nameof(ReadStoryBeforeReplay)));
         }
         private static bool ReadStoryBeforeReplay(ReadStorySystem __instance,string __0,ref bool __result)

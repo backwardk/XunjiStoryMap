@@ -45,7 +45,9 @@ namespace Xunji.ProductNative
             newEntry.gameObject.SetActive(front && !choose && model.AllowedEntryMode!=EntryMode.CurrentWorld);
             back.gameObject.SetActive(false);
             conditionsButton.gameObject.SetActive(front);
-            spoilersButton.gameObject.SetActive(chapterTab==ChapterTab.Parts);
+            spoilersButton.gameObject.SetActive(chapterTab==ChapterTab.Parts && openSynopsis==null);
+            if(chapterTab==ChapterTab.Parts)
+                JournalTypography.Set(spoilerCaption,model.ShowSpoilers?"收起全篇后文":"全篇后文（剧透）");
             overviewReturn?.gameObject.SetActive(false);
             root.Find("Close").gameObject.SetActive(true);
             root.Find("Heading").gameObject.SetActive(false);
@@ -90,7 +92,7 @@ namespace Xunji.ProductNative
             float w=chapterTab==ChapterTab.People?Math.Min(922,ArticleWidth):ArticleWidth,h=front?618:count>0?Mathf.Clamp(236+count*78,400,744):758;
             float x=(layout.Width-w)/2,y=(layout.Height-h)/2;
             var close=root.Find("Close").GetComponent<Button>();
-            float sectionX=LeafFrame(w,h,entry.Title,front?"返回总览":"返回本篇",close);
+            float sectionX=LeafFrame(w,h,entry.Title,front?"返回总览":openSynopsis==null?"返回本篇":"返回片段",close);
             void Dock(Button b,float left,float width)
             {
                 var r=(RectTransform)b.transform;
@@ -168,10 +170,7 @@ namespace Xunji.ProductNative
                             Text(content,"PartSection",new JournalBox(0,line,w-40,60),section,30,Cinnabar,true,TextAnchor.MiddleLeft);
                             line+=64;
                         }
-                        float before=line;
                         DrawOneDetail(content,ref line,d,gen);
-                        if(d==entry.Details[0] && content.Find("DetailTitle")!=null)
-                            Text(content,"Opening",new JournalBox(content.rect.width-158,before,148,42),"本篇开场",24,InkSoft,false,TextAnchor.MiddleRight);
                     }
                 }
                 else if(chapterTab==ChapterTab.Routes)

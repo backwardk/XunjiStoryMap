@@ -138,9 +138,6 @@ namespace Xunji.ProductNative
             if(links.Length==0)return;
             var names=links.Where(l=>!IsCurrentCharacter(l) && l.Character.Id!=model.SelectedBranch?.CharacterId).Select(l=>l.Character.Name).ToArray();
             if(names.Length>0)widgets.Paragraph(content,ref y,"RelatedNames","此间人物 · "+string.Join("、",names),24,true);
-            if(!model.ShowSpoilers)return;
-            foreach(var evidence in links.SelectMany(l=>l.Evidence).Where(e=>e.Detail==detail).GroupBy(e=>e.TextKey).Select(g=>g.First()))
-                widgets.Paragraph(content,ref y,"RelationEvidence",evidence.DisplayText,24);
         }
     }
 }

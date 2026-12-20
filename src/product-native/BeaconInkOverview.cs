@@ -266,7 +266,8 @@ namespace Xunji.ProductNative
         private bool SinglePage=>!SearchIndex && !PersonIndex;
         private bool CoverBond=>personLeaf==null && coverChapter && pagePositions.Count==0 && model.SelectedBranchContext!=null && !model.ConditionsOpen;
         private bool WorldReview=>model.Draft?.Mode==EntryMode.CurrentWorld && executionState!=null && !returnReview;
-        private bool SmallSheet=>SinglePage && (model.Draft==null || CoverBond || WorldReview) && !returnReview;
+        private bool RoleSheet=>InkOverviewEnabled && SinglePage && !returnReview && model.Draft?.Mode==EntryMode.NewRole && newCharacter!=null;
+        private bool SmallSheet=>SinglePage && (model.Draft==null || CoverBond || WorldReview || RoleSheet) && !returnReview;
         private bool FromYearRoute=>model.RouteMode && AtBookDestination && returnBook.View==BookView.Years;
         // 只在书签对应的正文或来路页收起旧目录按钮，人物见闻沿用专页。
         private bool FromDetailShelf=>AtBookDestination && returnBook.View==BookView.Shelf &&
@@ -290,8 +291,8 @@ namespace Xunji.ProductNative
             notice.gameObject.SetActive(true);
             bool small=SmallSheet;
             JournalTypography.Set(root.Find("Heading").GetComponent<Graphic>(),!small?"寻迹江湖":
-                WorldReview?"动身之前":model.ConditionsOpen?"前情条件":CoverBond?"人物因缘":model.RouteMode?"起点与来路":"篇章");
-            if(small && (model.ConditionsOpen || WorldReview))back.gameObject.SetActive(false);
+                RoleSheet?(reviewing?"核对人物":"人物设定"):WorldReview?"动身之前":model.ConditionsOpen?"前情条件":CoverBond?"人物因缘":model.RouteMode?"起点与来路":"篇章");
+            if(small && (model.ConditionsOpen || WorldReview || RoleSheet))back.gameObject.SetActive(false);
             float width=ArticleWidth;
             float height=Mathf.Clamp(measured+12,280,ArticleHeight);
             bool canRead=CompactPath && model.AllowedEntryMode==EntryMode.NewRole && OpenTitleSlots!=null;
@@ -324,8 +325,8 @@ namespace Xunji.ProductNative
             Position("Back",geometry.Back,new JournalBox(x+width-340,by,340,56));
             foreach(var btn in new[]{currentEntry,newEntry,yearButton,conditionsButton,spoilersButton,back,overviewReturn,root.Find("Close").GetComponent<Button>()})
                 if(btn!=null)JournalWidgets.Stretch((RectTransform)btn.transform.Find("Ink"));
-            spoilersButton.gameObject.SetActive(!CoverBond && !WorldReview);
-            conditionsButton.gameObject.SetActive(!WorldReview && (!small || !model.ConditionsOpen) && (!CoverBond || model.Draft==null));
+            spoilersButton.gameObject.SetActive(!RoleSheet && !CoverBond && !WorldReview);
+            conditionsButton.gameObject.SetActive(!RoleSheet && !WorldReview && (!small || !model.ConditionsOpen) && (!CoverBond || model.Draft==null));
             var location=root.Find("Location");
             if(location!=null)location.gameObject.SetActive(!small);
             if(!small)return;
@@ -334,6 +335,18 @@ namespace Xunji.ProductNative
             var pane=new JournalBox(0,0,body.parent.GetComponent<RectTransform>().rect.width,height);
             Place(body.parent.parent,pane);
             Place(body.parent,pane);
+            if(RoleSheet)
+            {
+                // 核对页用同一位置的“返回修改”接管焦点，留住刚填的数值。
+                var closeDraft=root.Find("Close").GetComponent<Button>();
+                closeDraft.gameObject.SetActive(!reviewing);
+                if(!reviewing)
+                {
+                    JournalTypography.Set(Caption(closeDraft),"← 返回");
+                    JournalActionInk.Leaf(closeDraft,secondary:true);
+                }
+                return;
+            }
             if(WorldReview)
             {
                 var closeReview=root.Find("Close").GetComponent<Button>();

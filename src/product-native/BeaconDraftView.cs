@@ -20,7 +20,8 @@ namespace Xunji.ProductNative
             fields.Clear();var draft=model.Draft;var token=detailGeneration;
             if(draft.Mode==EntryMode.CurrentWorld && executionState!=null){DrawExecutionReview(content,ref y,token);return;}
             string heading=reviewing?"核对人物设定":draft.Mode==EntryMode.NewRole?"人物设定":"进入预览";
-            widgets.Paragraph(content,ref y,"PreviewTitle",(model.RouteMode?model.SelectedRoute.Title:model.Selected.Title)+" · "+heading,34,true);
+            var target=model.RouteMode?model.SelectedRoute.Title:model.Selected.Title;
+            widgets.Paragraph(content,ref y,"PreviewTitle",RoleSheet?target:target+" · "+heading,34,true);
             if(reviewing){DrawDraftReview(content,ref y,draft,token);return;}
             if(!draft.ModeLocked)
             {
@@ -33,7 +34,7 @@ namespace Xunji.ProductNative
                 var difficulty=widgets.Button(content,"Difficulty",new JournalBox(0,y,270,68),"难度："+(draft.HardMode?"困难":"普通"),()=>Guard(()=>
                 {if(token!=detailGeneration || model.Draft!=draft)return;draft.SetHardMode(!draft.HardMode);DrawDetails(true);}));
                 DeparturePanel.Align((RectTransform)difficulty.transform);
-                var hint=(Text)widgets.Label(content,"Bounds",new JournalBox(302,y,content.rect.width-302,68),"留空沿用初值。",25);
+                var hint=(Text)widgets.Label(content,"Bounds",new JournalBox(302,y,content.rect.width-302,68),"留空沿用初值。",RoleSheet?28:25);
                 hint.alignment=TextAnchor.MiddleLeft;
                 y+=94;
                 if(newCharacter!=null && model.SelectedBranchContext==null &&
@@ -45,6 +46,7 @@ namespace Xunji.ProductNative
                     var groupButton=TextAction(content,"Group",ref y,(groups.Contains(name)?"－ ":"＋ ")+name,()=>Guard(()=>
                     {if(token!=detailGeneration || model.Draft!=draft)return;if(!groups.Add(name))groups.Remove(name);DrawDetails(true);}));
                     ((Text)Caption(groupButton)).alignment=TextAnchor.MiddleLeft;
+                    if(RoleSheet)((Text)Caption(groupButton)).fontSize=29;
                     groupButton.gameObject.AddComponent<JournalIndexRow>().Key=name;
                     if(!groups.Contains(name))continue;
                     var columns=group.ToArray();float width=(content.rect.width-28)/2;
@@ -60,10 +62,23 @@ namespace Xunji.ProductNative
                     y+=(columns.Length+1)/2*78+8;
                 }
             }
-            var review=widgets.Button(content,"Review",new JournalBox(0,y+14,302,72),"核对人物设定",()=>Guard(()=>ReviewDraft(draft,token)));
-            DeparturePanel.Align((RectTransform)review.transform);
-            y+=102;
+            if(RoleSheet)RoleAction(content,"Review",ref y,"核对设定 →",()=>Guard(()=>ReviewDraft(draft,token)));
+            else
+            {
+                var review=widgets.Button(content,"Review",new JournalBox(0,y+14,302,72),"核对人物设定",()=>Guard(()=>ReviewDraft(draft,token)));
+                DeparturePanel.Align((RectTransform)review.transform);
+                y+=102;
+            }
             Notice("");
+        }
+        private Button RoleAction(RectTransform content,string key,ref float y,string title,Action click)
+        {
+            const float w=352;
+            var action=widgets.Button(content,key,new JournalBox(content.rect.width-w,y+14,w,72),title,click);
+            DeparturePanel.Align((RectTransform)action.transform);
+            JournalActionInk.Leaf(action,main:true);
+            y+=94;
+            return action;
         }
         private void ReviewDraft(CharacterDraft draft,int token)
         {
@@ -91,11 +106,11 @@ namespace Xunji.ProductNative
             widgets.Paragraph(content,ref y,"Mode",draft.Mode==EntryMode.CurrentWorld?"沿用当前人物与江湖状况":"新建人物 · "+(draft.HardMode?"困难":"普通"),28,true);
             if(draft.Mode==EntryMode.NewRole)
             {
-                foreach(var field in CharacterDraft.Fields.Where(f=>values.ContainsKey(f.Key)))widgets.Paragraph(content,ref y,"Configured",field.Label+"："+values[field.Key],26);
-                if(values.Count==0)widgets.Paragraph(content,ref y,"Unchanged","沿用初值",24);
+                foreach(var field in CharacterDraft.Fields.Where(f=>values.ContainsKey(f.Key)))widgets.Paragraph(content,ref y,"Configured",field.Label+"："+values[field.Key],ReadingSize(26));
+                if(values.Count==0)widgets.Paragraph(content,ref y,"Unchanged","沿用初值",ReadingSize(24));
             }
             if(model.RouteMode)DrawRoutePresets(content,ref y,model.SelectedRoute);
-            else widgets.Paragraph(content,ref y,"Landing",model.Selected.Landing,24);
+            else widgets.Paragraph(content,ref y,"Landing",model.Selected.Landing,ReadingSize(24));
             if(newCharacter!=null && draft.Mode==EntryMode.NewRole)
             {
                 string id=model.SelectedId;
@@ -103,7 +118,7 @@ namespace Xunji.ProductNative
                 string slot=model.SelectedBranchContext==null?newCharacter.AvailableSlot(id,out reason):null;
                 if(slot!=null)
                 {
-                    var start=TextAction(content,"StartNewRole",ref y,"由空档 "+slot+" 启程",()=>Guard(()=>
+                    Action start=()=>Guard(()=>
                     {
                         if(disposed || token!=detailGeneration || model.Draft!=draft || model.SelectedId!=id)return;
                         try{newCharacter.Begin(id,slot,draft.HardMode,values);}
@@ -113,13 +128,17 @@ namespace Xunji.ProductNative
                             reviewing=false;DrawDetails();Notice(e.Message);return;
                         }
                         Dispose();
-                    }));
-                    ((Text)Caption(start)).alignment=TextAnchor.MiddleLeft;
+                    });
+                    string caption="由空档 "+slot+" 启程";
+                    if(RoleSheet)RoleAction(content,"StartNewRole",ref y,caption,start);
+                    else ((Text)Caption(TextAction(content,"StartNewRole",ref y,caption,start))).alignment=TextAnchor.MiddleLeft;
                 }
                 else widgets.Paragraph(content,ref y,"Unavailable",reason,24);
-                var revise=widgets.Button(content,"Revise",new JournalBox(0,y+8,226,66),"返回修改",()=>Guard(()=>{if(token==detailGeneration && model.Draft==draft){reviewing=false;DrawDetails();}}));
+                var revise=widgets.Button(RoleSheet?details:content,"Revise",
+                    RoleSheet?new JournalBox(details.rect.width-242,-85,242,60):new JournalBox(0,y+8,226,66),RoleSheet?"← 返回修改":"返回修改",()=>Guard(()=>{if(token==detailGeneration && model.Draft==draft){reviewing=false;DrawDetails();}}));
                 DeparturePanel.Align((RectTransform)revise.transform);
-                y+=90;
+                if(RoleSheet)JournalActionInk.Leaf(revise,secondary:true);
+                else y+=90;
                 return;
             }
             var execute=TextAction(content,"ExecuteUnavailable",ref y,ExecutionAvailability.Caption,()=>{});execute.interactable=false;

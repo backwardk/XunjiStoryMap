@@ -6,6 +6,11 @@ namespace Xunji.ExecutionNative
 {
     internal static class NativeFields
     {
+        internal static void RequireFree(string area,MethodBase method)
+        {
+            var owners=Harmony.GetPatchInfo(method)?.Owners;
+            if(owners!=null && owners.Count>0)throw new Xunji.Product.OccupiedHook(area,method,owners);
+        }
         private static readonly Dictionary<Type,FieldInfo> Singletons=new Dictionary<Type,FieldInfo>();
         internal static FieldInfo Field(Type type,string name)=>AccessTools.Field(type,name)??throw new MissingFieldException(type.FullName,name);
         internal static T Get<T>(object owner,string name)=>(T)Field(owner.GetType(),name).GetValue(owner);

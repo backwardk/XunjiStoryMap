@@ -174,9 +174,11 @@ namespace Xunji.ProductNative
             if(HandlePopupBack())return;
             if(shelfRoot!=null){BackJournal();return;}
             if(overview!=null){ReturnCover();return;}
+            if(openSynopsis!=null){ToggleSynopsis(openSynopsis);return;}
             if(returnReview){returnReview=false;DrawIndex(keepScroll:true);DrawDetails();}
             else if(model.Draft!=null)
             {
+                if(RoleSheet && reviewing){reviewing=false;DrawDetails();return;}
                 var trigger=model.Draft.Mode==EntryMode.CurrentWorld?currentEntry:newEntry;
                 model.CancelDraft();reviewing=false;groups.Clear();
                 if(personLeaf?.Preview==true && RestorePersonLeaf())return;

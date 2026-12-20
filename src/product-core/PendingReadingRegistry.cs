@@ -50,6 +50,7 @@ namespace Xunji.Product
     public sealed class PendingReading
     {
         public readonly string Id,CharacterId,EventId,DetailId,Script,SourceHash,Title,Premise;
+        public readonly StorySynopsis Synopsis;
         public readonly IReadOnlyList<string> Speech;
         internal readonly IReadOnlyList<string> SpeechKeys;
         internal PendingReading(PendingReadingItem x)
@@ -61,6 +62,8 @@ namespace Xunji.Product
                 throw new InvalidDataException("共通片段不得携带进入能力，且须绑定原文");
             Id=x.Id;CharacterId=x.CharacterId;EventId=x.EventId;DetailId=x.DetailId;Script=x.Script;SourceHash=x.SourceHash;
             Title=BeaconCatalog.Text(x.Title??"",64);
+            Synopsis=StorySynopsis.Find(Id,SourceHash);
+            if(Synopsis!=null)Title=Synopsis.Title;
             Premise=BeaconCatalog.Text(x.Premise??"",160);
             var lines=x.Speech??Array.Empty<PendingSpeechItem>();
             if(lines.Length>8 || lines.Any(line=>line==null || !RomanceBranchRegistry.Identifier(line.Key) || string.IsNullOrWhiteSpace(line.Text))

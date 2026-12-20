@@ -11,8 +11,8 @@ namespace Xunji.ExecutionNative
         {
             var root=AccessTools.DeclaredMethod(typeof(LuaEnvironment),"RunLuaCoroutine")??throw new MissingMethodException("RunLuaCoroutine");
             var unity=NativeFields.Method(typeof(LuaEnvironment),"RunUnityCoroutine",typeof(IEnumerator));
-            if(Harmony.GetPatchInfo(root)?.Owners.Count>0 || Harmony.GetPatchInfo(unity)?.Owners.Count>0)
-                throw new InvalidOperationException("原执行协程已有接管，来源撤销不叠加");
+            NativeFields.RequireFree("剧情协程",root);
+            NativeFields.RequireFree("剧情协程",unity);
             harmony.Patch(root,postfix:new HarmonyMethod(typeof(NativeExecutionConnection),nameof(RootRoutineCreated)));
             harmony.Patch(unity,prefix:new HarmonyMethod(typeof(NativeExecutionConnection),nameof(UnityRoutineStarting)));
         }

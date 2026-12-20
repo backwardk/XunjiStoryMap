@@ -24,7 +24,7 @@ namespace Xunji.ExecutionNative
             if(prior!=null && (prior.Postfixes.Count!=0 || prior.Transpilers.Count!=0 ||
                 prior.Prefixes.Any(p=>p.owner!="local.mortal.storymap.condition-observer" || p.PatchMethod.Name!="RootPrefix" || p.PatchMethod.DeclaringType.FullName!="Xunji.ProductRuntime.NativeConditionObserver") ||
                 prior.Finalizers.Any(p=>p.owner!="local.mortal.storymap.condition-observer" || p.PatchMethod.Name!="RootFinalizer" || p.PatchMethod.DeclaringType.FullName!="Xunji.ProductRuntime.NativeConditionObserver")))
-                throw new InvalidOperationException("来源轨迹入口已有补丁："+name);
+                throw new OccupiedHook("剧情条件",method,prior.Owners);
             harmony.Patch(method,prefix:new HarmonyMethod(typeof(NativeExecutionConnection),nameof(SourceCallStarting)),
                 finalizer:new HarmonyMethod(typeof(NativeExecutionConnection),finalizer));
         }

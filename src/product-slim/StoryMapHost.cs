@@ -63,6 +63,7 @@ namespace Xunji.StoryMap
             public void Dispose(){newCharacter.Cancel();host.Dispose();}
         }
         private readonly Action<string> log;private readonly Func<bool> versionOpen;private BeaconCatalog catalog;
+        internal bool AssistConflict {get;private set;}
         internal StoryMapFactory(Action<string> logger,Func<bool> open){log=logger;versionOpen=open;}
         internal static byte[] CatalogBytes()
         {
@@ -82,7 +83,8 @@ namespace Xunji.StoryMap
             try
             {
                 connection.ExternalLoadStarting=NativeMenuSnapshot.WorldChanging;
-                assist=BattleAssist.Install(versionOpen,log);
+                assist=BattleAssist.Install(versionOpen,log,out bool conflict);
+                AssistConflict=conflict;
                 if(assist!=null)
                 {
                     connection.StoryHandedOff=assist.Arm;
@@ -117,10 +119,10 @@ namespace Xunji.StoryMap
         {
             if(string.IsNullOrEmpty(Text))return;
             if(style==null)style=new GUIStyle(GUI.skin.box){fontSize=Math.Max(16,Screen.height/45),wordWrap=true,alignment=TextAnchor.MiddleCenter};
-            var w=Screen.width*.5f;GUI.Box(new Rect((Screen.width-w)/2,Screen.height*.06f,w,Screen.height*.07f),Text,style);
+            var w=Screen.width*.5f;GUI.Box(new Rect((Screen.width-w)/2,Screen.height*.06f,w,Math.Max(62,Screen.height*.07f)),Text,style);
         }
-        internal static void Show(string text)
-        {var holder=new GameObject("Xunji_StoryMapNotice");holder.hideFlags=HideFlags.HideAndDontSave;DontDestroyOnLoad(holder);holder.AddComponent<StoryMapNotice>().Text=text;}
+        internal static StoryMapNotice Show(string text)
+        {var holder=new GameObject("Xunji_StoryMapNotice");holder.hideFlags=HideFlags.HideAndDontSave;DontDestroyOnLoad(holder);var notice=holder.AddComponent<StoryMapNotice>();notice.Text=text;return notice;}
     }
     // SLIM-01：唯一插件。测试和玩家用同一个 DLL、同一条路径；Debug/Diagnostics 只多写诊断日志，不改行为。
     [BepInPlugin("local.mortal.storymap.xunji","寻迹江湖","0.4.0")]
@@ -145,12 +147,20 @@ namespace Xunji.StoryMap
                 return;
             }
             var entry=enabledSetting;Func<bool> open=()=>entry.Value && VersionGate.Check(build,version,true)==null;
-            var lifecycle=new ExecutionHostLifecycle<NativeMenuExecutionAdapter>(new StoryMapFactory(report,open),report);
+            var factory=new StoryMapFactory(report,open);
+            var lifecycle=new ExecutionHostLifecycle<NativeMenuExecutionAdapter>(factory,report);
+            // 仅向管理器提供固定状态，第三方标识只留在本机详细日志。
+            var identity=" build="+build+" module="+typeof(StoryMapPlugin).Module.ModuleVersionId.ToString("N")+" utc=";
+            StoryMapNotice notice=null;
             HostPhase last=HostPhase.Off;
             schedule=new ExecutionSchedule(open,wanted=>{lifecycle.Tick(wanted);if(lifecycle.Phase!=last){debug("阶段 "+last+" → "+lifecycle.Phase);last=lifecycle.Phase;
-                // 仅在真正接入时记录版本、模块与时间，供本机按需核对；没有路径或存档字段。
-                if(last==HostPhase.Running)logger.LogInfo("XUNJI_HOST_READY build="+build+
-                    " module="+typeof(StoryMapPlugin).Module.ModuleVersionId.ToString("N")+" utc="+DateTime.UtcNow.Ticks);
+                if(notice!=null){notice.Text=null;UnityEngine.Object.Destroy(notice.gameObject);notice=null;}
+                var status=last==HostPhase.Running?(factory.AssistConflict?"LIMITED":"READY"):
+                    last==HostPhase.Refused?(lifecycle.StartupError==typeof(OccupiedHook)?"CONFLICT":"REFUSED"):
+                    last==HostPhase.Draining?"DRAINING":"OFF";
+                logger.LogInfo("XUNJI_HOST_"+status+identity+DateTime.UtcNow.Ticks);
+                if(status=="CONFLICT")notice=StoryMapNotice.Show("模组冲突，寻迹江湖未开启。可用「检查安装」查看。");
+                if(status=="LIMITED")notice=StoryMapNotice.Show("战斗模组冲突。本次停用减伤，仍可重游。");
             }},
                 lifecycle.Stop,()=>ExecutionDrainOwner.Active,ExecutionDrainOwner.Adopt,report);
             ExecutionDispatcher.Create(schedule,debug);

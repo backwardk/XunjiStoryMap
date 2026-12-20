@@ -12,7 +12,8 @@ namespace Xunji.ExecutionNative
         {
             var lua=NativeFields.Method(typeof(MenuDialog),"AddOption",typeof(string),typeof(bool),typeof(LuaEnvironment),typeof(Closure));
             var action=NativeFields.Method(typeof(MenuDialog),"AddOption",typeof(string),typeof(bool),typeof(bool),typeof(UnityAction));
-            if(Harmony.GetPatchInfo(lua)?.Owners.Count>0 || Harmony.GetPatchInfo(action)?.Owners.Count>0)throw new InvalidOperationException("原选择委托已有接管");
+            NativeFields.RequireFree("原版选项",lua);
+            NativeFields.RequireFree("原版选项",action);
             harmony.Patch(lua,prefix:new HarmonyMethod(typeof(NativeExecutionConnection),nameof(ChoiceBuilding)),finalizer:new HarmonyMethod(typeof(NativeExecutionConnection),nameof(ChoiceBuilt)));
             harmony.Patch(action,prefix:new HarmonyMethod(typeof(NativeExecutionConnection),nameof(ChoiceAction)));
         }

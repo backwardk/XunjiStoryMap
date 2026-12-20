@@ -107,11 +107,36 @@ namespace Xunji.ProductNative
             TangmenLodging lodging,Xunji.Product.KongtongFarewell farewell,Xunji.Product.KongtongVisit visit,
             ForgeVisit forge,Xunji.Product.JianglingJourney journey)
         {
+            return WorldHint(detail,reveal,lodging,farewell,visit,forge,journey)??Note(detail,reveal);
+        }
+
+        private static string WorldHint(BeaconDetail detail,bool reveal,TangmenLodging lodging,
+            KongtongFarewell farewell,KongtongVisit visit,ForgeVisit forge,JianglingJourney journey)
+        {
             var stay=detail.Id=="tangmen-study-leave" && detail.Script=="ch2_4_2"?lodging?.Hint(reveal):
                 detail.Id=="tangmen-study-count" && detail.Script=="ch2_4_1"?lodging?.StudyHint(reveal):null;
             return stay??farewell?.Note(detail.Id)??visit?.Note(detail,reveal)??
-                forge?.Note(detail,reveal)??(reveal?journey?.Hint(detail):null)??
-                Note(detail,reveal);
+                forge?.Note(detail,reveal)??(reveal?journey?.Hint(detail):null);
+        }
+
+        // 与梗概分开放置。原有的地点、期限、存档、战斗风险等仍由运行时判定。
+        internal static string DepartureHint(BeaconDetail detail,bool reveal,TangmenLodging lodging,
+            KongtongFarewell farewell,KongtongVisit visit,ForgeVisit forge,JianglingJourney journey)
+        {
+            var world=WorldHint(detail,reveal,lodging,farewell,visit,forge,journey);
+            if(world!=null)return world;
+            var hint=Note(detail,reveal);
+            if(detail.Synopsis==null || string.IsNullOrEmpty(hint))return hint;
+            // 固定的剧情引子不再和简介重复。攻略仍在「前情条件」里按条目查阅。
+            return detail.Id switch
+            {
+                "study-apply" or "study-school-draw" or "pinball" or "study-lan-apprentice" or
+                "mei-outing" or "zhu-forging" or "zhu-forge-challenge" or "zhu-craft" or
+                "zhu-battle-loss" or "snow-invitation" or "snow-departure" or
+                "zhu-work-together" or "meizhu-home-aftermath" or "tangmen-study-leave"=>hint,
+                "ye-valley-rescue" when reveal=>"此处连战，宜先另存。",
+                _=>""
+            };
         }
 
         // 台账保留判定原文，册页只写玩家要找的年月和缺少的前情。

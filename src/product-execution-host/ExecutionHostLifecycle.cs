@@ -13,6 +13,15 @@ namespace Xunji.ExecutionHost
     {
         private readonly IHostFactory<TAdapter> factory;private readonly Action<string> log;
         private IHostBridge bridge;private IHostMenu menu;private bool faulted,menuCleanupFailed;
+        public Type StartupError {get;private set;}
+        [Flags] private enum Reported {None=0,Tick=1,Detach=2,Dispose=4,Gate=8}
+        private Reported reported;
+        private void ReportOnce(Reported part,string message,Exception error)
+        {
+            if((reported & part)!=0)return;
+            reported|=part;
+            Log(message+error.Message);
+        }
         public HostPhase Phase {get;private set;}
         public bool OwnsResources=>bridge!=null || menu!=null;
         public int BridgeReleases {get;private set;}
@@ -41,6 +50,7 @@ namespace Xunji.ExecutionHost
         public bool Stop(){Tick(false);return !OwnsResources;}
         private void Start()
         {
+            StartupError=null;reported=Reported.None;
             try
             {
                 bridge=factory.Attach()??throw new InvalidOperationException("执行桥未建立");
@@ -48,7 +58,7 @@ namespace Xunji.ExecutionHost
                 menu=factory.CreateMenu(adapter)??throw new InvalidOperationException("菜单未建立");
                 Phase=HostPhase.Running;
             }
-            catch(Exception error){Fail("正式执行宿主未启用，原游戏继续；关闭再开启配置才重试："+error.Message);}
+            catch(Exception error){StartupError=error.GetType();Fail("正式执行宿主未启用，原游戏继续；关闭再开启配置才重试："+error.Message);}
         }
         private void TickRunning()
         {
@@ -62,7 +72,7 @@ namespace Xunji.ExecutionHost
             SetEntry(false);
             if(bridge!=null && !Safe())
             {
-                try{bridge.Tick();}catch(Exception error){Log("收尾期间执行桥异常，继续持有："+error);}
+                try{bridge.Tick();}catch(Exception error){ReportOnce(Reported.Tick,"收尾期间执行桥异常，继续持有：",error);}
                 if(!Safe()){TickMenu();return;}
             }
             // 菜单确认释放后才放桥：残留菜单还连着适配器和桥。
@@ -70,14 +80,14 @@ namespace Xunji.ExecutionHost
             if(bridge!=null)
             {
                 try{bridge.Dispose();bridge=null;BridgeReleases++;}
-                catch(Exception error){Log("执行桥暂不能释放，继续持有："+error.Message);return;}
+                catch(Exception error){ReportOnce(Reported.Dispose,"执行桥暂不能释放，继续持有：",error);return;}
             }
             Phase=faulted?HostPhase.Refused:HostPhase.Off;faulted=false;
         }
         private bool Safe()
         {
             try{return bridge.CanDetach;}
-            catch(Exception error){Log("执行桥状态不可读，按不可释放处理："+error.Message);return false;}
+            catch(Exception error){ReportOnce(Reported.Detach,"执行桥状态不可读，按不可释放处理：",error);return false;}
         }
         private void TickMenu()
         {
@@ -86,7 +96,7 @@ namespace Xunji.ExecutionHost
         }
         private void SetEntry(bool open)
         {
-            try{(menu as IHostEntryGate)?.SetEntryOpen(open);}catch(Exception error){Log("菜单入口闸门异常："+error.Message);}
+            try{(menu as IHostEntryGate)?.SetEntryOpen(open);}catch(Exception error){ReportOnce(Reported.Gate,"菜单入口闸门异常：",error);}
         }
         // 释放成功才算释放。失败时保留菜单、不再 Tick、不再转回运行，下次收尾重试；只记第一次，避免每帧写日志。
         private bool ReleaseMenu()

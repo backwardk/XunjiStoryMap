@@ -48,6 +48,7 @@
     <Compile Include="src/product-core/MenuPageSession.cs" />
     <Compile Include="src/product-core/MenuSkinSpec.cs" />
     <Compile Include="src/product-core/ObservedCondition.cs" />
+    <Compile Include="src/product-core/OccupiedHook.cs" />
     <Compile Include="src/product-core/OwnedChoiceLease.cs" />
     <Compile Include="src/product-core/OwnedResourceScope.cs" />
     <Compile Include="src/product-core/OwnedRoutineLease.cs" />
@@ -69,6 +70,7 @@
     <Compile Include="src/product-core/StoryJournal.cs" />
     <Compile Include="src/product-core/StoryJournalKeys.generated.cs" />
     <Compile Include="src/product-core/StoryMenuTicket.cs" />
+    <Compile Include="generated/product-core/StorySynopsis.cs" />
     <Compile Include="src/product-core/StudyDeparture.cs" />
     <Compile Include="src/product-core/YeHealing.cs" />
     <Compile Include="generated/product-core/ZhuLastStand.cs" />

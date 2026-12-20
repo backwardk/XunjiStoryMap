@@ -157,7 +157,7 @@ namespace Xunji.Product
             foreach(var row in Items)
             {
                 if(chapterId!=null && row.Chapter.Id!=chapterId || !row.Matches(filter))continue;
-                string text=row.Chapter.Title+" "+row.BrowseTitle+" "+row.Chapter.Place+" "+row.DeparturePlace;
+                string text=row.Chapter.SearchTitle+" "+row.Detail.SearchTitles(row.BrowseTitle)+" "+row.Chapter.Place+" "+row.DeparturePlace;
                 if(terms.All(t=>text.IndexOf(t,StringComparison.OrdinalIgnoreCase)>=0))yield return row;
             }
         }

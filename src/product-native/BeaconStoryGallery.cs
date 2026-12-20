@@ -16,7 +16,7 @@ namespace Xunji.ProductNative
         private JournalShelf shelf;
         private Chronicle chronicle;
         private Button shelfBack;
-        private bool readingOriginal;
+        private bool shelfSynopsisOpen;
         private StoryJournal shelfHistory;
         private RectTransform shelfRoot,shelfBody;
         private NativePortraitLoader shelfArt;
@@ -130,7 +130,7 @@ namespace Xunji.ProductNative
             ++shelfGeneration;++sectionGeneration;
             var old=shelfRoot;
             shelfRoot=null;shelfBody=null;shelfArt=null;shelf=null;
-            chronicle=null;shelfBack=null;readingOriginal=false;
+            chronicle=null;shelfBack=null;shelfSynopsisOpen=false;
             old.gameObject.SetActive(false);
             UnityEngine.Object.Destroy(old.gameObject);
             foreach(var control in underShelf)if(control!=null)control.SetActive(true);
@@ -145,7 +145,7 @@ namespace Xunji.ProductNative
         {
             if(chronicle?.TryBack()==true)return;
             if(shelf.Selected==null){CloseJournal();return;}
-            if(readingOriginal){DrawSelection(false,true);return;}
+            if(shelfSynopsisOpen){DrawSelection(false,true);return;}
             string id=shelf.Selected.Chapter.Id;
             shelf.CloseChapter();
             DrawShelf(id);
@@ -442,6 +442,13 @@ namespace Xunji.ProductNative
             inputSystem.SetSelectedGameObject(buttons.Single(b=>b.GetComponent<JournalIndexRow>().Key==shelf.Selected.Detail.Id).gameObject);
         }
 
+        // 仅调整按文字测高的段落。小窗保留约 15 像素的正文，固定按钮和标题沿用原尺寸。
+        private int ReadingSize(int normal)
+        {
+            if(!InkOverviewEnabled || Screen.width<=0 || Screen.height<=0)return normal;
+            float scale=Mathf.Min(Screen.width/1920f,Screen.height/1080f);
+            return Mathf.Max(normal,Mathf.Min(30,Mathf.CeilToInt(15f/scale)));
+        }
         private void DrawSelection(bool reveal=false,bool refocus=false)
         {
             int gen=++sectionGeneration;
@@ -465,11 +472,14 @@ namespace Xunji.ProductNative
             if(item.Detail.Script=="ch5_6_5_2_2" || item.Detail.Script=="ch5_6_5_2_3")place="崆峒";
             string time=BeaconDetailText.Timing(item.Detail.TimingNote);
             widgets.Paragraph(content,ref y,"Region",string.IsNullOrEmpty(time)?place:place+"　"+time,25);
-            string note=BeaconDetailText.CurrentNote(item.Detail,reveal && item.BrowseTitle!=item.Detail.Title,Lodging,Farewell,Visit,CampusForge,Journey);
-            if(!string.IsNullOrEmpty(note))widgets.Paragraph(content,ref y,"Story",note,27);
+            var synopsis=item.Detail.Synopsis;
+            if(synopsis!=null)
+                widgets.Paragraph(content,ref y,reveal?"ShelfSynopsis":"ShelfBrief",synopsis.Text(reveal),ReadingSize(27));
+            string note=BeaconDetailText.DepartureHint(item.Detail,reveal,Lodging,Farewell,Visit,CampusForge,Journey);
+            if(!string.IsNullOrEmpty(note))widgets.Paragraph(content,ref y,"Story",note,ReadingSize(27));
             if(item.Location!=JournalLocation.None && item.Opportunity!=JournalOpportunity.Unknown &&
                 (item.Location==JournalLocation.TangmenGate || CampusForge==null || string.IsNullOrEmpty(note)))
-                widgets.Paragraph(content,ref y,"LocalCondition",item.LocationHint,26,true);
+                widgets.Paragraph(content,ref y,"LocalCondition",item.LocationHint,ReadingSize(26),true);
             var paths=shelf.Starts(model);
             foreach(var path in paths)
             {
@@ -484,36 +494,26 @@ namespace Xunji.ProductNative
             }
             var locate=widgets.Button(content,"ShelfLocate",new JournalBox(0,y+6,212,64),"翻到原章",()=>EnterFromShelf(item,null,gen));
             DeparturePanel.Align((RectTransform)locate.transform);
-            // 只展开当前片段的原文，不打开全册剧透，也不进入剧情。
-            var lines=model.Catalog.Romance.ForEvent(item.Chapter.Id).SelectMany(link=>link.Evidence)
-                .Where(e=>e.Detail==item.Detail).GroupBy(e=>e.TextKey).Select(g=>g.First().DisplayText).ToArray();
-            bool options=item.Detail.OptionParagraphs.Count>0;
+            // 只在本段切换简介和梗概，不改变全册剧透选项和跨周目记录。
             Button show=null;
-            bool hiddenTitle=item.BrowseTitle!=item.Detail.Title;
-            if(options || lines.Length>0 || hiddenTitle)
+            if(!reveal && synopsis!=null)
             {
-                string label=options && lines.Length>0?"选项与对白":options?"原文选项":lines.Length>0?"人物对白":"看原题";
                 show=widgets.Button(content,"ShelfSpoiler",new JournalBox(234,y+6,338,64),
-                    reveal?"收起原文":label+"（剧透）",()=>Guard(()=>
+                    SynopsisLabel(false),()=>Guard(()=>
                     {
                         if(gen==sectionGeneration && shelfRoot!=null && ShelfValid() && shelf.Selected==item)
-                            DrawSelection(!reveal,true);
+                            DrawSelection(true,true);
                     }));
                 DeparturePanel.Align((RectTransform)show.transform);
                 show.gameObject.AddComponent<JournalIndexRow>().Key=item.Detail.Id;
             }
             y+=82;
-            if(reveal)
-            {
-                foreach(var text in item.Detail.OptionParagraphs)widgets.Paragraph(content,ref y,"ShelfOption",text,25);
-                foreach(var text in lines)widgets.Paragraph(content,ref y,"ShelfSpeech",text,25);
-            }
             locate.gameObject.AddComponent<JournalIndexRow>().Key=item.Detail.Id;
             Fit(content,h,y);
             if(y>h)content.gameObject.AddComponent<BookScroll>().Bind(content,h);
-            readingOriginal=reveal && show!=null;
-            JournalTypography.Set(Caption(shelfBack),readingOriginal?"返回选段":"返回详录");
-            if(refocus && show!=null)inputSystem.SetSelectedGameObject(show.gameObject);
+            shelfSynopsisOpen=reveal && synopsis!=null;
+            JournalTypography.Set(Caption(shelfBack),shelfSynopsisOpen?"收起梗概":"返回详录");
+            if(refocus)inputSystem.SetSelectedGameObject((show??shelfBack).gameObject);
         }
 
         private void EnterFromShelf(JournalItem item,JournalPath path,int generation)=>Guard(()=>

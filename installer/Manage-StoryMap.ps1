@@ -127,15 +127,26 @@ function Get-StoryMapCheck([string]$dir) {
     $reader=[IO.StreamReader]::new($handle)
     try{$tail=$reader.ReadToEnd()}finally{$reader.Dispose()}
    }finally{$handle.Dispose()}
-   $entries=[regex]::Matches($tail,'(?m)XUNJI_HOST_READY build=(\d+) module=([a-f0-9]{32}) utc=(\d{18})\s*$')
+   # 同次运行可能反复停用和接入。最后状态优先，旧 READY 不能掩盖后来的拒绝。
+   $entries=[regex]::Matches($tail,'(?m)^\[Info[ \t]*:[ \t]*寻迹江湖\] XUNJI_HOST_(?<state>READY|LIMITED|CONFLICT|REFUSED|OFF|DRAINING) build=(\d+) module=([a-f0-9]{32}) utc=(\d{18})[ \t]*\r?$')
    if($entries.Count){
     $entry=$entries[$entries.Count-1].Groups
     $at=[datetime]::new([long]$entry[3].Value,[DateTimeKind]::Utc)
     if($entry[1].Value -eq $r.Build -and $entry[2].Value -eq $module -and $at -le [datetime]::UtcNow -and
        $at -ge (Get-Item -LiteralPath $dll).LastWriteTimeUtc -and $at -le (Get-Item -LiteralPath $log).LastWriteTimeUtc.AddSeconds(1)){
-     $r.Runtime='最近一次匹配 '+$at.ToLocalTime().ToString('yyyy-MM-dd HH:mm')
-     foreach($app in Get-Process -Name Mortal -ErrorAction SilentlyContinue){
-      if($app.Path -eq (Join-Path $dir 'Mortal.exe') -and $app.StartTime.ToUniversalTime() -le $at){$r.Runtime='本次启动有接入记录'}
+     $stamp=$at.ToLocalTime().ToString('yyyy-MM-dd HH:mm')
+     $r.Runtime=switch -CaseSensitive ($entry['state'].Value){
+      'LIMITED' {"战斗冲突，仅停用减伤 $stamp"}
+      'CONFLICT' {"模组冲突，未接入 $stamp"}
+      'REFUSED' {"接入失败 $stamp"}
+      'OFF' {"已停用 $stamp"}
+      'DRAINING' {"正在收尾时的记录 $stamp"}
+      'READY' {"最近一次匹配 $stamp"}
+     }
+     if($entry['state'].Value -ceq 'READY'){
+      foreach($app in Get-Process -Name Mortal -ErrorAction SilentlyContinue){
+       if($app.Path -eq (Join-Path $dir 'Mortal.exe') -and $app.StartTime.ToUniversalTime() -le $at){$r.Runtime='本次启动有接入记录'}
+      }
      }
     }
    }
@@ -148,6 +159,9 @@ function Get-StoryMapCheck([string]$dir) {
    elseif($r.Switch -eq '已关闭'){'需要使用时，退出游戏后点「开启」。'}
    elseif($r.Switch -ne '已开启'){'请核对本模组的配置。'}
    elseif($r.Loader -ne 'winhttp.dll 与包匹配'){'请核对共用加载器，勿直接覆盖。'}
+   elseif($r.Runtime -like '战斗冲突*'){'仍可重游。可在加载器日志里搜索「单场减伤」核对冲突。'}
+   elseif($r.Runtime -like '模组冲突*'){'请在加载器日志里搜索「已有补丁」核对来源。保留共用加载器。'}
+   elseif($r.Runtime -like '接入失败*'){'请查看加载器日志中「寻迹江湖」的报错。'}
    elseif($r.Runtime -eq '本次启动有接入记录'){'可在标题或系统菜单查看入口。'}
    else{'下次启动时请看标题入口。旧记录不能证明本次载入。'}
  }catch{$r.Advice='部分文件无法核对，请检查目录、安装包和日志。'}

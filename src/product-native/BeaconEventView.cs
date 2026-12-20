@@ -389,6 +389,8 @@ namespace Xunji.ProductNative
         {content.sizeDelta=new Vector2(content.sizeDelta.x,Math.Max(viewport,height));}
         private void DrawDetails(bool keepScroll=false,string focusDetailId=null)
         {
+            openSynopsis=requestedSynopsis;
+            requestedSynopsis=null;
             if(disposed)return;if(SyncChart()){RefreshToolbar();return;}
             if(OnPersonLeaf){DrawPersonLeaf();return;}
             if(OnChapter)
@@ -441,7 +443,7 @@ namespace Xunji.ProductNative
             if(drafting && !PopupOpen)
             {
                 // 确认页先落在“返回修改”，避免连续确认直接建档。折叠属性后回到原组。
-                Button focus=null;
+                Button focus=RoleSheet && reviewing?details.Find("Revise")?.GetComponent<Button>():null;
                 foreach(var action in content.GetComponentsInChildren<Button>())
                 {
                     var row=action.GetComponent<JournalIndexRow>()??action.gameObject.AddComponent<JournalIndexRow>();
@@ -502,11 +504,7 @@ namespace Xunji.ProductNative
                     if(item.EventId!=entry.Id)continue;
                     var caption=item.Title.Length>0?item.Title:model.DetailTitle(entry.Details.First(d=>d.Id==item.DetailId));
                     PageLink(content,"Reading_"+item.Id,ref y,caption,generation,()=>model.LocateReading(item.Id),item.DetailId);
-                    if(model.ShowSpoilers)
-                    {
-                        if(item.Premise.Length>0)widgets.Paragraph(content,ref y,"ReadingPremise",item.Premise,24);
-                        foreach(var line in item.Speech)widgets.Paragraph(content,ref y,"Speech",line,24);
-                    }
+                    DrawSynopsis(content,ref y,generation,item.Id,item.Synopsis);
                 }
                 return;
             }
