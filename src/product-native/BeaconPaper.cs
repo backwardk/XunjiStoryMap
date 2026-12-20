@@ -89,7 +89,6 @@ namespace Xunji.ProductNative
 
     public sealed partial class NativeBeaconPage
     {
-        private Sprite leafBrush;
         private Font leafHand;
         // 篇名借用原版标题行书。逐字确认覆盖，缺一字则整条仍用正文宋体。
         private float LeafHeading(RectTransform parent,string title,float width)
@@ -113,7 +112,6 @@ namespace Xunji.ProductNative
                 return matches.Select(s=>s.texture).Distinct().Count()==1?matches[0]:null;
             }
             var paper=Find("pic_paper_002",240,300);
-            leafBrush=Find("icon_brush_1",304,88);
             var bg=JournalWidgets.Box(surface,"Fibre",new JournalBox(0,0,0,0));
             JournalWidgets.Stretch(bg);
             bg.gameObject.AddComponent<LeafPaper>().Bind(paper);

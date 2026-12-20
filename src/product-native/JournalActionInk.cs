@@ -21,8 +21,6 @@ namespace Xunji.ProductNative
             // 由纸签自身绘制焦点，避免另一层墨刷压住底纹和字。
             return false;
         }
-        private Sprite stock,original;
-        private Image.Type originalType;
         // 短笺用朱色主操作和淡色翻阅签，焦点跟随各自的签底。
         internal static void Leaf(Button button,bool main=false,bool secondary=false)
         {
@@ -33,20 +31,12 @@ namespace Xunji.ProductNative
             paper.selected=paper.over=false;
             paper.SetVerticesDirty();
             var fx=button.GetComponent<JournalButtonFx>();
-            // 离开短笺时恢复普通按钮的原图。
-            if(fx.Brush!=null)
-            {
-                bool ink=(main || secondary) && paper.stock!=null;
-                fx.Brush.sprite=ink?paper.stock:paper.original;
-                fx.Brush.type=ink?Image.Type.Simple:paper.originalType;
-                fx.Brush.color=Color.white;
-            }
             fx.IdleColor=main?new Color(1,.96f,.84f):new Color(.17f,.14f,.11f);
             fx.FocusInk=null;
             if(main || secondary)fx.FocusInk=paper.FocusInk;
             fx.SetCurrent(false);
         }
-        internal static void Attach(Button button,Sprite stock=null)
+        internal static void Attach(Button button)
         {
             string key=button.name;
             if(key=="ExecuteUnavailable" || key.StartsWith("Node_",StringComparison.Ordinal))return;
@@ -54,14 +44,12 @@ namespace Xunji.ProductNative
             JournalWidgets.Stretch(rect);
             rect.SetAsFirstSibling();
             var paper=rect.gameObject.AddComponent<JournalActionInk>();
-            var brush=button.GetComponent<JournalButtonFx>()?.Brush;
-            paper.stock=stock;
-            if(brush!=null){paper.original=brush.sprite;paper.originalType=brush.type;}
             paper.raycastTarget=false;
             paper.primary=key is "CurrentEntry" or "NewEntry" or "PopupConfirm" or "ConfirmExecution"
                 or "ChapterLoad" or "ChapterRoutes" or "PersonStart" or "ShelfStart" or "Review" or "DetailRoute" or "StartNewRole" or "AdjustRomance" or "CampusReturn"
                 || key.StartsWith("PeriodStart_",StringComparison.Ordinal);
             paper.row=key is "Event" or "Route" or "Detail" or "Character" or "Observation" or "Group" or "SearchDetail"
+                || key.StartsWith("FindHit_",StringComparison.Ordinal)
                 || key.StartsWith("ShelfItem_",StringComparison.Ordinal)
                 || key.StartsWith("PersonChapter_",StringComparison.Ordinal)
                 || key.StartsWith("PersonBranch_",StringComparison.Ordinal)

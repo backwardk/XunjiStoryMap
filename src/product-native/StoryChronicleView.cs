@@ -28,7 +28,7 @@ namespace Xunji.ProductNative
     {
         private void OpenYears()=>OpenJournalView(BookView.Years);
         private void OpenPeople()=>OpenJournalView(BookView.People);
-        private enum BookView { Shelf, Years, People }
+        private enum BookView { Shelf, Years, People, Search }
 
         // 与详录共用遮罩、素材生命周期和返回路径。翻页不改本局或旧目录选择。
         private sealed class Chronicle

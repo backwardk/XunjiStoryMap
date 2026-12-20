@@ -153,12 +153,16 @@ namespace Xunji.Product
 
         public IEnumerable<JournalItem> Find(JournalFilter filter=JournalFilter.All,string query="",string chapterId=null)
         {
-            var terms=BeaconCatalog.QueryTerms(query??"");
+            var terms=new StoryQuery(query);
+            bool all=string.IsNullOrWhiteSpace(query);
             foreach(var row in Items)
             {
                 if(chapterId!=null && row.Chapter.Id!=chapterId || !row.Matches(filter))continue;
-                string text=row.Chapter.SearchTitle+" "+row.Detail.SearchTitles(row.BrowseTitle)+" "+row.Chapter.Place+" "+row.DeparturePlace;
-                if(terms.All(t=>text.IndexOf(t,StringComparison.OrdinalIgnoreCase)>=0))yield return row;
+                if(all || terms.Match(StoryQuery.Fold(row.Chapter.Title),StoryQuery.Fold(row.Chapter.OriginalTitle),StoryQuery.Fold(row.Chapter.Place),"")>=0 ||
+                    terms.Match(StoryQuery.Fold(row.BrowseTitle),StoryQuery.Words(StoryTerms.DetailTitles(row)),
+                    StoryQuery.Words(StoryTerms.DetailWords(catalog,row)),StoryQuery.Words(new[]{
+                        StoryTerms.Setting(catalog,row.Chapter),row.Chapter.Place,row.Chapter.TimeLabel}))>=0)
+                    yield return row;
             }
         }
 

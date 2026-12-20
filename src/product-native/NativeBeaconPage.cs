@@ -60,7 +60,8 @@ namespace Xunji.ProductNative
             premisePreview=previewPremise;premiseExecute=executePremise;
             canvas=host;inputSystem=EventSystem.current;model=new BeaconBrowserModel(catalog,allowedEntryMode,routes,newCharacterRoutes:newCharacter!=null);closed=onClose;observation=observe;toggleObservation=toggle;
             if(selectedEvent!=null)model.Select(selectedEvent);
-            widgets=new JournalWidgets(new JournalTypography(font),paper,brush,hover,press);
+            widgets=new JournalWidgets(new JournalTypography(font),paper,brush,hover,press)
+                {SelectionFill=new Color(.43f,.155f,.095f,1)};
             skin=NativeMenuSkin.Find();palette=BeaconPalette.For(!InkOverviewEnabled && skin[MenuSkinSpec.Frame]!=null,skin[MenuSkinSpec.Plate]!=null);widgets.Typography.Ink=palette.Text;widgets.Decorate=SkinButton;
             var canvasRect=host.transform as RectTransform;if(canvasRect==null)throw new ArgumentException("宿主缺少画布矩形");
             canvasSize=canvasRect.rect.size;

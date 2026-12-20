@@ -1,0 +1,160 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+
+namespace Xunji.Product
+{
+    // 只在一条登记的字段内拆词。词序可换，不把不同细目、两条来路拼成一个答案。
+    internal sealed class StoryQuery
+    {
+        private readonly string[] parts;
+        private readonly string whole;
+        internal bool Empty=>whole.Length==0;
+        internal StoryQuery(string query)
+        {
+            query=(query??"").Trim();
+            if(query.Length>120)query=query.Substring(0,120);
+            parts=BeaconCatalog.QueryTerms(query).Select(Fold).Where(w=>w.Length>0).Distinct().ToArray();
+            whole=Fold(query);
+        }
+
+        // 只折叠本册常用异体字，保持 Unity 下不依赖系统语言包。
+        private static readonly Dictionary<char,char> variants=BuildVariants();
+        private static Dictionary<char,char> BuildVariants()
+        {
+            const string pairs="門门師师龍龙蘭兰雲云葉叶螢萤瑩莹鈴铃與与親亲會会舊旧書书說说戰战學学歸归湯汤約约場场訴诉決决劍剑劑剂裡里戲戏傳传來来練练廟庙燈灯愛爱藥药頭头鍛锻禮礼聲声組组禪禅廬庐談谈壽寿別别徑径賽赛鐵铁遺遗間间後后覓觅幫帮對对應应數数斷断陣阵夢梦擇择讓让爭争陸陆許许黃黄長长傷伤隱隐鄉乡難难術术軍军兇凶雙双俠侠選选過过關关謝谢寶宝謠谣訪访覺觉畫画請请護护離离墜坠領领問问蘇苏結结緣缘羅罗樓楼錦锦體体歲岁陽阳頂顶穀谷鍊炼賣卖遠远莊庄強强興兴開开鬥斗遲迟襲袭險险獨独雜杂貨货隊队須须櫃柜贈赠爐炉東东鄭郑從从廳厅煙烟遊游憶忆歷历錄录讀读閣阁寧宁殺杀實实營营衝冲圍围鍋锅飛飞煉炼張张騙骗風风還还撿捡證证線线絲丝錢钱尋寻歎叹載载醫医輪轮戀恋聽听買买達达語语習习";
+            var map=new Dictionary<char,char>();
+            for(int i=0;i<pairs.Length;i+=2)map[pairs[i]]=pairs[i+1];
+            return map;
+        }
+        internal static string Fold(string value)
+        {
+            if(string.IsNullOrEmpty(value))return "";
+            var b=new StringBuilder(value.Length);
+            foreach(var c in value)
+            {
+                if(!char.IsLetterOrDigit(c))continue;
+                b.Append(variants.TryGetValue(c,out var simplified)?simplified:char.ToLowerInvariant(c));
+            }
+            string text=b.ToString();
+            // 时间字段同时有原生数字日期和册页上的汉字日期。
+            if(text.Contains("年") || text.Contains("月"))
+            {
+                string[] names={"","一","二","三","四","五","六","七","八","九","十","十一","十二"};
+                for(int n=12;n>0;n--)text=text.Replace(names[n]+"年",n+"年").Replace(names[n]+"月",n+"月");
+            }
+            return text;
+        }
+
+        internal static string Words(IEnumerable<string> values)=>
+            string.Join("|",values.Where(s=>!string.IsNullOrEmpty(s)).Select(Fold).Where(s=>s.Length>0).Distinct());
+
+        // 每个片段至少两字。单字只接受玩家独立输入，不能把名字拆成散落的字。
+        // 高分命中先试整词，失败才尝试多种切法；短词误配不能挤掉完整标题。
+        internal int Match(string title,string aliases,string nearby,string context)
+        {
+            if(Empty)return -1;
+            if(title==whole)return 1000;
+            if(title.Contains(whole))return 810;
+            if(aliases.Contains(whole))return 710;
+            if(nearby.Contains(whole))return 350;
+            // 中文连写与分词共用优先级，单字或缩写仍允许按玩家给出的边界检索。
+            if(context.Contains(whole))return -1;
+            int joined=Split(whole);
+            if(joined>0)return joined;
+            int best=900;
+            bool primary=false;
+            foreach(var part in parts)
+            {
+                int q=Weight(part);
+                if(q<0)q=Split(part);
+                if(q<0)return -1;
+                if(q>0)primary=true;
+                best=Math.Min(best,q==0?235:q);
+            }
+            return primary?best:-1;
+
+            int Weight(string term)=>title.Contains(term)?640:aliases.Contains(term)?520:
+                nearby.Contains(term)?320:context.Contains(term)?0:-1;
+            int Split(string term)
+            {
+                if(term.Length<4)return -1;
+                var scores=new int[term.Length+1];
+                for(int i=1;i<scores.Length;i++)scores[i]=-1;
+                for(int i=0;i<=term.Length-2;i++)
+                {
+                    if(scores[i]<0)continue;
+                    for(int j=i+2;j<=term.Length;j++)
+                    {
+                        int w=Weight(term.Substring(i,j-i));
+                        if(w<0)break;
+                        int value=Math.Max(scores[i],w);
+                        if(value>scores[j])scores[j]=value;
+                    }
+                }
+                return Math.Min(410,scores[term.Length]);
+            }
+        }
+    }
+
+    // 经核对的俗称只属于对应的人或片段；未公开的梗概、结局不作普通关键词。
+    internal static class StoryTerms
+    {
+        internal static IEnumerable<string> Names(RomanceCharacter c)
+        {
+            yield return c.Name;
+            foreach(var a in c.Aliases)yield return a;
+            switch(c.Id)
+            {
+                case "girl6":yield return "师父";yield return "师傅";yield return "兰师父";yield return "夺魄幽兰";break;
+                case "girl8":yield return "小菊";break;
+                case "sister1":yield return "默铃";break;
+                case "girl2":yield return "叶姑娘";break;
+            }
+        }
+
+        internal static string Synonyms(string id)=>id switch
+        {
+            "lantern-xiang-company"=>"上元出游 逛街 花灯 元宵节 灯会",
+            "birthday-herbs" or "birthday-elixir"=>"二师兄 炼丹 丹房",
+            "birthday-travel"=>"@@LOM:P_Party_01:cdb0d6d654ea1b04287011aa1285b650e84bcd47c2110a5414f45b733ed0e0ae@@ 祝寿",
+            "study-lan-apprentice"=>"拜师 夺魄门",
+            "snow-confession"=>"表白 告白",
+            "pinball"=>"弹珠机 弹球",
+            "zhu-first-forge" or "zhu-forging"=>"打铁 锻冶",
+            "zhu-work-together"=>"下山打工 帮工",
+            "marriage-talk"=>"招亲 提亲",
+            "civil-war-awake"=>"掌门苏醒",
+            "civil-war-start"=>"唐门内战",
+            "ye-market"=>"逛街",
+            _=>""
+        };
+
+        internal static string[] DetailTitles(JournalItem item)
+        {
+            var d=item.Detail;
+            if(item.BrowseTitle!=d.Title)return new[]{item.BrowseTitle};
+            return new[]{item.BrowseTitle,d.SearchTitles(item.BrowseTitle)}.Concat(
+                (Synonyms(d.Id)+JianglingJourney.SearchWords(d)).Split(' ')).ToArray();
+        }
+
+        // “小梅与小竹”是篇名。小竹的铸剑不能仅凭同篇把小梅也算进去。
+        internal static string Setting(BeaconCatalog catalog,BeaconEvent chapter)
+        {
+            string name=StoryQuery.Fold(chapter.SearchTitle);
+            foreach(var person in catalog.Romance.Characters)
+                foreach(var alias in Names(person).Where(a=>a.Length>1))
+                    name=name.Replace(StoryQuery.Fold(alias)," ");
+            return name;
+        }
+
+        internal static IEnumerable<string> DetailWords(BeaconCatalog catalog,JournalItem item)
+        {
+            var links=catalog.Romance.ForEvent(item.Chapter.Id);
+            var d=item.Detail;
+            return new[]{item.DeparturePlace,d.Synopsis?.Brief,d.TimingNote}
+                .Concat(links.Where(l=>l.CanShowName(false,d)).SelectMany(l=>Names(l.Character)));
+        }
+    }
+}

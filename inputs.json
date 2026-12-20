@@ -1,8 +1,8 @@
 {
  "build": "27412509",
  "release": "release_1.0.6001.5",
- "revision": 491,
- "candidate": "536D45CC248A7356ADF54DA6302A631A7C537BB94564DB50B133F0485065C5A3",
+ "revision": 495,
+ "candidate": "27F64960C819B0A56150B5FD2105383907A0C8A17240A4CE07698E3058C886E8",
  "game": {
   "Managed/Ak.Wwise.Api.WAAPI.dll": "04a1bbbcf8fd9741762a4ed6b09921a47defc263ca20b62dc14ca4e59b352fa7",
   "Managed/AK.Wwise.Unity.API.dll": "cb66a82559ceeb123cbb2caa4c3b49c89824c5daa8ec777e1e5959dbb8b85fb2",
@@ -148,6 +148,7 @@
   "product-core/KongtongVisit.cs": "aa75c8a9a1d444fa73fbc0456a169f91497ab3267aa7b56724bb7dd2594bbbef",
   "product-core/RomanceEntryContextRegistry.cs": "6cf1e9aaa9068d8fb9f769e0ffd10c1965da33fba7381694fabf69855801fa9c",
   "product-core/RouteJumpRegistry.cs": "d4b49d390f625d25cd249bd58915b2d1761a408cf47185594901befd0c294ecd",
+  "product-core/StoryQuery.cs": "3a1285d5f76cf05536879c93dc013f93704e5420d0cfdfb1a97514de698bede8",
   "product-core/StorySynopsis.cs": "d5d3892d47c867186417e7a8350c8c2b8365976555213ea65ca95e1142fb122e",
   "product-core/ZhuLastStand.cs": "9da2c2e4822a529cc09d37cdcfefad238948c954c52be99ec71a5d40ef00bbf8",
   "product-native/BeaconDetailText.cs": "1cb6662811aee9093b8740cdf3c53840012cbd373c8dcb3bdc847069d7422efd",

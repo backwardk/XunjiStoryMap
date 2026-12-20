@@ -46,7 +46,7 @@ namespace Xunji.ProductNative
             // CL-002：底板只在大窗也取到时套用（MenuSkinSpec.UsePlate），大窗缺失退浅底时不在浅底上套深色底板。
             if(InkOverviewEnabled)
             {
-                JournalActionInk.Attach(button,leafBrush);
+                JournalActionInk.Attach(button);
                 if(name is "PopupConfirm" or "PopupCancel" or "ConfirmExecution" or "PreserveRomance" or
                     "AdjustRomance" or "TogglePremise" or "Back" or "Conditions" or "Spoilers" or "Close" or "OpenOverview" or "CurrentEntry" or "NewEntry")DeparturePanel.Align(rect);
             }

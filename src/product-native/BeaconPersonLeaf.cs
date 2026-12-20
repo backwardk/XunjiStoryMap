@@ -87,7 +87,7 @@ namespace Xunji.ProductNative
             root.Find("Close").gameObject.SetActive(false);
             root.Find("Location")?.gameObject.SetActive(false);
             back.gameObject.SetActive(true);
-            JournalTypography.Set(Caption(back),personLeaf.Reading?"收起梗概":personLeaf.FromChapter?(chapterKey=="kongtong-study"?"回到留学":"返回本篇"):returnBook==null?"返回人物":"返回人物志");
+            JournalTypography.Set(Caption(back),personLeaf.Reading?"收起梗概":personLeaf.FromChapter?(chapterKey=="kongtong-study"?"回到留学":"返回本篇"):FromSearch?"返回查找":returnBook==null?"返回人物":"返回人物志");
         }
 
         // 只选本段实际展示过、且资源地址可直接核对的神情。多人同场须同时匹配人物和脚本。

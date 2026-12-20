@@ -92,7 +92,7 @@ namespace Xunji.ProductNative
             float w=chapterTab==ChapterTab.People?Math.Min(922,ArticleWidth):ArticleWidth,h=front?618:count>0?Mathf.Clamp(236+count*78,400,744):758;
             float x=(layout.Width-w)/2,y=(layout.Height-h)/2;
             var close=root.Find("Close").GetComponent<Button>();
-            float sectionX=LeafFrame(w,h,entry.Title,front?"返回总览":openSynopsis==null?"返回本篇":"返回片段",close);
+            float sectionX=LeafFrame(w,h,entry.Title,front?(FromSearch?"返回查找":"返回总览"):openSynopsis==null?"返回本篇":"返回片段",close);
             void Dock(Button b,float left,float width)
             {
                 var r=(RectTransform)b.transform;

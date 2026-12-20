@@ -38,6 +38,8 @@ namespace Xunji.ProductNative
             internal string Opener,Focus,Destination,Branch,Person,Mission,Chapter,Detail,Query;
             internal int Year;
             internal JournalFilter Filter;
+            internal StoryScope Scope;
+            internal bool Important;
             internal float Scroll;
             internal bool FromOverview;
             internal BookPlace Previous;
@@ -51,10 +53,15 @@ namespace Xunji.ProductNative
             place.Destination=model.SelectedId;
             place.Branch=model.SelectedBranch?.Id;
             returnBook=place;
-            if(place.View==BookView.People)PreparePersonLeaf(shelfHistory,place.Person);
+            if(place.View==BookView.People || place.View==BookView.Search && place.Person!=null)
+            {
+                PreparePersonLeaf(shelfHistory,place.Person);
+                if(personLeaf!=null && place.Detail!=null)personLeaf.Detail=place.Detail;
+            }
             CloseJournal();
             SuspendOverview();
-            finding=coverChapter=coverPreview=false;
+            finding=coverPreview=false;
+            coverChapter=place.View==BookView.Search && model.SelectedBranchContext!=null;
             pagePositions.Clear();
             RefreshBrowser(detailId,true);
             FocusBrowser();
@@ -89,7 +96,7 @@ namespace Xunji.ProductNative
 
         private void ShowBook(BookView view,StoryJournal current,BookPlace place)
         {
-            bookOpener=place?.Opener??(view==BookView.People?"OpenPeople":view==BookView.Years?"OpenYears":"OpenJournal");
+            bookOpener=place?.Opener??(view==BookView.Search?"OpenClassic":view==BookView.People?"OpenPeople":view==BookView.Years?"OpenYears":"OpenJournal");
             shelfHistory=current;
             model.SetExperiencedDetails(current.Items.Where(i=>i.Matches(JournalFilter.Experienced)).Select(i=>i.Detail.Id));
             shelf=new JournalShelf(current);
@@ -104,6 +111,11 @@ namespace Xunji.ProductNative
                 child.gameObject.SetActive(false);
             }
             shelfArt=shelfRoot.gameObject.AddComponent<NativePortraitLoader>();
+            if(view==BookView.Search)
+            {
+                DrawFinder(place);
+                return;
+            }
             if(view!=BookView.Shelf)
             {
                 chronicle=new Chronicle(this,current,view==BookView.People,place);

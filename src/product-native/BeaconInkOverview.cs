@@ -270,7 +270,8 @@ namespace Xunji.ProductNative
         private bool SmallSheet=>SinglePage && (model.Draft==null || CoverBond || WorldReview || RoleSheet) && !returnReview;
         private bool FromYearRoute=>model.RouteMode && AtBookDestination && returnBook.View==BookView.Years;
         // 只在书签对应的正文或来路页收起旧目录按钮，人物见闻沿用专页。
-        private bool FromDetailShelf=>AtBookDestination && returnBook.View==BookView.Shelf &&
+        private bool FromSearch=>AtBookDestination && returnBook.View==BookView.Search;
+        private bool FromDetailShelf=>AtBookDestination && (returnBook.View==BookView.Shelf || FromSearch) &&
             !OnChapter && !OnPersonLeaf && !model.ReadingMode;
         private bool CompactPath=>SmallSheet && !model.ConditionsOpen && model.Draft==null &&
             (CoverBond || FromYearRoute || FromDetailShelf ||
@@ -356,7 +357,7 @@ namespace Xunji.ProductNative
             }
             if(!CompactPath)return;
             var close=root.Find("Close").GetComponent<Button>();
-            JournalTypography.Set(Caption(close),CoverBond?"← 返回人物":FromYearRoute?"← 返回年卷":FromDetailShelf?"← 返回选段":"← 返回上页");
+            JournalTypography.Set(Caption(close),FromSearch?"← 返回查找":CoverBond?"← 返回人物":FromYearRoute?"← 返回年卷":FromDetailShelf?"← 返回选段":"← 返回上页");
             JournalActionInk.Leaf(close,secondary:true);
             if(canRead)
             {
@@ -370,7 +371,7 @@ namespace Xunji.ProductNative
                 JournalActionInk.Leaf(newEntry,secondary:true);
                 if(!newEntry.interactable)newEntry.gameObject.SetActive(false);
                 if((notice as Text)?.text=="沿用本局，须先读档至自由行动。")Notice(FromYearRoute?"读档后，自由行动时再翻年卷。":
-                    FromDetailShelf?"读档后，自由行动时再翻详录。":"读档后，在自由行动时打开本篇。");
+                    FromSearch?"读档至自由行动，再来查找。":FromDetailShelf?"读档后，自由行动时再翻详录。":"读档后，在自由行动时打开本篇。");
             }
             else if(CompactPath && EmptyLibrary && newEntry.isActiveAndEnabled)
             {
@@ -519,8 +520,13 @@ namespace Xunji.ProductNative
             var person=coverPerson==null?null:model.Catalog.Romance.Characters.FirstOrDefault(c=>c.Id==coverPerson);
             var journal=JournalSource?.Invoke();
             model.SetExperiencedDetails(journal?.Items.Where(i=>i.Matches(JournalFilter.Experienced)).Select(i=>i.Detail.Id));
-            if(journal==null)coverPerson=null;
-            InkButton("OpenClassic",new JournalBox(w-m-350,34,188,68),"查找",()=>LeaveOverview(()=>Browse(false),true));
+            bool noJournal=journal==null;
+            if(noJournal)coverPerson=null;
+            InkButton("OpenClassic",new JournalBox(w-m-350,34,188,68),"查找",()=>
+            {
+                if(noJournal)LeaveOverview(()=>Browse(false),true);
+                else OpenJournalView(BookView.Search);
+            });
             InkButton("CloseOverviewPage",new JournalBox(w-m-146,34,146,68),coverPerson==null?"合卷":"返回",ReturnCover);
             Rule(new JournalBox(m,118,inner,2));
 
