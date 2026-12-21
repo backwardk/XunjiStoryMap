@@ -95,7 +95,7 @@ namespace Xunji.Setup
                 for(int i=0;i<4;i++)g.DrawString("寻迹江湖"[i].ToString(),font,ink,26+i*46,27);
                 g.FillRectangle(seal,224,36,20,34);
                 g.DrawString("唐",small,Brushes.White,225,38);g.DrawString("门",small,Brushes.White,225,52);
-                g.DrawString("活侠传模组    /    安装管理     R497",label,accent,33,85);
+                g.DrawString("活侠传模组    /    安装管理     "+Engine.DisplayVersion,label,accent,33,85);
             }
             using(var line=new Pen(Color.FromArgb(154,134,96)))g.DrawLine(line,0,132,728,132);
         }

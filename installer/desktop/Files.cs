@@ -23,7 +23,8 @@ namespace Xunji.Setup
         public const string Current = "2805026EDDE44D5927E6B466049D685D7B22C2F43D1AEB48572A6D40C674A5F8";
         const string Original = "D7D53C9557B0A3A6EDD389299D1F67F58A2ACB47A239D75C87E770E893B90ED1";
         const string OldProxy = "CC643B54484F694A8E0E6641CAC79D74141009AFC9E24D826F6FD7FD48FD182A";
-        public const string Revision = "R497", Build = "27412509";
+        public const string ReleaseVersion = "0.4.0", Build = "27412509";
+        public const string DisplayVersion = "v"+ReleaseVersion;
         static readonly Dictionary<string,string> Versions = new Dictionary<string,string> {
             { "118C5D59451B0189F05B6713E01BC24502FBD46A2EC11E15143A40C34CDEDC93","R469" },
             { "9A01890E4036834312A20B9EE443A7EF217A4B6C03E5941272BA55B46806666E","R471" },
@@ -31,7 +32,7 @@ namespace Xunji.Setup
             { "F996F5528D5105F6050ED0DA0E0B073DE529809B183603F5181990203DDB6E92","R485" },
             { "536D45CC248A7356ADF54DA6302A631A7C537BB94564DB50B133F0485065C5A3","R491" },
             { "27F64960C819B0A56150B5FD2105383907A0C8A17240A4CE07698E3058C886E8","R495" },
-            { Current,"R496" }
+            { Current,DisplayVersion }
         };
         static readonly UTF8Encoding Utf8 = new UTF8Encoding(false,true);
         static JavaScriptSerializer Json() { return new JavaScriptSerializer { MaxJsonLength=32*1024*1024, RecursionLimit=18 }; }

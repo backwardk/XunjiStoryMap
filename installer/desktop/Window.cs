@@ -15,8 +15,9 @@ using System.Text;
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 [assembly: AssemblyTitle("寻迹江湖 · 安装管理")]
 [assembly: AssemblyProduct("寻迹江湖")]
-[assembly: AssemblyVersion("0.4.0.497")]
-[assembly: AssemblyFileVersion("0.4.0.497")]
+[assembly: AssemblyVersion(Xunji.Setup.Engine.ReleaseVersion+".0")]
+[assembly: AssemblyInformationalVersion(Xunji.Setup.Engine.ReleaseVersion)]
+[assembly: AssemblyFileVersion(Xunji.Setup.Engine.ReleaseVersion+".498")]
 namespace Xunji.Setup
 {
     public sealed class Window:Form
@@ -143,7 +144,7 @@ namespace Xunji.Setup
                 version.Text="Build "+(s.Game??"未核实");
                 loader.Text=s.Front=="缺少"?"随包安装  5.4.23.5":s.Front==null?"待核对":s.Front=="旧入口"?"旧入口 version.dll":"BepInEx  "+s.Front;
                 string explanation=s.Failure!=""?s.Failure:s.CanImport?
-                    (s.CurrentVersion?"R496 可以继续使用。需要管理开关或回退时，再接入安装器。":"可保留原配置并更新插件。")+
+                    (s.CurrentVersion?"现有插件可以继续使用。需要管理开关或回退时，再接入安装器。":"可保留原配置并更新插件。")+
                     "\n已用模组管理器安装的玩家，请继续用原工具更新。":
                     s.Front=="缺少"?"将一并安装 BepInEx 5.4.23.5，无需另行下载。":
                     s.Front=="旧入口"?"旧入口可能无法从 Steam 加载，切换前会单独确认。":
@@ -213,37 +214,42 @@ namespace Xunji.Setup
         }
         void CopyReport(){
             var s=status;if(s==null||s.Recover){Tell("请先选择可检查的目录。");return;}
-            Clipboard.SetText("寻迹江湖 R497 / Build "+s.Game+" / BepInEx "+(s.Front??"待核对")+" / "+s.Installed+
+            Clipboard.SetText("寻迹江湖 "+Engine.DisplayVersion+" / Build "+s.Game+" / BepInEx "+(s.Front??"待核对")+" / "+s.Installed+
                 (s.HasConfig?(s.On?" / 开启":" / 关闭"):" / 无配置")+"\n"+s.Advice+(s.Failure==""?"":"安装检查未通过"));
             Tell("已复制版本和状态，不含路径、日志或存档。");
         }
         bool checking;
-        class Release {public string tag_name {get;set;} public bool draft {get;set;}}
-        public static int Latest(string text){
-            var entries=new JavaScriptSerializer().Deserialize<Release[]>(text);
-            int newest=0;
-            foreach(var e in entries.Where(x=>x!=null && !x.draft)){
-                var m=Regex.Match(e.tag_name??"",@"^v[0-9.]+-r([0-9]{1,8})$");
-                if(m.Success)newest=Math.Max(newest,int.Parse(m.Groups[1].Value));
-            }
-            if(newest==0)throw new InvalidDataException();
-            return newest;
+        class Release {
+            public string tag_name {get;set;}
+            public bool draft {get;set;}
+            public bool prerelease {get;set;}
+        }
+        // 仅比较 GitHub 正式版本，修订号不代表主版本、次版本或补丁号。
+        public static Version Latest(string text){
+            var entry=new JavaScriptSerializer().Deserialize<Release>(text);
+            if(entry==null||entry.draft||entry.prerelease||entry.tag_name==null)throw new InvalidDataException();
+            var tag=entry.tag_name;
+            if(tag=="v0.4.0-r497")return new Version(0,4,0);
+            Version version;
+            if(!Regex.IsMatch(tag,@"\Av(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)\z")||
+               !Version.TryParse(tag.Substring(1),out version))throw new InvalidDataException();
+            return version;
         }
         async void CheckUpdates(){
             if(checking)return;
             checking=true;
             string msg;
             try{
-                int latest=await Task.Run(()=>{
-                    var req=(HttpWebRequest)WebRequest.Create("https://api.github.com/repos/backwardk/XunjiStoryMap/releases?per_page=8");
-                    req.UserAgent="XunjiStoryMap-Setup/"+Engine.Revision;
+                Version latest=await Task.Run(()=>{
+                    var req=(HttpWebRequest)WebRequest.Create("https://api.github.com/repos/backwardk/XunjiStoryMap/releases/latest");
+                    req.UserAgent="XunjiStoryMap-Setup/"+Engine.ReleaseVersion;
                     req.Timeout=req.ReadWriteTimeout=8000;
                     req.AllowAutoRedirect=false;
                     ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
                     using(var response=req.GetResponse())using(var reader=new StreamReader(response.GetResponseStream()))
                         return Latest(reader.ReadToEnd());
                 });
-                msg=latest>int.Parse(Engine.Revision.Substring(1))?"发现 R"+latest+"。下载前请核对游戏 Build。":"安装器 "+Engine.Revision+" 已是当前版本。";
+                msg=latest>new Version(Engine.ReleaseVersion)?"发现 v"+latest+"。下载前请核对游戏 Build。":"安装器 "+Engine.DisplayVersion+" 已是当前版本。";
             }catch{msg="暂时无法查询 GitHub，不影响离线安装。";}
             finally{checking=false;}
             if(IsDisposed||Disposing)return;

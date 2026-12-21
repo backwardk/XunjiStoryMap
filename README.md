@@ -12,17 +12,17 @@
 >
 > [查常见模组、已测版本和排查办法](游戏版本兼容说明.md)
 
-### 安装 R497
+### 安装 v0.4.0
 
-**[下载寻迹江湖安装器 · Windows x64（约 1.2 MB）](https://github.com/backwardk/XunjiStoryMap/releases/download/v0.4.0-r497/XunjiStoryMap-R497-Build27412509-Setup.exe)**　[其他下载与校验](https://github.com/backwardk/XunjiStoryMap/releases/tag/v0.4.0-r497)　[安装与卸载](安装与卸载说明.md)
+**[下载寻迹江湖安装器 · Windows x64（约 1.2 MB）](https://github.com/backwardk/XunjiStoryMap/releases/download/v0.4.0/XunjiStoryMap-v0.4.0-Build27412509-Setup.exe)**　[其他下载与校验](https://github.com/backwardk/XunjiStoryMap/releases/tag/v0.4.0)　[安装与卸载](安装与卸载说明.md)
 
 **第一次装**　退出游戏，双击 `Setup.exe` 结尾的文件，核对游戏目录，点「安装寻迹江湖」。Windows 10 / 11 需 .NET Framework 4.8 或更高，无需 PowerShell 7。缺少前置时离线补齐 BepInEx 5.4.23.5，已有完整的 5.4.23.5 或 5.4.23.6 会沿用。装好后正常启动游戏，标题或自由行动时的 Esc 菜单都有入口。
 
-**已经在用 R496**　可以直接继续玩。R497 更新的是安装器，游戏插件完全相同。想用新版管理功能，打开 EXE 点「接入安装管理」，选原解压文件夹导入备份。原来自己安装的旧版可点「更新并接入管理」。旧记录请先保留。
+**已经在用 R496 或 R497**　游戏插件相同，可以继续玩。要按正式版本号检查更新，改用上面的新版 EXE 即可。已接入管理的开关和回退记录会自动沿用。用旧脚本安装的玩家请先保留原解压目录和备份。
 
-**从介绍视频过来**　也可以按视频下载 [Setup.zip](https://github.com/backwardk/XunjiStoryMap/releases/download/v0.4.0-r497/XunjiStoryMap-R497-Build27412509-Setup.zip)，解压到游戏目录外的新文件夹，双击「寻迹江湖.cmd」。它打开的是同一份 EXE，任选一种下载即可。
+**从介绍视频过来**　也可以按视频下载 [Setup.zip](https://github.com/backwardk/XunjiStoryMap/releases/download/v0.4.0/XunjiStoryMap-v0.4.0-Build27412509-Setup.zip)，解压到游戏目录外的新文件夹，双击「寻迹江湖.cmd」。它打开的是同一份 EXE，任选一种下载即可。
 
-**已经用 Gloss Mod Manager 或手动管理**　已有可用的 BepInEx 5 x64 时下载 [Plugin.zip](https://github.com/backwardk/XunjiStoryMap/releases/download/v0.4.0-r497/XunjiStoryMap-R497-Build27412509-Plugin.zip)，用原工具管理。在 GMM 2.3.3 选择《活侠传》，直接导入 ZIP，识别为 plugins 后安装。已核对 GMM 识别和文件操作，未做桌面端实测。请勿导入 Setup 或让两个工具同时管理插件。[手动安装与更新](installer/desktop/管理器.md)
+**已经用 Gloss Mod Manager 或手动管理**　已有可用的 BepInEx 5 x64 时下载 [Plugin.zip](https://github.com/backwardk/XunjiStoryMap/releases/download/v0.4.0/XunjiStoryMap-v0.4.0-Build27412509-Plugin.zip)，用原工具管理。在 GMM 2.3.3 选择《活侠传》，直接导入 ZIP，识别为 plugins 后安装。已核对 GMM 识别和文件操作，未做桌面端实测。请勿导入 Setup 或让两个工具同时管理插件。[手动安装与更新](installer/desktop/管理器.md)
 
 ## 凭记忆找剧情
 
@@ -126,13 +126,13 @@ py -3.11 -B -m unittest -v test_build
 py -3.11 -B build.py --game "../Games/LegendOfMortal" --core "../Tools/BepInEx/core"
 ```
 
-目标 Build、release、原版文件、加载器、内嵌资源和参照候选摘要都在 inputs.json。首次构建需要还原 NuGet 包，已有缓存时可加 --offline。构建不启动游戏，不写入游戏目录。输出为 bin/Release/net48/Xunji.StoryMap.dll。玩家版开启确定性编译，不写入本机调试路径或本地仓库提交号。请在源码目录运行 dotnet --version 确认实际使用的 SDK。核对发布包请以发布清单为准。
+对外版本按主版本、次版本、修订版本标记。内部的 revision 仅用于追溯构建。目标 Build、release、原版文件、加载器、内嵌资源和参照候选摘要都在 inputs.json。首次构建需要还原 NuGet 包，已有缓存时可加 --offline。构建不启动游戏，不写入游戏目录。输出为 bin/Release/net48/Xunji.StoryMap.dll。玩家版开启确定性编译，不写入本机调试路径或本地仓库提交号。请在源码目录运行 dotnet --version 确认实际使用的 SDK。核对发布包请以发布清单为准。
 
 src 存放玩家源码，templates 保存剧情表和少量含选项的源码模板。build.py 按剧情键、可选的片段起点与长度、UTF-8 摘要从本机 level0 取相符原文，校验还原的八份资源及源码模板，写入 generated 后编译。请勿提交 generated、bin、obj、游戏文件或存档。修改模板时可用 --development 跳过模板输出摘要，游戏和加载器仍需匹配。开发产物须重新审核。
 
 ## 与发布包核对
 
-R497 的游戏 DLL 沿用 R496。以下命令使用 Plugin.zip 解压出的文件核对 DLL。假设插件包解压到源码同级的 Release 文件夹，BepInEx 沿用上文使用的副本。
+v0.4.0 的游戏 DLL 与 R496、R497 相同。以下命令使用 Plugin.zip 解压出的文件核对 DLL。假设插件包解压到源码同级的 Release 文件夹，BepInEx 沿用上文使用的副本。
 
 ```powershell
 pwsh -NoProfile -File ./tools/Verify-Release.ps1 -RequireExact -PublishedDll "../Release/BepInEx/plugins/XunjiStoryMap/Xunji.StoryMap.dll" -Core "../Tools/BepInEx/core"
@@ -143,7 +143,7 @@ pwsh -NoProfile -File ./tools/Verify-Release.ps1 -RequireExact -PublishedDll "..
 [安装器源码与测试](installer/desktop)位于 `installer/desktop`。Windows 10 / 11 x64、.NET Framework 4.8、.NET SDK 8 和 Python 3.11 以上可重建。将 [R496 原版 Setup.zip](https://github.com/backwardk/XunjiStoryMap/releases/download/v0.4.0-r496/XunjiStoryMap-R496-Build27412509-Setup.zip) 放在源码目录旁，作为已核定的游戏 DLL、配置、许可与 BepInEx 5.4.23.5 输入。构建前会校验整个 ZIP 的 SHA256，不运行包内脚本。
 
 ```powershell
-py -3.11 -B installer/desktop/build.py ../XunjiStoryMap-R496-Build27412509-Setup.zip ../R497
+py -3.11 -B installer/desktop/build.py ../XunjiStoryMap-R496-Build27412509-Setup.zip ../v0.4.0
 ```
 
 生成单文件 EXE、包含相同 EXE 的兼容 ZIP、标准 Plugin.zip 和校验和。安装器使用 Windows 自带的 .NET Framework，安装和修复无需联网。「检查更新」只访问项目公开版本。未指定签名证书。旧版的 PowerShell 源码保留在 installer 根目录供追溯。

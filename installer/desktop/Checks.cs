@@ -47,7 +47,19 @@ class Checks {
         work=Path.GetFullPath(a[0]);
         if(Directory.Exists(work))throw new Exception("work must be new");
         Directory.CreateDirectory(work);
-        Ok(Window.Latest("[{\"tag_name\":\"v0.4.0-r496\"},{\"draft\":true,\"tag_name\":\"v0.4.0-r499\"},{\"tag_name\":\"v0.4.0-r497\"}]")==497,"release tags and hidden drafts");
+        var here=new Version(Engine.ReleaseVersion);
+        Ok(Window.Latest("{\"tag_name\":\"v0.4.0-r497\"}")==here,"former stable tag");
+        Ok(Window.Latest("{\"tag_name\":\"v0.4.0\"}")==here,"stable release");
+        Ok(Window.Latest("{\"tag_name\":\"v0.4.1\"}")>here,"patch update");
+        Ok(Window.Latest("{\"tag_name\":\"v0.10.0\"}")>here,"numeric minor update");
+        Ok(Window.Latest("{\"tag_name\":\"v1.0.0\"}")>here,"major update");
+        Ok(Window.Latest("{\"tag_name\":\"v0.3.99\"}")<here,"older stable release");
+        foreach(var bad in new[]{"{\"tag_name\":\"v0.4.0-r496\"}","{\"tag_name\":\"v0.5.0\",\"draft\":true}",
+          "{\"tag_name\":\"v0.5.0\",\"prerelease\":true}","{\"tag_name\":\"v0.4.1-rc.1\"}","{\"tag_name\":\"v01.5.3\"}","{}"}){
+            bool refused=false;
+            try{Window.Latest(bad);}catch(InvalidDataException){refused=true;}
+            Ok(refused,"ignore "+bad);
+        }
         var e=NewGame("clean");var start=Digest(game);
         Ok(e.Inspect().Game==Engine.Build&&e.Inspect().Front=="缺少","fresh location");
         Image("first");

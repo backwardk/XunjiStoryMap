@@ -3,13 +3,15 @@ from pathlib import Path
 import struct
 from hashlib import sha256
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
-import sys, json, os, subprocess, io, argparse
+import re, os, subprocess, io, argparse
 
 src = Path(__file__).resolve().parent
 SETUP = '393f53b24780d19790ec1404986182c2d28143c5423ceb263fc9f32c28551f9c'
 DLL = '2805026edde44d5927e6b466049d685d7b22c2f43d1aeb48572a6d40c674a5f8'
 PLUGIN = 'BepInEx/plugins/XunjiStoryMap/Xunji.StoryMap.dll'
-PREFIX = 'XunjiStoryMap-R497-Build27412509-'
+VERSION, GAME = re.search(r'ReleaseVersion = "(\d+\.\d+\.\d+)", Build = "(\d+)"',
+                          (src/'Files.cs').read_text(encoding='utf-8')).groups()
+PREFIX = f'XunjiStoryMap-v{VERSION}-Build{GAME}-'
 
 def put(z, key, data):
     info = ZipInfo(key, (2026,12,21,0,0,0))

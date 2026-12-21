@@ -39,11 +39,11 @@ namespace Xunji.Setup
                     if(s.CurrentVersion)h.Previous=older;else h.Older=older;
                     p.Note("已核对旧备份。原解压目录不会被修改。");
                 }else p.Note("接管当前插件。旧安装器的备份、共用前置和个人配置保留。");
-                if(s.CurrentVersion)p.Note("R496 与本版插件相同，仅接入安装管理。");
+                if(s.CurrentVersion)p.Note("游戏插件版本相同，仅接入安装管理。");
             }
             if(!s.CurrentVersion && s.HasPlugin){
                 h.Previous=Convert.ToBase64String(Read(Plugin));
-                p.Note("备份 "+Known(h.Previous)+"，更新至 R496 同版插件。");
+                p.Note("备份 "+Known(h.Previous)+"，更新至 "+DisplayVersion+"。");
             }
             if(s.Legacy){
                 Track(p,Parked,Read(Old)); Track(p,Old,null); h.Legacy=true;
