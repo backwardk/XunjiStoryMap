@@ -9,6 +9,14 @@ namespace Xunji.ProductNative
     {
         internal static string Find(string key)=>key!=null && images.TryGetValue(key,out var image)?image:null;
 
+        // 未翻到梗概时只画上一幕的栈道、归途。没有跨周目记录时也不提前揭晓落脚处。
+        internal static string Preview(string key,bool reveal)
+        {
+            if(!reveal && key=="S0208_03")return "screen_cliff_night"; // cliff_night @ S0208_02_04
+            if(!reveal && key=="S2504_04")return "screen_mountain_road1"; // mountain_road1 @ S2504_04_travel
+            return Find(key);
+        }
+
         private static readonly Dictionary<string,string> images=new Dictionary<string,string>(StringComparer.Ordinal)
         {
             // 唐门段考
@@ -18,13 +26,13 @@ namespace Xunji.ProductNative
             {"ch1_2_4","screen_princess_room1"}, // princess _room1
             // 南宫祝寿大会
             {"ch2_2_1","screen_tang_mall"}, // tang_mall
-            {"ch2_2_2","screen_center"}, // center
+            {"ch2_2_2","screen_tang_mall"}, // tang_mall
             {"ch2_2_3_2","screen_alchemy"}, // alchemy
             {"ch2_2_3_3","screen_alchemy"}, // alchemy
             {"ch2_2_4_1","screen_center"}, // center
             // 崆峒留学
             {"ch2_3_2","screen_tang_mall"}, // tang_mall
-            {"meeting_option_01_20","screen_mountain_road1"}, // mountain_road1
+            {"meeting_option_01_20","screen_tang_mall"}, // tang_mall @ ch2_3_2
             {"ch2_5_1_1","screen_section_001_market_day"}, // section_001_market
             {"ch2_5_3_1","screen_room"}, // room
             {"S0014_01_03","screen_farm1_dust"}, // farm1_dust
@@ -33,12 +41,12 @@ namespace Xunji.ProductNative
             // 小师妹招亲
             {"ch5_2_1","screen_tang_mall"}, // tang_mall
             {"ch5_2_5","screen_center_evening"}, // center_evening
-            {"S0208_01","screen_forge_dust"}, // forge_dust
+            {"S0208_01","screen_center_evening"}, // center_evening
             {"S0208_02_03","screen_mountain_road2_night"}, // backmountain_road2_night
             {"S0208_03","screen_underground_lake_night"}, // underground_lake_night
             {"S0208_04_break_start_01","screen_underground_lake_day"}, // underground_lake
             {"S0208_04_03","screen_underground_lake_day"}, // underground_lake
-            {"S0208_05_01","screen_alchemy"}, // alchemy
+            {"S0208_05_01","screen_underground_lake_day"}, // underground_lake
             {"S0208_06_02","screen_alchemy_night"}, // alchemy_night
             {"S0211_01","screen_room"}, // room
             {"ch5_6_4_4_4","screen_prison_outside"}, // prison_outside
@@ -67,7 +75,7 @@ namespace Xunji.ProductNative
             {"ch7_5_5_2","screen_tang_mall"}, // tang_mall
             {"ch7_5_5_3","screen_study"}, // study
             {"ch7_5_5_4","screen_tang_mall"}, // tang_mall
-            {"ch7_5_5_5","screen_forest"}, // forest
+            {"ch7_5_5_5","screen_tang_mall"}, // tang_mall
             {"ch7_5_5_6","screen_center"}, // center
             {"ch7_5_6_1","screen_center_evening"}, // center_evening
             {"ch7_5_6_11","screen_forge_night"}, // forge_night
@@ -78,7 +86,7 @@ namespace Xunji.ProductNative
             {"ch8_4_11_1_3","screen_center"}, // center @ ch8_4_11_1
             {"S0213_02","screen_fortress_room2_day"}, // fortress_room2
             {"ch8_7_2_1","screen_mountain1_day"}, // mountain1
-            {"ch8_2_5_9","screen_center"}, // center
+            {"ch8_2_5_9","screen_tang_mall"}, // tang_mall
             {"ch8_2_6_3_3_1","screen_champaign_day"}, // champaign
             {"ch8_7_2_2","screen_mountain1_day"}, // mountain1
             {"ch8_8_1","screen_tang_mall"}, // tang_mall
@@ -105,7 +113,7 @@ namespace Xunji.ProductNative
             {"ch4_4_1","screen_tang_mall"}, // tang_mall
             {"ch4_6_6","screen_alchemy"}, // alchemy
             {"ch4_7_4_1","screen_teashop"}, // teashop
-            {"ch4_6_16","screen_coastal_day"}, // coastal
+            {"ch4_6_16","screen_firewood_room_day"}, // firewood_room
             {"ch4_8_6","screen_mountain_road1"}, // mountain_road1
             // 雪山行
             {"S2500_01","screen_kitchen"}, // kitchen
@@ -113,7 +121,7 @@ namespace Xunji.ProductNative
             {"S2500_02","screen_study"}, // study
             {"S2502_01_02","screen_snow_mountain"}, // snow_mountain
             {"S2504_01","screen_inn_room1"}, // inn_room1
-            {"S2504_02_04","screen_mountain1_night"}, // mountain1_night
+            {"S2504_02_04","screen_snow_mountain_night"}, // snow_mountain_night
             {"S2504_02_05","screen_snow_mountain_night"}, // snow_mountain_night
             {"S2504_02_06","screen_snow_mountain"}, // snow_mountain
             {"S2504_02_07_break_start_01","screen_snow_mountain_sum"}, // snow_mountain_sum
@@ -131,13 +139,13 @@ namespace Xunji.ProductNative
             {"ch3_1_2_1","screen_section_002_mall_day"}, // section_002_mall
             {"ch3_1_4_3_2","screen_inn_room1"}, // inn_room1
             {"ch3_1_7_3","screen_forest_night"}, // forest_night
-            {"ch3_1_7_6_break_start_01","screen_inn_room_night"}, // inn_room1_night
+            {"ch3_1_7_6_break_start_01","screen_temple_night"}, // temple_night
             // 云裳求医与去留
             {"S0204_01_03","screen_room"}, // room
             {"S0204_01_04_02","screen_alchemy"}, // alchemy @ S0204_01_04_break_start_01
             {"S0209_01","screen_alchemy"}, // alchemy
             {"S0209_01_06","screen_alchemy_night"}, // alchemy_night
-            {"S0209_01_07","screen_backmountain2_night"}, // backmountain2_night
+            {"S0209_01_07","screen_alchemy_night"}, // alchemy_night @ S0209_01_06
             // 崆峒梅竹相处
             {"S2310_01","screen_section_001_market_day"}, // section_001_market
             {"section_01_free_03_01","screen_forge2"}, // forge2

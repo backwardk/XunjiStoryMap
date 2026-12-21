@@ -125,7 +125,7 @@ namespace Xunji.StoryMap
         {var holder=new GameObject("Xunji_StoryMapNotice");holder.hideFlags=HideFlags.HideAndDontSave;DontDestroyOnLoad(holder);var notice=holder.AddComponent<StoryMapNotice>();notice.Text=text;return notice;}
     }
     // SLIM-01：唯一插件。测试和玩家用同一个 DLL、同一条路径；Debug/Diagnostics 只多写诊断日志，不改行为。
-    [BepInPlugin("local.mortal.storymap.xunji","寻迹江湖","0.4.0")]
+    [BepInPlugin("local.mortal.storymap.xunji","寻迹江湖","0.4.1")]
     [BepInProcess("Mortal.exe")]
     public sealed class StoryMapPlugin:BaseUnityPlugin
     {

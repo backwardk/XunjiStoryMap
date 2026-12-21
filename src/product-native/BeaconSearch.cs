@@ -17,7 +17,7 @@ namespace Xunji.ProductNative
             if(hit.Branch!=null)
                 detail=hit.Chapter.Details.FirstOrDefault(d=>hit.Branch.IncludesDetail(hit.Chapter.Id,d.Id));
             string scene=StorySceneIndex.Find(hit.Route?.Mission??hit.Ending?.Mission)??
-                StorySceneIndex.Find(hit.Route?.Script??detail?.Script);
+                StorySceneIndex.Preview(hit.Route?.Script??detail?.Script,hit.Item?.Matches(JournalFilter.Experienced)==true);
             if(scene==null && hit.Chapter!=null)Landscapes.TryGetValue(hit.Chapter.Id,out scene);
             if(scene==null && hit.Kind==StoryKind.Person)scene="screen_mountain_road";
             float w=body.rect.width,h=scene==null?150:246;
@@ -356,7 +356,11 @@ namespace Xunji.ProductNative
                             var paths=book.Paths(model,row);
                             foreach(var path in paths)
                                 ActionRow("FindStart",path.Caption(model,paths),()=>Finish(book.SelectPath(model,path)));
-                            if(paths.Count==0)Say("FindMode","本段未设独立起点。");
+                            if(paths.Count==0)
+                            {
+                                var hint=book.SavedStartHint(model,row,paths);
+                                Say("FindMode",hint.Length>0?hint:"本段未设独立起点。");
+                            }
                         }
                         ActionRow("FindLocate","翻到本篇这一段",()=>Finish(lookup.Open(hit),focus:row.Detail.Id));
                     }

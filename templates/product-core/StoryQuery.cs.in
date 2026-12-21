@@ -23,7 +23,14 @@ namespace Xunji.Product
         private static readonly Dictionary<char,char> variants=BuildVariants();
         private static Dictionary<char,char> BuildVariants()
         {
-            const string pairs="門门師师龍龙蘭兰雲云葉叶螢萤瑩莹鈴铃與与親亲會会舊旧書书說说戰战學学歸归湯汤約约場场訴诉決决劍剑劑剂裡里戲戏傳传來来練练廟庙燈灯愛爱藥药頭头鍛锻禮礼聲声組组禪禅廬庐談谈壽寿別别徑径賽赛鐵铁遺遗間间後后覓觅幫帮對对應应數数斷断陣阵夢梦擇择讓让爭争陸陆許许黃黄長长傷伤隱隐鄉乡難难術术軍军兇凶雙双俠侠選选過过關关謝谢寶宝謠谣訪访覺觉畫画請请護护離离墜坠領领問问蘇苏結结緣缘羅罗樓楼錦锦體体歲岁陽阳頂顶穀谷鍊炼賣卖遠远莊庄強强興兴開开鬥斗遲迟襲袭險险獨独雜杂貨货隊队須须櫃柜贈赠爐炉東东鄭郑從从廳厅煙烟遊游憶忆歷历錄录讀读閣阁寧宁殺杀實实營营衝冲圍围鍋锅飛飞煉炼張张騙骗風风還还撿捡證证線线絲丝錢钱尋寻歎叹載载醫医輪轮戀恋聽听買买達达語语習习";
+            const string pairs="門门師师龍龙蘭兰雲云葉叶螢萤瑩莹鈴铃與与親亲會会舊旧書书說说戰战學学歸归湯汤約约場场訴诉決决劍剑劑剂裡里戲戏傳传來来練练廟庙燈灯愛爱藥药頭头鍛锻禮礼聲声組组禪禅廬庐談谈壽寿別别徑径賽赛鐵铁遺遗間间後后覓觅幫帮對对應应數数斷断陣阵夢梦擇择讓让爭争陸陆許许黃黄長长傷伤隱隐鄉乡難难術术軍军兇凶雙双俠侠選选過过關关謝谢寶宝謠谣訪访覺觉畫画請请護护離离墜坠領领問问蘇苏結结緣缘羅罗樓楼錦锦體体歲岁陽阳頂顶穀谷鍊炼賣卖遠远莊庄強强興兴開开鬥斗遲迟襲袭險险獨独雜杂貨货隊队須须櫃柜贈赠爐炉東东鄭郑從从廳厅煙烟遊游憶忆歷历錄录讀读閣阁寧宁殺杀實实營营衝冲圍围鍋锅飛飞煉炼張张騙骗風风還还撿捡證证線线絲丝錢钱尋寻歎叹載载醫医輪轮戀恋聽听買买達达語语習习"+
+                "兩两喪丧個个臨临為为義义亂乱們们眾众優优傘伞倆俩兒儿養养內内況况準准涼凉湊凑幾几擊击剛刚創创劇剧勸劝辦办務务動动勁劲單单臥卧卻却壓压發发變变敘叙疊叠臺台"+
+                "號号嚇吓啟启響响喚唤嘯啸囑嘱團团圖图墻墙壺壶處处備备復复夠够夾夹奪夺寵宠宮宫將将嘗尝盡尽崗岗巔巅帶带廣广異异彈弹當当憂忧態态總总惡恶驚惊懼惧執执搶抢報报"+
+                "擔担擁拥撥拨掛挂擠挤換换搗捣擲掷擺摆攤摊敵敌無无時时曬晒曉晓暫暂機机條条極极標标棧栈欄栏樹树樣样檔档樁桩氣气漢汉沒没淚泪淺浅滿满滅灭靈灵點点煩烦熱热爺爷"+
+                "牽牵狀状獄狱獻献現现療疗盜盗著着礙碍稟禀窮穷竅窍窩窝筆笔簽签糧粮緊紧紅红紙纸細细終终經经綁绑給给統统繼继續续綿绵聯联勝胜脈脉腳脚脫脱臉脸藝艺節节蒼苍薦荐"+
+                "獲获蟲虫見见規规計计訂订認认討讨訓训議议記记講讲論论設设評评識识診诊試试話话該该誤误誰谁調调諫谏譚谭負负敗败賬账貫贯賤贱賀贺賊贼資资賞赏賠赔趙赵趕赶車车"+
+                "轉转輕轻較较辭辞邊边邁迈運运這这進进連连跡迹遞递鄒邹針针錚铮鑄铸鋪铺鎖锁鋒锋錯错鎮镇闖闯閑闲鬧闹聞闻階阶際际隨随靜静韞韫頁页頑顽預预題题飯饭餞饯餅饼馬马"+
+                "駐驻魚鱼鮮鲜鳥鸟雞鸡鶴鹤齊齐閒闲裏里牆墙";
             var map=new Dictionary<char,char>();
             for(int i=0;i<pairs.Length;i+=2)map[pairs[i]]=pairs[i+1];
             return map;
@@ -49,6 +56,17 @@ namespace Xunji.Product
 
         internal static string Words(IEnumerable<string> values)=>
             string.Join("|",values.Where(s=>!string.IsNullOrEmpty(s)).Select(Fold).Where(s=>s.Length>0).Distinct());
+
+        // 题名与承接处同时出现时，优先显示这条来路。仅认本行展示的承接处。
+        internal bool NamesOrigin(string title,string via)
+        {
+            if(title.Length==0 || whole.Length<title.Length+2 || string.IsNullOrEmpty(via))return false;
+            string rest;
+            if(whole.StartsWith(title,StringComparison.Ordinal))rest=whole.Substring(title.Length);
+            else if(whole.EndsWith(title,StringComparison.Ordinal))rest=whole.Substring(0,whole.Length-title.Length);
+            else return false;
+            return Fold(via).Contains(rest);
+        }
 
         // 每个片段至少两字。单字只接受玩家独立输入，不能把名字拆成散落的字。
         // 高分命中先试整词，失败才尝试多种切法；短词误配不能挤掉完整标题。
@@ -101,6 +119,19 @@ namespace Xunji.Product
     // 经核对的俗称只属于对应的人或片段；未公开的梗概、结局不作普通关键词。
     internal static class StoryTerms
     {
+        internal static IEnumerable<string> BranchAliases(string title,string entry,IEnumerable<string> names)
+        {
+            yield return entry;
+            // 只缩写公开题名，如「赴雪山之约」。不把同章的其他人物算作赴约者。
+            if(!title.StartsWith("赴",StringComparison.Ordinal) || !title.EndsWith("之约",StringComparison.Ordinal))yield break;
+            yield return "赴约";
+            foreach(var who in names.Where(n=>!string.IsNullOrEmpty(n)))
+            {
+                yield return who+"赴约";
+                yield return "赴约"+who;
+            }
+        }
+
         internal static IEnumerable<string> Names(RomanceCharacter c)
         {
             yield return c.Name;
@@ -153,7 +184,7 @@ namespace Xunji.Product
         {
             var links=catalog.Romance.ForEvent(item.Chapter.Id);
             var d=item.Detail;
-            return new[]{item.DeparturePlace,d.Synopsis?.Brief,d.TimingNote}
+            return new[]{item.OpeningPlace,d.Synopsis?.Brief,d.TimingNote}
                 .Concat(links.Where(l=>l.CanShowName(false,d)).SelectMany(l=>Names(l.Character)));
         }
     }

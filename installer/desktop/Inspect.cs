@@ -68,7 +68,7 @@ namespace Xunji.Setup
             var section=SectionMatch(text,"General");
             var sec=section.Value;
             var value=Setting(sec,"Enabled").Groups[1];
-            Need(bool.TryParse(value.Value,out on),"配置中的 Enabled 需为 true 或 false。");
+            Need(bool.TryParse(value.Value,out on),"请将寻迹江湖配置中 [General] 的 Enabled 设为 true 或 false。");
             if(enable==null || enable.Value==on)return data;
             int i=cfg.Length-text.Length+section.Index+value.Index;
             return Utf8.GetBytes(cfg.Substring(0,i)+(enable.Value?"true":"false")+cfg.Substring(i+value.Length));
@@ -79,7 +79,7 @@ namespace Xunji.Setup
             var ini=Read("doorstop_config.ini");
             bool core=Directory.Exists(At(@"BepInEx\core"));
             if(!core && win==null && old==null && ini==null)return "缺少";
-            Need(!File.Exists(At(@"BepInEx\core\BepInEx.Core.dll")),"检测到 BepInEx 6。咖啡伴侣 3.9.1 整合包需分开使用。请勿混装 5 和 6。");
+            Need(!File.Exists(At(@"BepInEx\core\BepInEx.Core.dll")),"检测到 BepInEx 6。请另用完整的 5 系环境，不要混装。");
             Need(win==null||old==null,"加载入口重复。请先核对原加载器。");
             Need(core && ini!=null && (win!=null||old!=null),"前置文件不完整，请用原安装工具修复。");
             string version;
@@ -113,6 +113,9 @@ namespace Xunji.Setup
             public string Game,Front,Installed,Failure="",Advice="",Last="";
             public bool On,HasConfig,Managed,HasPlugin,Other,Recover,Legacy,CurrentVersion,CanImport;
             internal History History;
+            internal void Reject(string reason){
+                if(!Failure.Split('\n').Contains(reason))Failure+=(Failure==""?"":"\n")+reason;
+            }
         }
         public Status Inspect()
         {
@@ -125,6 +128,9 @@ namespace Xunji.Setup
                 s.History=h; s.Managed=true;
                 if(h.Previous!=null)s.Last=Known(h.Previous);
                 if(h.Older!=null)Known(h.Older);
+                Need(h.Earlier!=null && (h.Earlier.Count==0 || h.Older!=null) &&
+                     (h.Older==null || h.Previous!=null),"回退记录不连续，请先保留原文件。");
+                foreach(var prior in h.Earlier)Known(prior);
             }
             var dll=Read(Plugin);
             var hash=Hash(dll);
@@ -133,9 +139,14 @@ namespace Xunji.Setup
             Need(!s.Managed||!s.HasPlugin||s.History.Active==hash,"插件已由其他工具更改，未自动覆盖。");
             s.CurrentVersion=hash==Current;
             s.Installed=s.HasPlugin?Versions[hash]+(s.Managed?" · 已接入":" · 未接入"):s.Managed?"插件缺失":"未安装";
-            try{s.Game=GameBuild();s.Front=Loader();}catch(Exception e){s.Failure=e.Message;}
+            try{
+                s.Game=GameBuild();
+                if(s.Game!=Build)s.Reject("游戏版本为 "+s.Game+"。本版仅适用 Steam Build "+Build+"。");
+            }catch(Exception e){s.Reject(e.Message);}
+            try{s.Front=Loader();}catch(Exception e){s.Reject(e.Message);}
             var cfg=Read(Config);
-            if(cfg!=null)try{Switch(cfg,null,out s.On);s.HasConfig=true;}catch(Exception e){s.Failure=e.Message;}
+            if(cfg!=null)try{Switch(cfg,null,out s.On);s.HasConfig=true;}catch(Exception e){s.Reject(e.Message);}
+            bool coffee=false,save=false;
             foreach(var folder in new[]{@"BepInEx\plugins",@"BepInEx\patchers"})
             foreach(var path in Modules(folder)){
                 if(String.Equals(path,At(Plugin),StringComparison.OrdinalIgnoreCase))continue;
@@ -144,12 +155,15 @@ namespace Xunji.Setup
                 try{name=AssemblyName.GetAssemblyName(path).Name;}catch(BadImageFormatException){continue;}
                 if(name=="MortalStoryMap" && String.Equals(path,At(Old),StringComparison.OrdinalIgnoreCase)
                    && Hash(Read(Old))==Original && Read(Parked)==null)s.Legacy=true;
-                else if(name=="MortalStoryMap"||name=="Xunji.StoryMap"||name=="Xunji.RuntimeValidation")s.Failure="其他位置已有旧版或测试插件，请先用原工具停用。";
-                if(name=="LOMAssistant")s.Advice+="发现咖啡伴侣。3.9.1 整合包请分开使用。\n";
-                if(name=="LOMSave2")s.Advice+="发现自由存档。LOMSave2 2.0.8 同开可能让入口消失，请只启用一个。\n";
+                else if(name=="MortalStoryMap"||name=="Xunji.StoryMap"||name=="Xunji.RuntimeValidation")s.Reject("其他位置已有旧版或测试插件，请先用原工具停用。");
+                coffee|=String.Equals(name,"LOMAssistant",StringComparison.OrdinalIgnoreCase);
+                save|=String.Equals(name,"LOMSave2",StringComparison.OrdinalIgnoreCase);
             }
-            if(s.Game!=Build && s.Failure=="")s.Failure="游戏版本为 "+s.Game+"。本版仅适用 Steam Build "+Build+"。";
-            if(s.Legacy && (s.HasPlugin||s.Managed))s.Failure="发现多份寻迹江湖，请先核对旧版。";
+            // 同名程序集仅作提示。只说明已核对的版本，不擅自移动其他插件。
+            if(coffee)s.Advice+="发现咖啡伴侣。若用 3.9.1 整合包，请分开安装。\n";
+            if(save)s.Advice+="发现自由存档。若用 LOMSave2 2.0.8，请只启用一个，以免入口消失。\n";
+            if(s.Legacy && (s.HasPlugin||s.Managed))s.Reject("发现多份寻迹江湖，请先核对旧版。");
+            if(s.Other && s.Front=="缺少")s.Reject("已有其他模组但未找到加载器。请先用原工具检查前置。");
             s.CanImport=s.HasPlugin&&!s.Managed;
             return s;
         }

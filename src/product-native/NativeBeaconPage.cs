@@ -61,7 +61,7 @@ namespace Xunji.ProductNative
             canvas=host;inputSystem=EventSystem.current;model=new BeaconBrowserModel(catalog,allowedEntryMode,routes,newCharacterRoutes:newCharacter!=null);closed=onClose;observation=observe;toggleObservation=toggle;
             if(selectedEvent!=null)model.Select(selectedEvent);
             widgets=new JournalWidgets(new JournalTypography(font),paper,brush,hover,press)
-                {SelectionFill=new Color(.43f,.155f,.095f,1)};
+                {SelectionFill=new Color(.43f,.155f,.095f,1),AcceptPress=AcceptBookPress};
             skin=NativeMenuSkin.Find();palette=BeaconPalette.For(!InkOverviewEnabled && skin[MenuSkinSpec.Frame]!=null,skin[MenuSkinSpec.Plate]!=null);widgets.Typography.Ink=palette.Text;widgets.Decorate=SkinButton;
             var canvasRect=host.transform as RectTransform;if(canvasRect==null)throw new ArgumentException("宿主缺少画布矩形");
             canvasSize=canvasRect.rect.size;
@@ -118,6 +118,20 @@ namespace Xunji.ProductNative
         private static Graphic Caption(Button button)=>button.GetComponentsInChildren<Graphic>(true).First(g=>g is Text);
         private static void Clear(Transform parent)
         {for(int i=parent.childCount-1;i>=0;i--){var child=parent.GetChild(i).gameObject;child.SetActive(false);UnityEngine.Object.Destroy(child);}}
+        // 翻页、收起梗概时会复用按钮。合并同帧的确认、点击与返回，避免第二次落到新页面。
+        private int handledFrame=-1;
+        private bool AcceptBookPress(Button button)=>
+            button!=null && button.isActiveAndEnabled && button.IsInteractable() &&
+            (popup==null || button.transform.IsChildOf(popup)) && TakeBookInput();
+
+        internal bool TakeBookInput()
+        {
+            if(disposed || handledFrame==Time.frameCount || inputSystem==null ||
+               !inputSystem.isActiveAndEnabled || EventSystem.current!=inputSystem)return false;
+            handledFrame=Time.frameCount;
+            return true;
+        }
+
         private void Guard(Action action)
         {if(disposed)return;try{action();}catch{Dispose();throw;}}
         private void Notice(string value)=>JournalTypography.Set(notice,value);

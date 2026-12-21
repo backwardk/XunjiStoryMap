@@ -1,13 +1,14 @@
-"""从固定的上一版生成离线安装器。游戏内 DLL 沿用原件。"""
+"""从已核对的加载器底包和固定摘要的玩家 DLL 同时生成两种安装包。"""
 from pathlib import Path
 import struct
 from hashlib import sha256
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
-import re, os, subprocess, io, argparse
+import re, os, subprocess, io, argparse, json
 
 src = Path(__file__).resolve().parent
 SETUP = '393f53b24780d19790ec1404986182c2d28143c5423ceb263fc9f32c28551f9c'
-DLL = '2805026edde44d5927e6b466049d685d7b22c2f43d1aeb48572a6d40c674a5f8'
+BASE_DLL = '2805026edde44d5927e6b466049d685d7b22c2f43d1aeb48572a6d40c674a5f8'
+DLL = re.search(r'const string Current = "([0-9A-F]{64})"', (src/'Files.cs').read_text(encoding='utf-8')).group(1).lower()
 PLUGIN = 'BepInEx/plugins/XunjiStoryMap/Xunji.StoryMap.dll'
 VERSION, GAME = re.search(r'ReleaseVersion = "(\d+\.\d+\.\d+)", Build = "(\d+)"',
                           (src/'Files.cs').read_text(encoding='utf-8')).groups()
@@ -45,9 +46,33 @@ def book_icon():
         data.extend(bmp)
     return index+data
 
-def build(base, out, fixture=False):
+def story_index(candidate):
+    # 开发仓库从同一玩家件导出，公开源码重建时读仓库随附的已核定清单。
+    generator = src.parent/'Get-StoryIndex.ps1'
+    if generator.is_file():
+        meta = json.loads(candidate.with_name('current.json').read_text(encoding='utf-8-sig'))
+        if not meta.get('playerOnly') or meta['sha256'].lower() != DLL or str(meta['productBuild']) != GAME:
+            raise ValueError('剧情清单缺少同版玩家件的构建记录')
+        content = subprocess.check_output([
+            'pwsh', '-NoLogo', '-NoProfile', '-NonInteractive', '-File', str(generator),
+            '-Revision', str(int(meta['revision'])), '-ExpectedSha256', DLL.upper(),
+            '-Build', GAME, '-Release', meta['release']
+        ])
+    else:
+        content = (src.parents[1]/'剧情与人物覆盖清单.md').read_bytes()
+    normalized = content.decode('utf-8-sig').replace('\r\n','\n').rstrip('\n')+'\n'
+    index = normalized.encode('utf-8')
+    if digest(index) != 'ed6c72bbd02d8190735eb94a59d7f3913f3ace8614c79bf69cbfeafdd6936f5c':
+        raise ValueError('剧情清单与本版核定的题名和来路不符')
+    return index
+
+def build(base, out, candidate, fixture=False):
     if digest(base.read_bytes()) != SETUP:
         raise ValueError('需要原版 R496 Setup.zip')
+    plugin = candidate.read_bytes()
+    if digest(plugin) != DLL:
+        raise ValueError('玩家 DLL 摘要与此版安装器不符')
+    index = story_index(candidate)
     out.mkdir(parents=True, exist_ok=True)
     mem = io.BytesIO()
     with ZipFile(base) as original, ZipFile(mem,'w') as blob:
@@ -55,12 +80,11 @@ def build(base, out, fixture=False):
         put(blob,'profiles.json',original.read('LoaderProfiles.json'))
         for k in original.namelist():
             if k.startswith(('loader/','payload/')):
-                put(blob, 'files/'+k.split('/',1)[1],original.read(k))
+                put(blob, 'files/'+k.split('/',1)[1],plugin if k=='payload/'+PLUGIN else original.read(k))
             if k.startswith('licenses/') or k=='LICENSE':
                 put(blob, 'docs/'+k,original.read(k))
-        plugin=original.read('payload/'+PLUGIN)
-        if digest(plugin)!=DLL:
-            raise ValueError('插件摘要不符')
+        if digest(original.read('payload/'+PLUGIN))!=BASE_DLL:
+            raise ValueError('底包原插件摘要不符')
         license=original.read('LICENSE')
     resource = out/'embedded.zip'
     resource.write_bytes(mem.getvalue())
@@ -85,7 +109,8 @@ def build(base, out, fixture=False):
         put(z,'寻迹江湖.cmd',('@echo off\r\nsetlocal\r\n"%~dp0'+exe.name+'"\r\n').encode('ascii'))
         put(z,'安装与卸载说明.md',(src/'使用说明.md').read_bytes())
         with ZipFile(base) as orig:
-            for k in ['LICENSE','参考与致谢.md','剧情与人物覆盖清单.md']:
+            put(z,'剧情与人物覆盖清单.md',index)
+            for k in ['LICENSE','参考与致谢.md']:
                 put(z,k,orig.read(k))
     with ZipFile(out/(PREFIX+'Plugin.zip'),'w') as z:
         put(z,'README.md',(src/'管理器.md').read_bytes())
@@ -100,6 +125,7 @@ if __name__=='__main__':
     p=argparse.ArgumentParser()
     p.add_argument('base',type=Path)
     p.add_argument('out',type=Path)
+    p.add_argument('--plugin',type=Path,required=True)
     p.add_argument('--test',action='store_true')
     a=p.parse_args()
-    build(a.base.resolve(),a.out.resolve(),a.test)
+    build(a.base.resolve(),a.out.resolve(),a.plugin.resolve(),a.test)

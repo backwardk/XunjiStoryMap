@@ -10,7 +10,6 @@ namespace Xunji.ProductNative
     internal sealed class BeaconLifetime:MonoBehaviour
     {
         internal NativeBeaconPage Owner;
-        private int handledFrame=-1;
         private InputAction wheel;
         private int wheelFrame=-1;
         private Vector2 wheelDelta,wheelPoint;
@@ -58,9 +57,7 @@ namespace Xunji.ProductNative
         }
         internal void Cancel()
         {
-            // 取消动作与 Esc 轮询可能同帧抵达，不能让第二次返回穿透到下一层。
-            if(handledFrame==Time.frameCount || Owner==null)return;
-            handledFrame=Time.frameCount;
+            if(Owner==null || !Owner.TakeBookInput())return;
             var selected=EventSystem.current?.currentSelectedGameObject;
             if(selected!=null && selected.transform.IsChildOf(transform) &&
                selected.TryGetComponent<InputField>(out var field) && field.isFocused && !Owner.PopupOpen)

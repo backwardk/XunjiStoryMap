@@ -143,7 +143,7 @@ namespace Xunji.ProductNative
             var image=Block(body,"PersonArt",new JournalBox(0,top,art,pictureHeight),InkSoft);
             image.gameObject.AddComponent<RectMask2D>();
             var loader=image.gameObject.AddComponent<NativePortraitLoader>();
-            var scene=StorySceneIndex.Find(detail.Script);
+            var scene=StorySceneIndex.Preview(detail.Script,leaf.Reading || here.Matches(JournalFilter.Experienced));
             if(scene==null)Landscapes.TryGetValue(chapter.Id,out scene);
             if(scene!=null)Landscape(loader,image,scene,art,pictureHeight);
             if(RomanceFolder.TryGetValue(actor.Id,out var folder))
@@ -207,6 +207,8 @@ namespace Xunji.ProductNative
             var note=here.Reading==null?BeaconDetailText.DepartureHint(detail,false,Lodging,Farewell,Visit,CampusForge,Journey):
                 leaf.Reading?here.Reading.Premise:"";
             if(!string.IsNullOrEmpty(note))widgets.Paragraph(info,ref offset,"Note",note,ReadingSize(25));
+            var savedStart=book.SavedStartHint(model,item,paths,here);
+            if(savedStart.Length>0)widgets.Paragraph(info,ref offset,"SavedStart",savedStart,26,true);
             if(here.Reading==null && item.Location!=JournalLocation.None)
                 widgets.Paragraph(info,ref offset,"LocalCondition","亲往"+item.DeparturePlace,26,true);
             if(single)

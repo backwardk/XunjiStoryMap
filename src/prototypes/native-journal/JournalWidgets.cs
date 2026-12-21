@@ -114,6 +114,7 @@ namespace MortalStoryMap.NativeJournal
         private readonly Action hover,press;
         // 宿主可选的按钮外观（如 N3 原版菜单底板）；为空时与原样相同。
         internal Action<RectTransform,Button,Image> Decorate;
+        internal Func<Button,bool> AcceptPress;
         // 原版系统菜单入口沿用游戏笔刷。正文、标题和多行选项统一由宿主指定纯色。
         internal Color? SelectionFill {get;set;}
         internal JournalWidgets(JournalTypography typography,Image paperTemplate,Image brushTemplate,Action hoverSound,Action pressSound)
@@ -149,7 +150,7 @@ namespace MortalStoryMap.NativeJournal
             stroke.raycastTarget=false;stroke.gameObject.SetActive(false);
             var label=Label(rect,"Caption",new JournalBox(16,6,box.Width-30,box.Height-8),caption,26,true);
             var effect=rect.gameObject.AddComponent<JournalButtonFx>();effect.Button=button;effect.Brush=stroke;effect.Label=label;effect.Hover=hover;
-            button.onClick.AddListener(()=>{press?.Invoke();click();});Decorate?.Invoke(rect,button,hit);return button;
+            button.onClick.AddListener(()=>{if(AcceptPress!=null && !AcceptPress(button))return;press?.Invoke();click();});Decorate?.Invoke(rect,button,hit);return button;
         }
         internal RectTransform Scroll(Transform parent,string name,JournalBox box,float contentHeight)
         {

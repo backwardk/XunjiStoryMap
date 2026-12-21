@@ -184,7 +184,7 @@ namespace Xunji.Product
             "zhu-married-repair"=>"小竹的心事",
             "ye-war-fireworks"=>"山中烟火",
             "ye-sword-gift"=>"外堡旧屋",
-            "ye-battle-ending"=>"战后见云裳",
+            "ye-battle-ending"=>"堂中见云裳",
             "zhu-battle-loss"=>"与小竹并肩",
             "meishan-verdict"=>"眉山对谈",
             _=>Title

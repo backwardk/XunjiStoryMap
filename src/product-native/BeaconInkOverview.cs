@@ -819,7 +819,7 @@ namespace Xunji.ProductNative
             var b=r.gameObject.AddComponent<JournalButton>();b.targetGraphic=hit;b.transition=Selectable.Transition.ColorTint;
             hit.color=Color.white;
             var colors=b.colors; colors.normalColor=Color.clear; colors.highlightedColor=colors.selectedColor=new Color(.52f,.35f,.22f,.14f); colors.pressedColor=new Color(.52f,.35f,.22f,.25f); b.colors=colors;
-            b.onClick.AddListener(()=>Guard(click));return b;
+            b.onClick.AddListener(()=>{if(AcceptBookPress(b))Guard(click);});return b;
         }
         private Button InkButton(string name,JournalBox box,string caption,Action click)
         {

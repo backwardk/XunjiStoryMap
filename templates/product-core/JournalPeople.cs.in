@@ -176,9 +176,26 @@ namespace Xunji.Product
         {
             if(!CurrentMention(page,mention) || mention.Character.Pending)return Array.Empty<JournalPath>();
             // 例如梅竹各有一条定约前情。只给本人的可调入口，共同的普通来路仍可选。
-            return Array.AsReadOnly(Paths(page,mention.Item).Where(p=>p.Kind!=JournalStart.Romance ||
-                RomanceEntryContextRegistry.Current.Entries.Any(e=>e.BranchId==p.Id && e.CharacterId==mention.Character.Id &&
-                    (mention.Branch==null || e.BranchId==mention.Branch.Id))).ToArray());
+            return Array.AsReadOnly(Paths(page,mention.Item).Where(p=>MatchesCharacter(p,mention)).ToArray());
+        }
+
+        private static bool MatchesCharacter(JournalPath path,JournalMention mention)=>
+            path.Kind!=JournalStart.Romance || RomanceEntryContextRegistry.Current.Entries.Any(e=>
+                e.BranchId==path.Id && e.CharacterId==mention.Character.Id &&
+                (mention.Branch==null || e.BranchId==mention.Branch.Id));
+
+        // 标题页没有起点时，只对照本局模式下同一段、同一人物的已登记来路。
+        // 不读取存档，也不承诺读档后一定满足剧情条件。
+        public string SavedStartHint(BeaconBrowserModel page,JournalItem item,IReadOnlyList<JournalPath> paths,JournalMention mention=null)
+        {
+            if(paths==null || paths.Count>0 || !Ready(page,item) || !page.RoutesAvailable ||
+               page.AllowedEntryMode!=EntryMode.NewRole || item.Location!=JournalLocation.None)return "";
+            if(mention!=null && (mention.Item!=item || mention.Reading!=null || mention.Character.Pending ||
+               !CurrentMention(mention.Page,mention)))return "";
+            var current=new BeaconBrowserModel(catalog,EntryMode.CurrentWorld,page.Routes);
+            current.SetSpoilers(page.ShowSpoilers);
+            return Paths(current,item).Any(p=>p.Kind==JournalStart.Romance &&
+                (mention==null || MatchesCharacter(p,mention)))?"读档至自由行动，再选起点。":"";
         }
 
         public bool SelectCharacterPath(BeaconBrowserModel page,JournalMention mention,JournalPath path)

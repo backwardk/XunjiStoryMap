@@ -43,7 +43,7 @@ namespace Xunji.ProductNative
             // 遮罩拦住鼠标，方向导航也必须限制在弹框内。
             confirm.navigation=new Navigation{mode=Navigation.Mode.Explicit,selectOnRight=cancel};
             cancel.navigation=new Navigation{mode=Navigation.Mode.Explicit,selectOnLeft=confirm};
-            Action cancelOwned=()=>CancelEntryPopup(owner);
+            Action cancelOwned=()=>{if(popup!=null && popup==owner && TakeBookInput())CancelEntryPopup(owner);};
             confirm.gameObject.AddComponent<BeaconPopupCancel>().Cancel=cancelOwned;
             cancel.gameObject.AddComponent<BeaconPopupCancel>().Cancel=cancelOwned;
             popup.SetAsLastSibling();popupOpenedAt=Time.unscaledTime;

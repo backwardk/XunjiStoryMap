@@ -137,7 +137,7 @@ namespace Xunji.Product
                     var opening=entry?.EventId==c.Id?entry:null;
                     var scenes=target.Details.Select(d=>items[d.Id].BrowseTitle);
                     rows.Add(new StoryHit(StoryKind.Branch,branch.Id+"/"+c.Id,branch.Title,c,person:person,
-                        branch:branch,entry:opening,aliases:new[]{opening?.EntryTitle},
+                        branch:branch,entry:opening,aliases:StoryTerms.BranchAliases(branch.Title,opening?.EntryTitle,Who(person.Id)),
                         nearby:Who(person.Id).Concat(scenes),context:new[]{settings[c.Id],c.Place,c.TimeLabel}));
                 }
             }
@@ -189,7 +189,8 @@ namespace Xunji.Product
             {
                 if(!row.InScope(scope,year,important))continue;
                 if(q.Empty && (!string.IsNullOrWhiteSpace(text) || scope==StoryScope.All && row.Kind!=StoryKind.Chapter))continue;
-                int score=q.Empty?0:q.Match(row.Label,row.Aliases,row.Nearby,row.Context);
+                int score=q.Empty?0:row.Route!=null && q.NamesOrigin(row.Label,row.Via)?910:
+                    q.Match(row.Label,row.Aliases,row.Nearby,row.Context);
                 if(score<0)continue;
                 // 跨章节点的起点排在后续提及它的篇章前面。同名来路一律保留独立编号。
                 matches.Add((row,score+(row.Entry!=null?18:row.Kind==StoryKind.Person?12:row.Kind==StoryKind.Detail?5:0)));

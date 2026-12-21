@@ -340,6 +340,13 @@ namespace Xunji.ProductNative
         // 详录以所选片段为准。共用场景的片段取原版登场人物和表情，不把后继人物画到章节入口。
         private static readonly Dictionary<string,string> DetailPortraits=new Dictionary<string,string>(StringComparer.Ordinal)
         {
+            {"meeting_option_01_20","Master/normal"},
+            {"S0209_01_07","Player_主角/nervous1"},
+            {"S0208_01","Brother3/nervous1"},
+            {"S0208_05_01","Player_主角/normal"},
+            {"S2504_02_04","Player_主角/nervous3"},
+            {"ch7_5_5_5","Brother4/laugh1"},
+            {"ch8_2_5_9","Girl2_葉雲裳/normal"},
             {"ch1_2_3","Sister/normal"},
             {"ch2_2_2","Master/normal"},
             {"ch2_2_3_2","Brother2/normal"},
@@ -372,9 +379,17 @@ namespace Xunji.ProductNative
         };
 
 
-        private static void DrawDetailPortrait(NativePortraitLoader loader,RectTransform art,string script,float width,float height)
+        // 雪山归途先画赵活。是否有同行的人，留到本段揭晓。
+        internal static string DetailPose(string script,bool reveal)
         {
-            if(!DetailPortraits.TryGetValue(script,out var pose))return;
+            if(!reveal && script=="S2504_04")return "Player_主角/laugh1";
+            return DetailPortraits.TryGetValue(script,out var pose)?pose:null;
+        }
+
+        private static void DrawDetailPortrait(NativePortraitLoader loader,RectTransform art,string script,float width,float height,bool reveal)
+        {
+            var pose=DetailPose(script,reveal);
+            if(pose==null)return;
             var folder=pose.Substring(0,pose.LastIndexOf('/'));
             // 先占好图层，异步载入的立绘和背景仍一同受「未经历」薄雾遮罩。
             art.gameObject.AddComponent<RectMask2D>();
@@ -389,16 +404,16 @@ namespace Xunji.ProductNative
             });
         }
 
-        private void DrawShelfImage(RectTransform parent,BeaconEvent volume,float width,float height,bool fade,BeaconDetail detail=null)
+        private void DrawShelfImage(RectTransform parent,BeaconEvent volume,float width,float height,bool fade,BeaconDetail detail=null,bool reveal=false)
         {
             var art=Block(parent,"Picture",new JournalBox(0,0,width,height),new Color(.62f,.58f,.48f,1));
-            var piece=StorySceneIndex.Find(detail?.Script);
+            var piece=StorySceneIndex.Preview(detail?.Script,reveal);
             // 细目图随右页释放，逐篇翻阅时不把全册原图留在内存中。
             if(piece!=null)
             {
                 var loader=art.gameObject.AddComponent<NativePortraitLoader>();
                 Landscape(loader,art,piece,width,height);
-                DrawDetailPortrait(loader,art,detail.Script,width,height);
+                DrawDetailPortrait(loader,art,detail.Script,width,height,reveal);
             }
             else if(Landscapes.TryGetValue(volume.Id,out var scene))Landscape(shelfArt,art,scene,width,height);
             // 只淡化已证实未经历的片段，题名、焦点和可操作性保持不变。
@@ -439,7 +454,7 @@ namespace Xunji.ProductNative
                 {
                     var rect=(RectTransform)b.transform;
                     var status=Text(rect,"History",new JournalBox(rect.rect.width-102,0,88,rect.rect.height),
-                        JourneyLabels.For(item),25,item.Matches(JournalFilter.Experienced)?Cinnabar:InkSoft,true,TextAnchor.MiddleRight);
+                        JourneyLabels.For(item),25,item.Matches(JournalFilter.Experienced)?Cinnabar:Color.Lerp(InkSoft,Ink,.34f),true,TextAnchor.MiddleRight);
                     fx.SetAside(status);
                 }
                 fx.IndexMark=Block(b.transform,"IndexMark",new JournalBox(1,9,6,((RectTransform)b.transform).rect.height-18),Cinnabar).gameObject;
@@ -470,7 +485,8 @@ namespace Xunji.ProductNative
             var content=widgets.Scroll(shelfBody,"ShelfArticle",new JournalBox(0,0,w,h),h);
             float width=content.rect.width;
             float y=Math.Min(340,h*.37f);
-            DrawShelfImage(content,item.Chapter,width,y,item.Matches(JournalFilter.NotExperienced),item.Detail);
+            DrawShelfImage(content,item.Chapter,width,y,item.Matches(JournalFilter.NotExperienced),item.Detail,
+                reveal || item.Matches(JournalFilter.Experienced));
             if(shelf.CanFilter)
             {
                 var stamp=Block(content,"HistoryMount",new JournalBox(0,y-56,132,56),
@@ -479,11 +495,11 @@ namespace Xunji.ProductNative
             }
             y+=18;
             widgets.Paragraph(content,ref y,"SelectedTitle",reveal?item.Detail.Title:item.BrowseTitle,38,true);
-            string place=string.IsNullOrEmpty(item.DeparturePlace)?item.Chapter.Place:"亲往"+item.DeparturePlace;
-            if(item.Detail.Script=="ch1_2_3")place="唐门 · 弟子房";
-            if(item.Detail.Script=="ch5_6_5_2_2" || item.Detail.Script=="ch5_6_5_2_3")place="崆峒";
+            string place=item.Location==JournalLocation.None?item.OpeningPlace:"亲往"+item.DeparturePlace;
+            if(item.Detail.Id=="ye-cliff" && (reveal || item.Matches(JournalFilter.Experienced)))place="谷底";
             string time=BeaconDetailText.Timing(item.Detail.TimingNote);
-            widgets.Paragraph(content,ref y,"Region",string.IsNullOrEmpty(time)?place:place+"　"+time,25);
+            string region=string.IsNullOrEmpty(time)?place:place.Length==0?time:place+"　"+time;
+            if(region.Length>0)widgets.Paragraph(content,ref y,"Region",region,25);
             var synopsis=item.Detail.Synopsis;
             if(synopsis!=null)
                 widgets.Paragraph(content,ref y,reveal?"ShelfSynopsis":"ShelfBrief",synopsis.Text(reveal),ReadingSize(27));
@@ -493,6 +509,8 @@ namespace Xunji.ProductNative
                 (item.Location==JournalLocation.TangmenGate || CampusForge==null || string.IsNullOrEmpty(note)))
                 widgets.Paragraph(content,ref y,"LocalCondition",item.LocationHint,ReadingSize(26),true);
             var paths=shelf.Starts(model);
+            var savedStart=shelfHistory.SavedStartHint(model,item,paths);
+            if(savedStart.Length>0)widgets.Paragraph(content,ref y,"SavedStart",savedStart,ReadingSize(26),true);
             foreach(var path in paths)
             {
                 var start=path;

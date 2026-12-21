@@ -73,6 +73,46 @@ namespace Xunji.Product
             JournalLocation.TangmenGate=>"唐门大门",
             _=>""
         };
+        // 详录标明这一段的开场。篇章行程另见年卷，不拿整条路线充作某一幕的所在地。
+        // 亲往的四段一律先标触发处。未能从剧情确定场所时，只排时间。
+        public string OpeningPlace=>Location!=JournalLocation.None?DeparturePlace:Detail.Id switch
+        {
+            "exam-open" or "exam-after" or "jiangling-courtyard"=>"唐门 · 校场",
+            "exam-sister-comfort" or "ye-rumor" or "ye-war-fireworks"=>"唐门 · 弟子房",
+            "birthday-meeting" or "birthday-after" or "study-meeting" or "study-apply" or
+                "marriage-talk" or "fate-meeting" or "ye-battle-ending"=>"唐门 · 正心堂",
+            "birthday-herbs" or "birthday-elixir" or "woyungang-sister-care" or "ye-farewell"=>"唐门 · 炼丹房",
+            "study-school-draw" or "study-daily" or "jiangling-depart" or "jiangling-lan-farewell" or
+                "mei-kongtong-sendoff" or "meizhu-prison" or "mei-prison-reunion" or "zhu-prison-reunion" or
+                "mei-rescue-turn" or "zhu-betrothal" or "mei-betrothal" or "meizhu-vows"=>"崆峒",
+            "mei-xiangyang" or "zhu-jiangling-carriage"=>"江陵",
+            "mei-xiangyang-separation"=>"襄阳 · 别第",
+            "mei-lone-return"=>"襄阳归途",
+            "mei-travel-road" or "ye-impression" or "rain-xiang-rescue" or "ye-recovery-daily" or
+                "mei-poison-separation"=>"山道",
+            "ye-inn" or "tangmen-study-inn" or "zhu-married-repair" or "meizhu-journey-home"=>"客栈",
+            "tangmen-study-temple"=>"破庙",
+            "rain-xiang-night"=>"山庙",
+            "ye-qingcheng" or "ye-qingcheng-rescue"=>"青城",
+            "ye-qingcheng-return"=>"归途",
+            "ye-qingcheng-trust"=>"庙中",
+            "zhu-family" or "zhu-family-conflict" or "zhu-past" or "zhu-mutual-trust" or "zhu-leave-family"=>"临安",
+            "lantern-xiang-company"=>"山下夜市",
+            "ye-sword-parry" or "ye-cliff"=>"栈道",
+            "ye-valley-sword" or "ye-valley" or "ye-valley-rescue"=>"谷底",
+            "snow-arrival" or "snow-turning-point" or "snow-burial" or "snow-confession" or "snow-together"=>"大雪山",
+            "snow-home-together"=>"归途",
+            "congress-eve" or "mei-married-company"=>"锦香宫",
+            "ye-sword-gift"=>"唐门 · 外堡",
+            "battle-end" or "meishan-verdict"=>"眉山",
+            "tangmen-study-leave" or "birthday-travel" or "pinball" or "tangmen-study-count" or "jiangling-sister-return" or
+                "zhu-study-tangmen" or "mei-tangmen-confession" or "woyungang-start" or "snow-invitation" or
+                "snow-farewell" or "snow-departure" or "congress-letter" or "fate-call" or "fate-response" or
+                "fate-wei-counsel"=>"唐门",
+            "mei-inner-world" or "mei-rescue-failure" or "zhu-battle-loss"=>"",
+            _=>Chapter.Place is "唐门" or "崆峒山"?Chapter.Place:""
+        };
+
         internal JournalItem(BeaconEvent chapter,BeaconDetail detail,JournalKeys keys,
             HashSet<string> history,JournalWorld world)
         {
@@ -110,14 +150,15 @@ namespace Xunji.Product
             if(compact && name.StartsWith(Item.Chapter.Title+" · ",StringComparison.Ordinal))
                 name=name.Substring(Item.Chapter.Title.Length+3);
             var route=page.Routes?.Find(Id,page.Catalog.Build);
+            bool earlier=Kind==JournalStart.Chapter || Kind==JournalStart.ChapterRoute ||
+                route!=null && route.Script!=Item.Detail.Script;
             if(Kind==JournalStart.Romance)
             {
                 var entry=RomanceEntryContextRegistry.Current.Entries.Single(e=>e.BranchId==Id);
+                earlier=entry.PreludeScript!=Item.Detail.Script;
                 via=page.Catalog.Romance.Characters.Single(c=>c.Id==entry.CharacterId).Name;
             }
             else if(route!=null && choices.Count(p=>p.Title==Title)>1)via=page.Routes.ViaCaption(route);
-            bool earlier=Kind==JournalStart.Chapter || Kind==JournalStart.ChapterRoute ||
-                route!=null && route.Script!=Item.Detail.Script;
             return (earlier?"先从「":"从「")+name+"」起"+(via.Length==0?"":" · "+via);
         }
         internal JournalPath(JournalItem item,JournalStart kind,string id,string title)

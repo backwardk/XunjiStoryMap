@@ -42,8 +42,12 @@ namespace Xunji.Setup
                 if(s.CurrentVersion)p.Note("游戏插件版本相同，仅接入安装管理。");
             }
             if(!s.CurrentVersion && s.HasPlugin){
+                if(s.Managed && h.Previous!=null){
+                    if(h.Older!=null)h.Earlier.Insert(0,h.Older);
+                    h.Older=h.Previous;
+                }
                 h.Previous=Convert.ToBase64String(Read(Plugin));
-                p.Note("备份 "+Known(h.Previous)+"，更新至 "+DisplayVersion+"。");
+                p.Note("备份 "+Known(h.Previous)+"，更新至 "+Versions[Current]+"。");
             }
             if(s.Legacy){
                 Track(p,Parked,Read(Old)); Track(p,Old,null); h.Legacy=true;
@@ -66,10 +70,13 @@ namespace Xunji.Setup
             if(!s.Managed||p.Steps.Count>0){
                 p.NewDirs=p.Steps.SelectMany(c=>Ancestors(c.Name)).Concat(Ancestors(State)).Distinct().Where(d=>!Directory.Exists(At(d))).ToList();
                 h.Dirs=h.Dirs.Union(p.NewDirs).ToList();
-                Track(p,State,Pack(h));
+                var record=PackHistory(h);
+                Need(record.Length<=12582912,"安装记录过大，已保留原插件和所有回退副本。");
+                Track(p,State,record);
             }
             p.Result=p.Changes==0?"文件完整，已是当前版本。":(s.CurrentVersion&&s.HasConfig?"安装管理已接入。":"已安装并核对文件。");
-            p.Result+=s.HasConfig&&!s.On?"模组保持关闭。":"下次启动时可从标题或 Esc 菜单进入。";
+            if(s.HasConfig&&!s.On)p.Result+="模组保持关闭。";
+            else if(s.Advice=="")p.Result+="下次启动时可从标题或 Esc 菜单进入。";
         }
 
         void Remove(Plan p,Status s)
@@ -114,19 +121,24 @@ namespace Xunji.Setup
                 if(op==Op.Rollback){
                     Need(s.Last!="" && s.HasPlugin && s.Failure=="" && s.Front!="缺少" && s.Front!="旧入口","没有可用的上一版，或游戏环境已变化。");
                     var bytes=Convert.FromBase64String(h.Previous);
-                    Track(p,Plugin,bytes);h.Active=Hash(bytes); h.Previous=h.Older;h.Older=null;
-                    Track(p,State,Pack(h));p.Note("恢复 "+s.Last+" 的插件。保留配置，存档进度不变。");
+                    Track(p,Plugin,bytes);h.Active=Hash(bytes); h.Previous=h.Older;
+                    h.Older=h.Earlier.FirstOrDefault();
+                    if(h.Earlier.Count>0)h.Earlier.RemoveAt(0);
+                    Track(p,State,PackHistory(h));p.Note("恢复 "+s.Last+" 的插件。保留配置，存档进度不变。");
                     p.Result="已退回 "+s.Last+"。";
                 }else if(op==Op.Uninstall)Remove(p,s);
                 else {
                     Need((op==Op.Enable||op==Op.Disable)&&s.HasPlugin && s.HasConfig,"请先检查安装和配置。");
+                    if(op==Op.Enable)Need(s.Failure=="",s.Failure);
                     bool on;
                     Track(p,Config,Switch(Read(Config),op==Op.Enable,out on));
                     p.Note(op==Op.Enable?"开启寻迹江湖。":"关闭寻迹江湖。");
                     p.Result="已保存，下次启动生效。";
                 }
             }
-            p.Stamp=Hash(Pack(new object[]{root,op,s.Game,s.Front,s.Installed,s.Failure,p.Details,p.Steps}));
+            // 不写入的配置和插件也可能在用户阅读确认框时被其他工具替换。
+            p.Stamp=Hash(Pack(new object[]{root,op,s.Game,s.Front,s.Installed,s.Failure,p.Details,
+                Hash(Read(State)),Hash(Read(Plugin)),Hash(Read(Config)),p.Steps}));
             return p;
         }
         public Plan Preview(Op op,string source=null,bool adopt=false)
