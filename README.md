@@ -2,24 +2,32 @@
 
 带着这一局养成的赵活，回到想再走一遍的江湖旧事。按年月翻年卷，或从人物画像找到她的故事。到了岔路，选项、掷骰和交手都由你自己来。
 
-**[下载 R496 插件包](https://github.com/backwardk/XunjiStoryMap/releases/download/v0.4.0-r496/XunjiStoryMap-R496-Build27412509-Plugin.zip)**　·　[版本说明与校验](https://github.com/backwardk/XunjiStoryMap/releases/tag/v0.4.0-r496)　·　[安装与卸载](安装与卸载说明.md)　·　[试玩指引](试玩指引.md)　·　[已知问题](已知问题.md)
-
 > 仅适用于 Windows 64 位 Steam《活侠传》**Build 27412509**（`release_1.0.6001.5`）。动身前先另存一格。「继续游戏」会接上新剧情。
+
+> **下载前先检查已有模组**
+>
+> **咖啡伴侣 3.9.1** 整合包使用 BepInEx 6。请用独立的 5 系环境。只关插件仍会留下 6 系加载器。
+>
+> **自由存档 LOMSave2 2.0.8** 同开会让「寻迹江湖」入口消失。退出游戏后只启用一个。
+>
+> [查常见模组、已测版本和排查办法](游戏版本兼容说明.md)
 
 ### 安装 R496，两个包选一个
 
-**已有 BepInEx 5 x64**（已核对 5.4.23.5 和 5.4.23.6）　打开 [Gloss Mod Manager 2.3.3](https://github.com/GlossMod/Gloss-Mod-Manager/releases/tag/v2.3.3)，选《活侠传》，拖入上方插件 ZIP，点安装。不需要转换包。也可手动将 ZIP 中的 `BepInEx/plugins/XunjiStoryMap` 放到游戏的 `BepInEx/plugins` 目录。新装默认开启，原有关闭设置会保留。更新、停用和卸载沿用原工具。
+**[已有 BepInEx 5 x64 · 下载 R496 插件包](https://github.com/backwardk/XunjiStoryMap/releases/download/v0.4.0-r496/XunjiStoryMap-R496-Build27412509-Plugin.zip)**　·　[版本说明与校验](https://github.com/backwardk/XunjiStoryMap/releases/tag/v0.4.0-r496)　·　[安装与卸载](安装与卸载说明.md)　·　[试玩指引](试玩指引.md)　·　[已知问题](已知问题.md)
 
-**咖啡伴侣 3.9.1** 随附的 BepInEx 6 环境不适用。**LOMSave2 2.0.8** 会接管剧情脚本，请分开启用。不要混装两代加载器。
+第一次装模组或以前用「寻迹江湖.cmd」更新，请展开下方的 **Setup**。
+
+已有 5.4.23.5 或 5.4.23.6 的玩家，打开 [Gloss Mod Manager 2.3.3](https://github.com/GlossMod/Gloss-Mod-Manager/releases/tag/v2.3.3)，选《活侠传》，拖入上方插件 ZIP，点安装。不需要转换包。也可手动将 ZIP 中的 `BepInEx/plugins/XunjiStoryMap` 放到游戏的 `BepInEx/plugins` 目录。新装默认开启，原有关闭设置会保留。更新、停用和卸载沿用原工具。
 
 <details>
-<summary>第一次装模组、不确定有没有前置，或一直用「寻迹江湖.cmd」更新</summary>
+<summary>第一次装模组、不确定有没有前置，或一直用「寻迹江湖.cmd」更新？点此下载 Setup</summary>
 
 只下载 [R496 完整安装包](https://github.com/backwardk/XunjiStoryMap/releases/download/v0.4.0-r496/XunjiStoryMap-R496-Build27412509-Setup.zip)。退出游戏，完整解压到游戏目录外的新文件夹，双击「寻迹江湖.cmd」（需要 [PowerShell 7](https://github.com/PowerShell/PowerShell/releases/latest)）。核对游戏路径后点「安装 / 更新」。
 
 安装器会核对实际文件。缺少前置时自动补装 5.4.23.5，已有受支持的完整版本时沿用原件。遇到不完整、混装或未知入口会停下。保留解压目录与备份，可在原窗口检查、启停和卸载。使用旧版安装器的玩家请保留旧目录以便回退。
 
-GMM 的导入记录不能确认磁盘上还有前置。不要把 Setup 导入管理器。绿色 Code 按钮和 Source code 下载的是开发源码。
+GMM 已核对识别逻辑与文件操作，未做客户端实测。导入记录无法确认磁盘上还有前置。不要把 Setup 导入管理器。绿色 Code 按钮和 Source code 下载的是开发源码。
 
 </details>
 
