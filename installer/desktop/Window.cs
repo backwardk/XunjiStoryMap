@@ -1,0 +1,274 @@
+using System;
+using System.Diagnostics;
+using System.Drawing;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Reflection;
+using System.Net;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
+using System.Web.Script.Serialization;
+using System.Windows.Forms;
+using System.Text;
+
+[assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
+[assembly: AssemblyTitle("寻迹江湖 · 安装管理")]
+[assembly: AssemblyProduct("寻迹江湖")]
+[assembly: AssemblyVersion("0.4.0.497")]
+[assembly: AssemblyFileVersion("0.4.0.497")]
+namespace Xunji.Setup
+{
+    public sealed class Window:Form
+    {
+        readonly Color ink=Landscape.Black, red=Landscape.Cinnabar;
+        string path;
+        readonly string[] candidates;
+        Label hero,version,loader,message,folderLabel,indicator;
+        Button main,toggle,back,remove,refresh,browse;
+        Engine.Status status;
+        Engine.Op current;
+        readonly Font regular=new Font("Microsoft YaHei UI",10);
+        readonly float scale;
+        int D(int x){return (int)Math.Round(x*scale);}
+        Rectangle Box(int x,int y,int w,int h){return new Rectangle(D(x),D(y),D(w),D(h));}
+        Font Ui(float px,bool bold=false){return new Font("Microsoft YaHei UI",px*scale,bold?FontStyle.Bold:FontStyle.Regular,GraphicsUnit.Pixel);}
+        public Window(string[] folders)
+        {
+            Text="寻迹江湖  ·  安装管理";
+            AutoScaleMode=AutoScaleMode.None;Font=regular;
+            FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;StartPosition=FormStartPosition.CenterScreen;
+            DoubleBuffered=true;BackColor=Landscape.Paper;ForeColor=ink;
+            using(var g=CreateGraphics()){
+                var area=Screen.PrimaryScreen.WorkingArea;
+                scale=Math.Min(g.DpiX/96f,Math.Min((area.Height-65)/524f,(area.Width-30)/728f));
+            }
+            ClientSize=new Size(D(728),D(524));
+            SuspendLayout();candidates=folders;
+            indicator=LabelAt("●",32,147,24,38,14);
+            hero=LabelAt("",56,146,490,40,19,true);
+            Link("检查更新",582,150,113,CheckUpdates);
+            LabelAt("游戏目录",34,204,92,40,14).ForeColor=Landscape.Bronze;
+            folderLabel=LabelAt("",141,204,425,40,14);
+            folderLabel.AutoEllipsis=true;folderLabel.Click+=(o,e)=>Browse();folderLabel.Cursor=Cursors.Hand;
+            browse=ButtonAt("更改目录",588,207,106,33,Browse);
+            LabelAt("游戏版本",34,253,93,34,14).ForeColor=Landscape.Bronze;
+            version=LabelAt("",141,253,204,34,15,true);
+            LabelAt("加载器",362,253,74,34,14).ForeColor=Landscape.Bronze;
+            loader=LabelAt("",441,253,254,34,15,true);
+            message=LabelAt("",34,310,660,73,14);
+            message.ForeColor=Color.FromArgb(87,75,58);
+            main=ButtonAt("",473,396,221,50,PrimaryAction);
+            ((PaperButton)main).Primary=true;main.Font=Ui(17,true);main.TabIndex=0;
+            toggle=ButtonAt("停用模组",34,400,115,42,()=>Run(status.On?Engine.Op.Disable:Engine.Op.Enable));
+            back=ButtonAt("退回上一版",161,400,131,42,()=>Run(Engine.Op.Rollback));
+            remove=ButtonAt("卸载",304,400,91,42,()=>Run(Engine.Op.Uninstall));
+            refresh=ButtonAt("检查安装",34,400,130,42,Recheck);
+            Link("安装说明与许可",19,481,146,ShowHelp);
+            Link("复制检查结果",169,481,130,CopyReport);
+            var note=LabelAt("操作前请退出《活侠传》",397,481,297,31,13);
+            note.TextAlign=ContentAlignment.MiddleRight;note.ForeColor=Landscape.Bronze;
+            ResumeLayout(false);
+            if(folders.Length==1)path=folders[0];
+            Inspect(null);
+        }
+        protected override void OnPaintBackground(PaintEventArgs e){
+            base.OnPaintBackground(e);if(scale<=0)return;
+            var g=e.Graphics;var save=g.Save();g.ScaleTransform(scale,scale);
+            Landscape.Paint(g);
+            using(var line=new Pen(Color.FromArgb(214,203,180))){
+                foreach(int y in new[]{195,299,467})g.DrawLine(line,34,y,694,y);
+                g.DrawLine(line,341,260,341,281);
+            }
+            g.Restore(save);
+        }
+        void PrimaryAction(){
+            if(path==null){Browse();return;}
+            if(main.Text=="检查安装"){Recheck();return;}
+            Run(current);
+        }
+        void Recheck(){Inspect("已检查本地文件。是否载入，请在游戏标题处查看。");}
+        Label LabelAt(string t,int x,int y,int w,int h,float size=14,bool bold=false){
+            var l=new Label{Text=t,Bounds=Box(x,y,w,h),UseMnemonic=false,TextAlign=ContentAlignment.MiddleLeft,
+                UseCompatibleTextRendering=true,Font=Ui(size,bold)};
+            Controls.Add(l);return l;
+        }
+        Button ButtonAt(string t,int x,int y,int w,int h,Action action){
+            var b=new PaperButton{Text=t,Bounds=Box(x,y,w,h),ForeColor=ink,BackColor=BackColor,Font=Ui(14)};
+            b.Click+=(o,e)=>{try{action();}catch(Exception err){Tell(err.Message);}};Controls.Add(b);return b;
+        }
+        void Link(string t,int x,int y,int w,Action action){
+            var b=(PaperButton)ButtonAt(t,x,y,w,31,action);
+            b.Quiet=true;b.ForeColor=red;b.Font=Ui(13);
+        }
+        void Tell(string t){MessageBox.Show(this,t,"寻迹江湖",MessageBoxButtons.OK,MessageBoxIcon.Information);}
+        void Browse(){
+            if(candidates.Length==0){SelectFolder();return;}
+            var menu=new ContextMenuStrip();
+            foreach(string dir in candidates)menu.Items.Add(dir.Replace("&","&&"),null,(o,e)=>{path=dir;Inspect(null);});
+            menu.Items.Add("选择其他目录…",null,(o,e)=>SelectFolder());
+            menu.Closed+=(o,e)=>BeginInvoke((Action)(()=>menu.Dispose()));
+            menu.Show(browse,0,browse.Height);
+        }
+        void SelectFolder(){
+            using(var f=new OpenFileDialog{Title="选择游戏目录里的 Mortal.exe",Filter="活侠传 |Mortal.exe"}){
+                if(f.ShowDialog(this)!=DialogResult.OK)return;
+                path=Path.GetDirectoryName(f.FileName);Inspect(null);
+            }
+        }
+        void Inspect(string info){
+            folderLabel.Text=path??"尚未选择";
+            main.Enabled=false;refresh.Visible=path!=null;
+            back.Visible=toggle.Visible=remove.Visible=false;
+            hero.Text=message.Text="";status=null;
+            version.Text=loader.Text="—";
+            main.Text="检查安装";indicator.ForeColor=Landscape.Bronze;
+            message.ForeColor=Color.FromArgb(87,75,58);
+            if(path==null){
+                hero.Text=candidates.Length>1?"找到多处安装":"选择游戏目录";
+                message.Text="请选择 Steam 库中《活侠传》的 Mortal.exe。";
+                main.Text="选择游戏目录";main.Enabled=true;return;
+            }
+            try{
+                var s=status=new Engine(path).Inspect();
+                if(s.Recover){
+                    hero.Text="上次操作未完成";message.Text=s.Advice;
+                    main.Text="恢复原文件";main.Enabled=true;current=Engine.Op.Recover;return;
+                }
+                bool broken=s.Managed&&(!s.HasPlugin||!s.HasConfig||s.Front=="缺少");
+                hero.Text=s.Failure!=""?"请先核对安装环境":broken?"需要修复":
+                    s.CanImport?"已安装 "+s.Installed.Split(' ')[0]+"  ·  可接入新版管理":
+                    s.Managed?(s.CurrentVersion?"已安装":"已退回 "+s.Installed.Split(' ')[0])+(s.On?"  ·  已开启":"  ·  已停用"):"可以安装";
+                indicator.ForeColor=s.Failure!=""?red:broken||s.Advice!=""||s.Front=="旧入口"?Landscape.Bronze:Landscape.Green;
+                version.Text="Build "+(s.Game??"未核实");
+                loader.Text=s.Front=="缺少"?"随包安装  5.4.23.5":s.Front==null?"待核对":s.Front=="旧入口"?"旧入口 version.dll":"BepInEx  "+s.Front;
+                string explanation=s.Failure!=""?s.Failure:s.CanImport?
+                    (s.CurrentVersion?"R496 可以继续使用。需要管理开关或回退时，再接入安装器。":"可保留原配置并更新插件。")+
+                    "\n已用模组管理器安装的玩家，请继续用原工具更新。":
+                    s.Front=="缺少"?"将一并安装 BepInEx 5.4.23.5，无需另行下载。":
+                    s.Front=="旧入口"?"旧入口可能无法从 Steam 加载，切换前会单独确认。":
+                    s.Managed?"保留个人设置。退回或卸载模组不会撤销已保存的剧情。":"已找到可用的加载器，安装时会沿用原件。";
+                message.Text=(info==null?"":info+"\n")+(s.Advice==""?explanation:s.Advice.TrimEnd()+(s.Failure==""?"":"\n"+s.Failure));
+                if(s.Failure!=""||s.Advice!="")message.ForeColor=red;
+                main.Enabled=true;
+                current=Engine.Op.Install;
+                main.Text=s.Failure!=""?"检查安装":s.CanImport?(s.CurrentVersion?"接入安装管理":"更新并接入管理"):
+                    s.Front=="旧入口"?"核对启动入口":!s.Managed?"安装寻迹江湖":broken?"修复安装":
+                    !s.CurrentVersion?"更新插件":"检查安装";
+                refresh.Visible=!s.Managed&&main.Text!="检查安装";
+                toggle.Visible=remove.Visible=s.Managed;
+                toggle.Enabled=s.Managed && s.HasConfig && s.HasPlugin;
+                toggle.Text=s.On?"停用模组":"开启模组";
+                back.Visible=s.Managed&&s.Last!="";
+                back.Enabled=s.Managed&&s.HasPlugin&&s.Failure==""&&s.Last!=""&&s.Front!="缺少"&&s.Front!="旧入口";
+                if(s.Last!="")back.Text="退回 "+s.Last;
+                remove.Left=s.Last!=""?D(304):D(161);
+            }catch(Exception e){
+                hero.Text="请核对安装目录";indicator.ForeColor=red;message.Text=e.Message;
+                main.Enabled=true;refresh.Visible=false;
+            }
+        }
+        internal Form Decision(string title,string text,string positive,string secondary=null){
+            var f=new Form{Text="寻迹江湖",ClientSize=new Size(D(568),D(336)),Font=regular,ShowInTaskbar=false,
+                StartPosition=FormStartPosition.CenterParent,FormBorderStyle=FormBorderStyle.FixedDialog,
+                MaximizeBox=false,MinimizeBox=false,BackColor=Landscape.Paper,AutoScaleMode=AutoScaleMode.None};
+            f.Controls.Add(new Panel{BackColor=red,Bounds=Box(0,0,568,4)});
+            f.Controls.Add(new Label{Text=title,Bounds=Box(25,19,518,37),Font=Ui(20,true),ForeColor=ink,TextAlign=ContentAlignment.MiddleLeft});
+            var area=new Panel{Bounds=Box(26,70,518,183),AutoScroll=true};
+            var body=new Label{AutoSize=true,MaximumSize=new Size(D(490),0),Font=Ui(15),ForeColor=ink,
+                UseMnemonic=false,Text=text.Replace("\r","").Trim()};
+            area.Controls.Add(body);
+            f.Controls.Add(area);
+            var cancel=new PaperButton{Text="取消",Bounds=Box(25,270,92,42),Font=Ui(14),DialogResult=DialogResult.Cancel,TabIndex=0};
+            f.Controls.Add(cancel);f.CancelButton=cancel;
+            if(secondary!=null)f.Controls.Add(new PaperButton{Text=secondary,Bounds=Box(158,270,184,42),Font=Ui(14),DialogResult=DialogResult.No,TabIndex=1});
+            f.Controls.Add(new PaperButton{Text=positive,Bounds=Box(355,270,187,42),Font=Ui(15,true),Primary=true,DialogResult=DialogResult.Yes,TabIndex=2});
+            f.ActiveControl=cancel;
+            return f;
+        }
+        void Run(Engine.Op op){
+            string dir=path;var engine=new Engine(dir);
+            if(status==null)return;
+            string source=null;bool adopt=false;
+            if(op==Engine.Op.Install && status.CanImport){
+                DialogResult pick;
+                using(var dialog=Decision("原来怎么安装的？",
+                    "用旧版「寻迹江湖.cmd」安装的玩家，请选择原来的解压文件夹，导入能核对的上一版备份。\n\n自己手动安装或已找不到备份，可只接管当前插件。丢失的历史版本无法找回。\n\n用 GMM 等管理器安装的玩家请取消，继续使用原工具。",
+                    "导入旧备份","只接管当前插件"))pick=dialog.ShowDialog(this);
+                if(pick==DialogResult.Cancel)return;
+                if(pick==DialogResult.Yes){
+                    using(var f=new FolderBrowserDialog{Description="选择原安装包解压目录，里面应有 backups 文件夹",ShowNewFolderButton=false}){
+                        if(f.ShowDialog(this)!=DialogResult.OK)return;source=f.SelectedPath;
+                    }
+                }else adopt=true;
+            }
+            var plan=engine.Preview(op,source,adopt);
+            if(plan.Changes==0 && op!=Engine.Op.Recover){Inspect(plan.Result);return;}
+            string action=op==Engine.Op.Uninstall?"卸载寻迹江湖":op==Engine.Op.Rollback?back.Text:
+                op==Engine.Op.Enable||op==Engine.Op.Disable?toggle.Text:main.Text;
+            using(var dialog=Decision("确认"+action,dir+"\n\n"+plan.Details,action))
+                if(dialog.ShowDialog(this)!=DialogResult.Yes)return;
+            try{var result=engine.Apply(plan,op,source,adopt);Inspect(result);}
+            catch{Inspect(null);throw;}
+        }
+        void CopyReport(){
+            var s=status;if(s==null||s.Recover){Tell("请先选择可检查的目录。");return;}
+            Clipboard.SetText("寻迹江湖 R497 / Build "+s.Game+" / BepInEx "+(s.Front??"待核对")+" / "+s.Installed+
+                (s.HasConfig?(s.On?" / 开启":" / 关闭"):" / 无配置")+"\n"+s.Advice+(s.Failure==""?"":"安装检查未通过"));
+            Tell("已复制版本和状态，不含路径、日志或存档。");
+        }
+        bool checking;
+        class Release {public string tag_name {get;set;} public bool draft {get;set;}}
+        public static int Latest(string text){
+            var entries=new JavaScriptSerializer().Deserialize<Release[]>(text);
+            int newest=0;
+            foreach(var e in entries.Where(x=>x!=null && !x.draft)){
+                var m=Regex.Match(e.tag_name??"",@"^v[0-9.]+-r([0-9]{1,8})$");
+                if(m.Success)newest=Math.Max(newest,int.Parse(m.Groups[1].Value));
+            }
+            if(newest==0)throw new InvalidDataException();
+            return newest;
+        }
+        async void CheckUpdates(){
+            if(checking)return;
+            checking=true;
+            string msg;
+            try{
+                int latest=await Task.Run(()=>{
+                    var req=(HttpWebRequest)WebRequest.Create("https://api.github.com/repos/backwardk/XunjiStoryMap/releases?per_page=8");
+                    req.UserAgent="XunjiStoryMap-Setup/"+Engine.Revision;
+                    req.Timeout=req.ReadWriteTimeout=8000;
+                    req.AllowAutoRedirect=false;
+                    ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
+                    using(var response=req.GetResponse())using(var reader=new StreamReader(response.GetResponseStream()))
+                        return Latest(reader.ReadToEnd());
+                });
+                msg=latest>int.Parse(Engine.Revision.Substring(1))?"发现 R"+latest+"。下载前请核对游戏 Build。":"安装器 "+Engine.Revision+" 已是当前版本。";
+            }catch{msg="暂时无法查询 GitHub，不影响离线安装。";}
+            finally{checking=false;}
+            if(IsDisposed||Disposing)return;
+            if(MessageBox.Show(this,msg+"\n要打开官方发布页吗？","检查更新",MessageBoxButtons.YesNo,
+                MessageBoxIcon.Information,MessageBoxDefaultButton.Button2)==DialogResult.Yes){
+                try{Process.Start(new ProcessStartInfo("https://github.com/backwardk/XunjiStoryMap/releases"){UseShellExecute=true});}
+                catch{Tell("请访问 https://github.com/backwardk/XunjiStoryMap/releases");}
+            }
+        }
+        void ShowHelp(){
+            using(var f=new Form{Text="安装说明与许可",ClientSize=new Size(710,510),StartPosition=FormStartPosition.CenterParent}){
+                var txt=new StringBuilder();
+                using(var z=new ZipArchive(typeof(Engine).Assembly.GetManifestResourceStream("payload"),ZipArchiveMode.Read))
+                foreach(var e in z.Entries.Where(x=>x.FullName.StartsWith("docs/"))){
+                    using(var r=new StreamReader(e.Open()))txt.AppendLine(e.Name).AppendLine().AppendLine(r.ReadToEnd()).AppendLine();
+                }
+                f.Controls.Add(new TextBox{Dock=DockStyle.Fill,Multiline=true,ReadOnly=true,Font=regular,ScrollBars=ScrollBars.Vertical,
+                    Text=txt.ToString().Replace("\r","").Replace("\n",Environment.NewLine)});
+                f.ShowDialog(this);
+            }
+        }
+        [STAThread] static void Main(){
+            Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
+            try{Application.Run(new Window(Engine.Locations()));}
+            catch(Exception e){MessageBox.Show(e.GetBaseException().Message,"寻迹江湖");}
+        }
+    }
+}

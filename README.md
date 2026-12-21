@@ -12,24 +12,17 @@
 >
 > [查常见模组、已测版本和排查办法](游戏版本兼容说明.md)
 
-### 安装 R496，两个包选一个
+### 安装 R497
 
-**[已有 BepInEx 5 x64 · 下载 R496 插件包](https://github.com/backwardk/XunjiStoryMap/releases/download/v0.4.0-r496/XunjiStoryMap-R496-Build27412509-Plugin.zip)**　·　[版本说明与校验](https://github.com/backwardk/XunjiStoryMap/releases/tag/v0.4.0-r496)　·　[安装与卸载](安装与卸载说明.md)　·　[试玩指引](试玩指引.md)　·　[已知问题](已知问题.md)
+**[下载寻迹江湖安装器 · Windows x64（约 1.2 MB）](https://github.com/backwardk/XunjiStoryMap/releases/download/v0.4.0-r497/XunjiStoryMap-R497-Build27412509-Setup.exe)**　[其他下载与校验](https://github.com/backwardk/XunjiStoryMap/releases/tag/v0.4.0-r497)　[安装与卸载](安装与卸载说明.md)
 
-第一次装模组或以前用「寻迹江湖.cmd」更新，请展开下方的 **Setup**。
+**第一次装**　退出游戏，双击 `Setup.exe` 结尾的文件，核对游戏目录，点「安装寻迹江湖」。Windows 10 / 11 需 .NET Framework 4.8 或更高，无需 PowerShell 7。缺少前置时离线补齐 BepInEx 5.4.23.5，已有完整的 5.4.23.5 或 5.4.23.6 会沿用。装好后正常启动游戏，标题或自由行动时的 Esc 菜单都有入口。
 
-已有 5.4.23.5 或 5.4.23.6 的玩家，打开 [Gloss Mod Manager 2.3.3](https://github.com/GlossMod/Gloss-Mod-Manager/releases/tag/v2.3.3)，选《活侠传》，拖入上方插件 ZIP，点安装。不需要转换包。也可手动将 ZIP 中的 `BepInEx/plugins/XunjiStoryMap` 放到游戏的 `BepInEx/plugins` 目录。新装默认开启，原有关闭设置会保留。更新、停用和卸载沿用原工具。
+**已经在用 R496**　可以直接继续玩。R497 更新的是安装器，游戏插件完全相同。想用新版管理功能，打开 EXE 点「接入安装管理」，选原解压文件夹导入备份。原来自己安装的旧版可点「更新并接入管理」。旧记录请先保留。
 
-<details>
-<summary>第一次装模组、不确定有没有前置，或一直用「寻迹江湖.cmd」更新？点此下载 Setup</summary>
+**从介绍视频过来**　也可以按视频下载 [Setup.zip](https://github.com/backwardk/XunjiStoryMap/releases/download/v0.4.0-r497/XunjiStoryMap-R497-Build27412509-Setup.zip)，解压到游戏目录外的新文件夹，双击「寻迹江湖.cmd」。它打开的是同一份 EXE，任选一种下载即可。
 
-只下载 [R496 完整安装包](https://github.com/backwardk/XunjiStoryMap/releases/download/v0.4.0-r496/XunjiStoryMap-R496-Build27412509-Setup.zip)。退出游戏，完整解压到游戏目录外的新文件夹，双击「寻迹江湖.cmd」（需要 [PowerShell 7](https://github.com/PowerShell/PowerShell/releases/latest)）。核对游戏路径后点「安装 / 更新」。
-
-安装器会核对实际文件。缺少前置时自动补装 5.4.23.5，已有受支持的完整版本时沿用原件。遇到不完整、混装或未知入口会停下。保留解压目录与备份，可在原窗口检查、启停和卸载。使用旧版安装器的玩家请保留旧目录以便回退。
-
-GMM 已核对识别逻辑与文件操作，未做客户端实测。导入记录无法确认磁盘上还有前置。不要把 Setup 导入管理器。绿色 Code 按钮和 Source code 下载的是开发源码。
-
-</details>
+**已经用 Gloss Mod Manager 或手动管理**　已有可用的 BepInEx 5 x64 时下载 [Plugin.zip](https://github.com/backwardk/XunjiStoryMap/releases/download/v0.4.0-r497/XunjiStoryMap-R497-Build27412509-Plugin.zip)，用原工具管理。在 GMM 2.3.3 选择《活侠传》，直接导入 ZIP，识别为 plugins 后安装。已核对 GMM 识别和文件操作，未做桌面端实测。请勿导入 Setup 或让两个工具同时管理插件。[手动安装与更新](installer/desktop/管理器.md)
 
 ## 凭记忆找剧情
 
@@ -98,7 +91,7 @@ GMM 已核对识别逻辑与文件操作，未做客户端实测。导入记录�
 - **查漏补缺**　详录按年份、篇章收录 19 篇、131 段、96 条来路。经历标记取自原版保留的跨周目记录。部分剧情仍需原版前情和选择，崆峒的三处约期要回校内等候。
 - **亲自交手**　部分战斗可在开战前点「原样交手」或按 F8、手柄 L3，切换「稍减伤势」。只对主角本场受到的普通伤害生效，默认关闭。
 
-剧情与人物覆盖清单含剧透，收在安装包内。
+[剧情与人物覆盖清单](剧情与人物覆盖清单.md)含剧透。
 
 ## 致谢
 
@@ -139,13 +132,23 @@ src 存放玩家源码，templates 保存剧情表和少量含选项的源码模
 
 ## 与发布包核对
 
-以下路径按同版 Setup 安装包解压目录填写，Plugin 包省略 payload 这一级。解压即可，核对时不用安装或开游戏。假设安装包解压到源码同级的 Release 目录，BepInEx 与上面用的是同一份。编译后在源码根目录运行以下命令。
+R497 的游戏 DLL 沿用 R496。以下命令使用 Plugin.zip 解压出的文件核对 DLL。假设插件包解压到源码同级的 Release 文件夹，BepInEx 沿用上文使用的副本。
 
 ```powershell
-pwsh -NoProfile -File ./tools/Verify-Release.ps1 -RequireExact -PublishedDll "../Release/payload/BepInEx/plugins/XunjiStoryMap/Xunji.StoryMap.dll" -Core "../Tools/BepInEx/core"
+pwsh -NoProfile -File ./tools/Verify-Release.ps1 -RequireExact -PublishedDll "../Release/BepInEx/plugins/XunjiStoryMap/Xunji.StoryMap.dll" -Core "../Tools/BepInEx/core"
 ```
 
-核对工具先查发布包 DLL 和 Mono.Cecil 的摘要，再检查本机 DLL 中的玩家入口、战斗开关、测试代码、类型与成员、方法体、程序集引用和内嵌资源。上面的命令还要求 DLL 的 SHA256 完全相同。成功时 `differences` 为 0，`byteIdentical` 为 true。不同 SDK 可能生成不同的文件。排查时可去掉 `-RequireExact` 单看结构比较，结构一致仍可能有元数据差异。若提示发布包不符，先核对源码版本和压缩包，不要用自编译的文件充当发布包。
+## 重建安装器
+
+[安装器源码与测试](installer/desktop)位于 `installer/desktop`。Windows 10 / 11 x64、.NET Framework 4.8、.NET SDK 8 和 Python 3.11 以上可重建。将 [R496 原版 Setup.zip](https://github.com/backwardk/XunjiStoryMap/releases/download/v0.4.0-r496/XunjiStoryMap-R496-Build27412509-Setup.zip) 放在源码目录旁，作为已核定的游戏 DLL、配置、许可与 BepInEx 5.4.23.5 输入。构建前会校验整个 ZIP 的 SHA256，不运行包内脚本。
+
+```powershell
+py -3.11 -B installer/desktop/build.py ../XunjiStoryMap-R496-Build27412509-Setup.zip ../R497
+```
+
+生成单文件 EXE、包含相同 EXE 的兼容 ZIP、标准 Plugin.zip 和校验和。安装器使用 Windows 自带的 .NET Framework，安装和修复无需联网。「检查更新」只访问项目公开版本。未指定签名证书。旧版的 PowerShell 源码保留在 installer 根目录供追溯。
+
+开发者可加 `--test` 生成 TestPublished.exe（直接引用发布 EXE）及 Checks.exe（另带故障注入）。分别传入全新的空白测试目录名、已核定的 R495 插件文件、BepInEx 5.4.23.6 x64 原 ZIP，另可附上两项旧版夹具 version.dll 和 MortalStoryMap.dll 0.3.41。测试只在自建的模拟游戏目录操作。勿分发测试程序。
 
 ## 怎么增补一条来路
 

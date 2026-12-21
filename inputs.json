@@ -1,7 +1,7 @@
 {
  "build": "27412509",
  "release": "release_1.0.6001.5",
- "revision": 496,
+ "revision": 497,
  "candidate": "2805026EDDE44D5927E6B466049D685D7B22C2F43D1AEB48572A6D40C674A5F8",
  "game": {
   "Managed/Ak.Wwise.Api.WAAPI.dll": "04a1bbbcf8fd9741762a4ed6b09921a47defc263ca20b62dc14ca4e59b352fa7",
