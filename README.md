@@ -2,19 +2,28 @@
 
 带着这一局养成的赵活，回到想再走一遍的江湖旧事。按年月翻年卷，或从人物画像找到她的故事。到了岔路，选项、掷骰和交手都由你自己来。
 
-**[下载 R495 试玩版](https://github.com/backwardk/XunjiStoryMap/releases/download/v0.4.0-r495/XunjiStoryMap-R495-Build27412509.zip)**　·　[版本说明与校验](https://github.com/backwardk/XunjiStoryMap/releases/tag/v0.4.0-r495)　·　[安装与卸载](安装与卸载说明.md)　·　[试玩指引](试玩指引.md)　·　[已知问题](已知问题.md)
+**[下载 R496 插件包](https://github.com/backwardk/XunjiStoryMap/releases/download/v0.4.0-r496/XunjiStoryMap-R496-Build27412509-Plugin.zip)**　·　[版本说明与校验](https://github.com/backwardk/XunjiStoryMap/releases/tag/v0.4.0-r496)　·　[安装与卸载](安装与卸载说明.md)　·　[试玩指引](试玩指引.md)　·　[已知问题](已知问题.md)
 
-> 仅适用于 Windows 64 位 Steam《活侠传》**Build 27412509**（`release_1.0.6001.5`）。请先备份存档。动身前另存一格，「继续游戏」会接上新剧情。
+> 仅适用于 Windows 64 位 Steam《活侠传》**Build 27412509**（`release_1.0.6001.5`）。动身前先另存一格。「继续游戏」会接上新剧情。
 
-### 安装与开关
+### 安装 R496，两个包选一个
 
-下载上面的**玩家 ZIP**，完整解压后双击 **寻迹江湖.cmd**（需要 [PowerShell 7](https://github.com/PowerShell/PowerShell/releases/latest)）。检查 Steam 游戏目录，点「安装 / 更新」。退出游戏后，可在同一窗口开启、关闭或卸载。点「检查安装」可分别查看插件、开关和最近的加载记录。保留解压目录和备份。绿色 Code 按钮下载的是开发源码。
+**已有 BepInEx 5 x64**（已核对 5.4.23.5 和 5.4.23.6）　打开 [Gloss Mod Manager 2.3.3](https://github.com/GlossMod/Gloss-Mod-Manager/releases/tag/v2.3.3)，选《活侠传》，拖入上方插件 ZIP，点安装。不需要转换包。也可手动将 ZIP 中的 `BepInEx/plugins/XunjiStoryMap` 放到游戏的 `BepInEx/plugins` 目录。新装默认开启，原有关闭设置会保留。更新、停用和卸载沿用原工具。
 
-若 Steam 可以启动游戏，标题却没出现入口，新安装器会检查旧版加载器。仅在确认后切换已识别的旧入口，卸载时还原。详见[安装说明](安装与卸载说明.md)。
+**咖啡伴侣 3.9.1** 随附的 BepInEx 6 环境不适用。**LOMSave2 2.0.8** 会接管剧情脚本，请分开启用。不要混装两代加载器。
 
-**与其他模组共用时**　战斗补丁冲突可能只停用减伤。若入口消失，请点「检查安装」，在加载器日志中搜索「已有补丁」核对来源。请勿直接覆盖共用加载器。
+<details>
+<summary>第一次装模组、不确定有没有前置，或一直用「寻迹江湖.cmd」更新</summary>
 
-## R495 · 凭记忆找剧情
+只下载 [R496 完整安装包](https://github.com/backwardk/XunjiStoryMap/releases/download/v0.4.0-r496/XunjiStoryMap-R496-Build27412509-Setup.zip)。退出游戏，完整解压到游戏目录外的新文件夹，双击「寻迹江湖.cmd」（需要 [PowerShell 7](https://github.com/PowerShell/PowerShell/releases/latest)）。核对游戏路径后点「安装 / 更新」。
+
+安装器会核对实际文件。缺少前置时自动补装 5.4.23.5，已有受支持的完整版本时沿用原件。遇到不完整、混装或未知入口会停下。保留解压目录与备份，可在原窗口检查、启停和卸载。使用旧版安装器的玩家请保留旧目录以便回退。
+
+GMM 的导入记录不能确认磁盘上还有前置。不要把 Setup 导入管理器。绿色 Code 按钮和 Source code 下载的是开发源码。
+
+</details>
+
+## 凭记忆找剧情
 
 只记得龙湘和赵活逛过夜市？从卷首点「查找」，输入「龙湘上元」或「龙湘 逛街」。点左侧结果，右边会列出对应的篇章、时日和出发点。先看前情，再决定要不要动身。按 Esc 会回到刚才选中的那一条。
 
@@ -122,7 +131,7 @@ src 存放玩家源码，templates 保存剧情表和少量含选项的源码模
 
 ## 与发布包核对
 
-解压同版安装包即可，核对时不用安装或开游戏。假设安装包解压到源码同级的 Release 目录，BepInEx 与上面用的是同一份。编译后在源码根目录运行以下命令。
+以下路径按同版 Setup 安装包解压目录填写，Plugin 包省略 payload 这一级。解压即可，核对时不用安装或开游戏。假设安装包解压到源码同级的 Release 目录，BepInEx 与上面用的是同一份。编译后在源码根目录运行以下命令。
 
 ```powershell
 pwsh -NoProfile -File ./tools/Verify-Release.ps1 -RequireExact -PublishedDll "../Release/payload/BepInEx/plugins/XunjiStoryMap/Xunji.StoryMap.dll" -Core "../Tools/BepInEx/core"
@@ -135,8 +144,6 @@ pwsh -NoProfile -File ./tools/Verify-Release.ps1 -RequireExact -PublishedDll "..
 以赴宴来路 route:M2004_01@M2000_01 为例。在 templates/Xunji.RouteJumps.json.in 查前情 M2000_01、第一年十一月上旬和三师兄献画 M20003=3。核对脚本 ch2_2_4_1 与对应原版条件，再对照 RouteChart 连线及 Catalog 中的章节。不要把单条来路的前情写进所有赴宴分支。
 
 先预览，取消后检查人物、时间、道具、武学和任务均未变。确认时只准应用已核前情，检查本局人物数值沿用。由原版处理后续选择、战斗和去向。分别核对分岔的出口与任务变化。可继续时用独立空槽另存，回标题读回后再行动一次。另验战败时可读回战前档。不要提交验收档。
-
-玩家题名、简介和梗概见 `templates/product-core/StorySynopsis.cs.in`。细目按剧情编号识别，同场人物见闻按各自编号识别。原版脚本摘要有变时，先核对触发条件、人物视角和可选结局，复读后再更新对应文案与摘要。
 
 游戏更新后先比对脚本、人物标记、条件和后继，再更新 inputs.json 与 src/contracts/ProductBuild.g.cs 及相应表。新人物先登记 Catalog 与事件关联，再补 RomanceBranches 和 RomanceEntryContexts。新支线从原版任务或活动接入。未实装内容保留在维护计划里。确定可达并能继续游玩后才开放入口。修改后核对单元测试、八份资源、玩家输入、存读和受影响分支，重新冻结对应摘要。
 

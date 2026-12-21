@@ -2,6 +2,8 @@
 [CmdletBinding()]
 param([string]$GameDir,[ValidateSet('Window','Status','Enable','Disable','Check')][string]$Action='Window',[switch]$InspectWindow)
 $ErrorActionPreference='Stop'
+. (Join-Path $PSScriptRoot 'ModCompatibility.ps1')
+. (Join-Path $PSScriptRoot 'LoaderState.ps1')
 function Find-SteamMortal {
  $dir=(Get-ItemProperty -LiteralPath 'HKCU:\Software\Valve\Steam' -ErrorAction SilentlyContinue).SteamPath
  if(!$dir){return}
@@ -93,13 +95,16 @@ function Get-StoryMapCheck([string]$dir) {
     }
    }
   }
-  $proxy=Join-Path $dir 'winhttp.dll'
-  $old=Test-Path -LiteralPath (Join-Path $dir 'version.dll') -PathType Leaf
-  if(Test-Path -LiteralPath $proxy -PathType Leaf){
-   $approved=@($pkg.files|Where-Object {$_.path.Replace('\','/') -eq 'loader/winhttp.dll'})
-   $r.Loader=if($old){'双入口冲突'}elseif($approved.Count -ne 1 -or (Get-FileHash -LiteralPath $proxy).Hash -ne $approved[0].sha256){'入口版本不同'}
-    elseif(!(Test-Path -LiteralPath (Join-Path $dir 'doorstop_config.ini') -PathType Leaf) -or !(Test-Path -LiteralPath (Join-Path $dir 'BepInEx/core/BepInEx.dll') -PathType Leaf)){'加载器不完整'}else{'winhttp.dll 与包匹配'}
-  }elseif($old){$r.Loader='旧入口 version.dll'}
+  $ready=$false
+  try{
+   $loaderState=Get-StoryLoaderState $dir
+   $ready=$loaderState -in '5.4.23.5','5.4.23.6'
+   $r.Loader=switch($loaderState){
+    'legacy' {'旧入口 version.dll'}
+    'missing' {'未安装，安装时自动补齐'}
+    default {"BepInEx $loaderState · 已核对"}
+   }
+  }catch{$r.Loader='加载器不完整或版本不符'}
   $cfg=Join-Path $dir 'BepInEx/config/local.mortal.storymap.xunji.cfg'
   if(Test-Path -LiteralPath $cfg -PathType Leaf){
    try{$r.Switch=if((Read-ModSwitch $cfg).Value -eq 'true'){'已开启'}else{'已关闭'}}catch{$r.Switch='配置异常'}
@@ -154,16 +159,19 @@ function Get-StoryMapCheck([string]$dir) {
   $r.Advice=if($r.Build -eq '未核实'){'请选 Steam 库中含 Mortal.exe 的游戏目录。'}
    elseif($r.Build -eq '更新中'){'请等待 Steam 完成更新。'}
    elseif($r.Build -ne $r.Expected){'请换用与游戏 Build 匹配的包。'}
+   elseif($r.Loader -eq '加载器不完整或版本不符'){'请先修复原加载器，勿直接覆盖。'}
    elseif($r.Plugin -eq '未安装'){'请先安装寻迹江湖。'}
    elseif(!$same){'请用对应版本的安装包核对。'}
    elseif($r.Switch -eq '已关闭'){'需要使用时，退出游戏后点「开启」。'}
    elseif($r.Switch -ne '已开启'){'请核对本模组的配置。'}
-   elseif($r.Loader -ne 'winhttp.dll 与包匹配'){'请核对共用加载器，勿直接覆盖。'}
+   elseif(!$ready){'请核对共用加载器，勿直接覆盖。'}
    elseif($r.Runtime -like '战斗冲突*'){'仍可重游。可在加载器日志里搜索「单场减伤」核对冲突。'}
    elseif($r.Runtime -like '模组冲突*'){'请在加载器日志里搜索「已有补丁」核对来源。保留共用加载器。'}
    elseif($r.Runtime -like '接入失败*'){'请查看加载器日志中「寻迹江湖」的报错。'}
    elseif($r.Runtime -eq '本次启动有接入记录'){'可在标题或系统菜单查看入口。'}
    else{'下次启动时请看标题入口。旧记录不能证明本次载入。'}
+  $compat=Get-StoryMapCompatibility $dir
+  if($compat.Notes.Count){$r.Advice=(@($compat.Notes)+$r.Advice) -join [Environment]::NewLine}
  }catch{$r.Advice='部分文件无法核对，请检查目录、安装包和日志。'}
  return [pscustomobject]$r
 }
@@ -205,7 +213,7 @@ $detail.Multiline=$true
 $detail.Height=130
 $detail.ReadOnly=$true
 $detail.ScrollBars='Vertical'
-$detail.Text='开关在下次启动时生效，只影响寻迹江湖。安装后请保留本文件夹和备份。若菜单没有入口，请点「检查安装」。'
+$detail.Text="本包需要 BepInEx 5。请勿与咖啡伴侣 3.9.1、LOMSave2 2.0.8 同开。`r`n安装后请保留本文件夹和备份。开关下次启动时生效。若菜单没有入口，请点「检查安装」。"
 $check=New-WindowItem Button '检查安装' 24 332 142 44
 $copy=New-WindowItem Button '复制检查结果' 178 332 160 44
 $copy.Enabled=$false
@@ -246,7 +254,12 @@ function Run-Operation($op){
    }
    $detail.Text=$preview -join [Environment]::NewLine
    $actionText=if($opts.Uninstall){'卸载本包'}else{'安装寻迹江湖'}
-   if([Windows.Forms.MessageBox]::Show($f,($actionText+'？'+[Environment]::NewLine+$path.Text),'确认游戏目录','OKCancel','Question') -ne 'OK'){return}
+   $message=$actionText+'？'+[Environment]::NewLine+$path.Text
+   $notes=@($preview | Where-Object {$_ -like '兼容提示　*'})
+   if(!$opts.Uninstall -and $notes.Count){
+    $message=($notes -join [Environment]::NewLine)+"`r`n本次不会自动关闭其他模组。`r`n`r`n"+$message
+    if([Windows.Forms.MessageBox]::Show($f,$message,'请核对模组兼容性','OKCancel','Warning','Button2') -ne 'OK'){return}
+   }elseif([Windows.Forms.MessageBox]::Show($f,$message,'确认游戏目录','OKCancel','Question') -ne 'OK'){return}
    $transcript=& $scriptPath @opts
    $detail.Text=$transcript -join [Environment]::NewLine
    if(!$opts.Uninstall -and (Set-ModSwitch $path.Text 'Status').StartsWith('已关闭')){

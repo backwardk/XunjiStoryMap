@@ -1,8 +1,8 @@
 {
  "build": "27412509",
  "release": "release_1.0.6001.5",
- "revision": 495,
- "candidate": "27F64960C819B0A56150B5FD2105383907A0C8A17240A4CE07698E3058C886E8",
+ "revision": 496,
+ "candidate": "2805026EDDE44D5927E6B466049D685D7B22C2F43D1AEB48572A6D40C674A5F8",
  "game": {
   "Managed/Ak.Wwise.Api.WAAPI.dll": "04a1bbbcf8fd9741762a4ed6b09921a47defc263ca20b62dc14ca4e59b352fa7",
   "Managed/AK.Wwise.Unity.API.dll": "cb66a82559ceeb123cbb2caa4c3b49c89824c5daa8ec777e1e5959dbb8b85fb2",

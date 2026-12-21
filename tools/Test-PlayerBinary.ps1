@@ -1,7 +1,7 @@
 #requires -Version 7
 # 只读取编译后的元数据，避免依赖构建参数或单一配置声明。
 [CmdletBinding()]
-param([Parameter(Mandatory)][string]$Dll,[string]$CecilPath="$PSScriptRoot/../vendor/bepinex5/BepInEx/core/Mono.Cecil.dll")
+param([Parameter(Mandatory)][string]$Dll,[string]$CecilPath="$PSScriptRoot/../vendor/bepinex5/BepInEx/core/Mono.Cecil.dll",[switch]$RequireDefaultEnabled)
 $ErrorActionPreference='Stop'
 Add-Type -LiteralPath $CecilPath
 $module=[Mono.Cecil.ModuleDefinition]::ReadModule((Resolve-Path -LiteralPath $Dll).Path)
@@ -17,6 +17,14 @@ try {
        !$module.GetType('Xunji.Product.BeaconBrowserModel') -or !$assist -or $module.Resources.Count -ne 8 -or
        $assist.Methods.Name -cmatch '^(SelectInIsolatedTest|TrialChoice|TeamChoiceReadyInTest)$'){
         throw '缺少玩家入口、执行或资源，或仍可从测试驱动选择减伤'
+    }
+    if($RequireDefaultEnabled){
+        $awake=$module.GetType('Xunji.StoryMap.StoryMapPlugin').Methods | Where-Object Name -eq 'Awake'
+        $bind=@($awake.Body.Instructions | Where-Object {
+            $_.Operand -is [string] -and $_.Operand -ceq 'Enabled' -and $_.Previous.Operand -ceq 'General' -and
+            $_.Next.OpCode.Code -eq 'Ldc_I4_1' -and $_.Next.Next.Next.Operand.FullName -like '*ConfigFile::Bind<System.Boolean>(*'
+        })
+        if($bind.Count -ne 1){throw '管理器直装须在无配置时默认启用'}
     }
     foreach($required in 'Install','Arm','Clear','LateUpdate','ToggleChoice','AdjustDuelHit','AdjustDuelHits','AdjustBattleHealth'){
         if($required -cnotin $assist.Methods.Name){throw "玩家战斗相助缺少 $required"}

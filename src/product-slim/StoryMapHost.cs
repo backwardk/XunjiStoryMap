@@ -132,7 +132,9 @@ namespace Xunji.StoryMap
         private ConfigEntry<bool> enabledSetting,diagnostics;private ExecutionSchedule schedule;
         private void Awake()
         {
-            enabledSetting=Config.Bind("General","Enabled",false,"开启寻迹江湖（默认关闭，未验收前不对玩家默认开启）。游戏版本不是测过的那一版时也会自动停用。");
+            // 管理器只部署插件。首次启动与安装包一致，已有开关仍由 BepInEx 读取。
+            const bool defaultEnabled=true;
+            enabledSetting=Config.Bind("General","Enabled",defaultEnabled,"启用寻迹江湖。游戏版本不符时自动停用。");
             diagnostics=Config.Bind("Debug","Diagnostics",false,"多写诊断日志（入口、接入、收尾）。只用于测试，不改变功能。");
             Xunji.ProductNative.NativeBeaconPage.InkOverviewEnabled=Config.Bind("UI","InkOverview",true,"打开册页时先显示墨卷“大事件总览”。设为 false 回到旧册页。").Value;
             var logger=Logger;Action<string> report=message=>logger.LogWarning(message);
