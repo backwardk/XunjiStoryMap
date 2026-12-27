@@ -27,7 +27,9 @@ namespace Xunji.ExecutionNative
             var context=NativeRomanceContext.Find(connection.RomanceCatalog,branchId);
             var state=Inspect(selected,scene);
             if(context.EventId!=selected)return new MenuExecutionState(state.Active,false,false,"请重新选一次事件。",state.Stage,state.EventId);
-            if(scene!="Free")return new MenuExecutionState(state.Active,false,false,scene=="Title"?"读档后，在自由行动时进入这段前情。":"回到自由行动后可进入这段前情。",state.Stage,state.EventId);
+            // 标题页已有本局要求或更具体的拒绝原因，交给册页按档库状态显示。
+            if(scene=="Title" && !state.CanEnter)return state;
+            if(scene!="Free")return new MenuExecutionState(state.Active,false,false,"回到自由行动后可进入这段前情。",state.Stage,state.EventId);
             var allowed=MenuExecutionPolicy.IndependentBranch(selected,scene,state,context);
             if(allowed.CanEnter && RomanceBranchPayload.VowConflict(branchId,ExistingBranchFlag) is string conflict)
                 return new MenuExecutionState(state.Active,false,false,conflict,state.Stage,state.EventId);

@@ -15,7 +15,7 @@ try {
     $assist=$module.GetType('Xunji.StoryMap.BattleAssist')
     if(!$module.GetType('Xunji.StoryMap.StoryMapPlugin') -or !$module.GetType('Xunji.ExecutionNative.NativeExecutionPort') -or
        !$module.GetType('Xunji.Product.BeaconBrowserModel') -or !$assist -or $module.Resources.Count -ne 8 -or
-       $assist.Methods.Name -cmatch '^(SelectInIsolatedTest|TrialChoice|TeamChoiceReadyInTest)$'){
+       $assist.Methods.Name -cmatch '^(SelectInIsolatedTest|TrialChoice|TeamChoiceReadyInTest|TrialBindWake|TrialBindGuard|TrialRoadStatus|get_TrialRoads)$'){
         throw '缺少玩家入口、执行或资源，或仍可从测试驱动选择减伤'
     }
     if($RequireDefaultEnabled){

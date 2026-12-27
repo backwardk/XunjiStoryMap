@@ -20,7 +20,7 @@ using Flight=Mortal.Battle.Weapon;
 
 namespace Xunji.StoryMap
 {
-    internal sealed class BattleAssist:MonoBehaviour
+    internal sealed partial class BattleAssist:MonoBehaviour
     {
         private const string DuelRoute="route:M2004_01@M2000_01";
         private const string BattleRoute="route:M3002_01@M3001_01";
@@ -163,6 +163,7 @@ namespace Xunji.StoryMap
 
         internal void Clear()
         {
+            ClearRoads();
             RemoveBadge();
             nextLevel=null;
             boundFight=defeatedFight=null;
@@ -192,6 +193,8 @@ namespace Xunji.StoryMap
 
         private void SceneChanged(Scene previous,Scene current)
         {
+            if(meiPromise!=null && meiPromise.Fight!=0 && meiPromise.Fight!=current.handle)meiPromise=null;
+            if(naturalRoad!=null)ClearRoads();
             if(defeatedScene!=0)
             {
                 ObserveRestartScene(current.name,current.handle);
@@ -276,7 +279,9 @@ namespace Xunji.StoryMap
         {
             int ended=battleScene;
             var path=boundFight?.Path;
+            var carry=naturalFollow && resolvingEnding && ending!=null && script=="ch4_3_6_1";
             Clear();
+            naturalFollow=carry;
             if(ended==0)return;
             departedScene=ended;
             pendingStory=script;
@@ -286,6 +291,20 @@ namespace Xunji.StoryMap
         // 一帧内可连过数段原文。用原版执行时的回执判定行程，不把预填的战后脚本当作到达。
         internal void ObserveScript(SourceCursor start)
         {
+            if(meiPromise!=null)
+            {
+                if(start==null || start.Script!="ch5_6_6_2" || start.Script!=pendingStory ||
+                   start.SceneHandle==departedScene || meiPromise.Story!=0 || meiPromise.World!=PlayerStatManagerData.Instance)
+                    meiPromise=null;
+                else meiPromise.Story=start.SceneHandle;
+            }
+            if(allegiance!=null)
+            {
+                if(allegiance.Cursor==null && pendingStory=="ch4_3_4" && start?.Script==pendingStory &&
+                   start.SceneHandle!=departedScene && allegiance.World==PlayerStatManagerData.Instance)
+                    allegiance.Cursor=start;
+                else ForgetAllegiance();
+            }
             if(journey==null || pendingStory==null)return;
             if(start==null || start.SceneHandle==departedScene ||
                interludeScene!=0 && interludeScene!=start.SceneHandle && !journey.MayReload ||
@@ -322,8 +341,28 @@ namespace Xunji.StoryMap
                 (pendingStory=="ch4_3_4" &&
                     (level=="1402_01" && script=="ch4_3_5_1" || level=="1402_02" && script=="ch4_3_6_1") ||
                  pendingStory=="ch4_3_6_1" && level=="1402_03" && script=="ch4_3_6_2");
+            var transfer=ending;
+            var pendingForRoad=pendingStory;
+            var fromNative=naturalFollow;
+            var firstStory=interludeScene;
+            var planned=meiPromise;
             Clear();
+            if(planned!=null && planned.World==PlayerStatManagerData.Instance && planned.Story==firstStory &&
+               pendingForRoad=="ch5_6_6_2" && name=="Combat" && level=="1513_02" && script=="ch5_6_6_3" &&
+               next=="Story" && (fromNative || matches) && NativeRouteJump.CurrentFlag("M50045")==1)
+            {
+                planned.Fight=handle;
+                meiPromise=planned;
+            }
             if(!matches)return;
+            if(transfer!=null && transfer.World==PlayerStatManagerData.Instance && level==transfer.Next &&
+               name=="Combat" && next=="Story" &&
+               (pendingForRoad=="ch4_3_4" && level=="1402_02" && script=="ch4_3_6_1" ||
+                pendingForRoad=="ch4_3_6_1" && level=="1402_03" && script=="ch4_3_6_2"))
+                ending=transfer;
+            // 自然进场不把后两战注册为寻迹来路。只跟随已确认的「后两战皆胜」。
+            if(fromNative && ending==null)return;
+            naturalFollow=fromNative;
             boundFight=chapter;
             nextLevel=level;
             BindScene(name,handle,level);
@@ -339,9 +378,46 @@ namespace Xunji.StoryMap
 
         private AssistBadge badge;
         private bool useLegacyButton;
+        private bool watchingBindings,bindingsDirty;
+        private ButtonControl displayedKey,displayedStick;
+        private string bindingText;
+
+        // 仅在可切换时监听改键。不要因为每帧有摇杆、指针事件就遍历全套动作。
+        private void BindingChanged(object source,InputActionChange change)
+        {
+            if(change==InputActionChange.ActionEnabled || change==InputActionChange.ActionDisabled ||
+               change==InputActionChange.ActionMapEnabled || change==InputActionChange.ActionMapDisabled ||
+               change==InputActionChange.BoundControlsChanged)bindingsDirty=true;
+        }
+        private void StopWatchingBindings()
+        {
+            if(!watchingBindings)return;
+            InputSystem.onActionChange-=BindingChanged;
+            watchingBindings=false;
+            displayedKey=displayedStick=null;
+            bindingText=null;
+        }
+        private void RefreshBinding()
+        {
+            if(!watchingBindings)
+            {
+                InputSystem.onActionChange+=BindingChanged;
+                watchingBindings=bindingsDirty=true;
+            }
+            var kb=Keyboard.current;
+            var pad=Gamepad.current;
+            var key=kb!=null && kb.enabled?kb.f8Key:null;
+            var stick=pad!=null && pad.enabled?pad.leftStickButton:null;
+            if(!bindingsDirty && key==displayedKey && stick==displayedStick)return;
+            displayedKey=key;
+            displayedStick=stick;
+            bindingsDirty=false;
+            bindingText=AssistCaption.Binding(key!=null && !Reserved(key),stick!=null && !Reserved(stick));
+        }
 
         private void RemoveBadge()
         {
+            StopWatchingBindings();
             if(badge!=null)badge.Release();
             badge=null;
             useLegacyButton=false;
@@ -355,12 +431,14 @@ namespace Xunji.StoryMap
 
         private void RefreshBadge()
         {
-            if(useLegacyButton)return;
             if(nextLevel==null || battleScene==0 || !PlayerChoiceReady())
             {
+                StopWatchingBindings();
                 if(badge!=null && badge.gameObject.activeSelf)badge.gameObject.SetActive(false);
                 return;
             }
+            RefreshBinding();
+            if(useLegacyButton)return;
             if(badge==null)
             {
                 try
@@ -373,8 +451,8 @@ namespace Xunji.StoryMap
                        canvas.GetComponent<GraphicRaycaster>()?.isActiveAndEnabled!=true)
                     {useLegacyButton=true;return;}
                     var font=MortalStoryMap.NativeMapFont.Resolve();
-                    MortalStoryMap.NativeMapFont.Require(font,"原样交手稍减伤势",30);
-                    MortalStoryMap.NativeMapFont.Require(font,"F8 / L3",23);
+                    MortalStoryMap.NativeMapFont.Require(font,"减伤·开关",30);
+                    MortalStoryMap.NativeMapFont.Require(font,"F8 / L3点击切换",23);
                     badge=AssistBadge.Create(canvas,font,IsTeam,nextLevel==BattleLevel,ClickBadge);
                 }
                 catch(Exception e)
@@ -384,15 +462,15 @@ namespace Xunji.StoryMap
                     return;
                 }
             }
-            badge.Show(assisted);
+            badge.Show(assisted,bindingText);
         }
 
 
         private void OnGUI()
         {
             if(!useLegacyButton || !PlayerChoiceReady())return;
-            var label=assisted?"稍减伤势":"原样交手";
-            if(GUI.Button(new Rect(16,Screen.height*.22f,176,35),label+"  F8 / L3") &&
+            var label=AssistCaption.Choice(assisted);
+            if(GUI.Button(new Rect(16,Screen.height*.22f,176,35),label+"  "+bindingText) &&
                Application.isFocused && !PrivateRun())ToggleChoice();
         }
 
@@ -400,11 +478,24 @@ namespace Xunji.StoryMap
         private void SetAssist(bool value)
         {
             assisted=value;
-            if(badge!=null && badge.gameObject.activeSelf)badge.Show(value);
+            if(badge!=null && badge.gameObject.activeSelf)badge.Show(value,bindingText);
         }
 
         private void OnBattleSettled(object result)
         {
+            if(naturalResult.HasValue && result is GameOverType observed && observed==naturalResult.Value &&
+                naturalRoad?.Level=="4001" && roadsClosed && battleScene==0 &&
+                naturalScene==SceneManager.GetActiveScene().handle && naturalWorld==PlayerStatManagerData.Instance &&
+                roadManager is GameLevelManager manager && manager==GameLevelManager.Instance &&
+                manager.gameObject.scene.handle==naturalScene && manager.IsGameOver)
+            {
+                var handle=naturalScene;
+                Clear();
+                departedScene=handle;
+                pendingStory="ch4_3_4";
+                naturalFollow=true;
+                return;
+            }
             if(!IsTeam)return;
             if(battleScene==0){Clear();return;}
             // 4001 的双方胜负均交还 ch4_3_4，敌方获胜也能接原版单挑。
@@ -447,7 +538,16 @@ namespace Xunji.StoryMap
                 WaitForStory(boundFight.Return);
                 if(pendingStory!=null)passage=continuation;
             }
-            else FinishDuel();
+            else
+            {
+                var transfer=resolvingEnding && won && nextLevel=="1402_02"?ending:null;
+                FinishDuel();
+                if(transfer!=null && pendingStory=="ch4_3_6_1")
+                {
+                    transfer.Next="1402_03";
+                    ending=transfer;
+                }
+            }
         }
 
         // 剧情可在回合中直接调用 LoadNextScene，跳过 GameOver。正常结算已清除绑定，不能二次交接。
@@ -487,7 +587,7 @@ namespace Xunji.StoryMap
 
         private bool CanChoose()
         {
-            if(battleScene==0 || !enabledForVersion() || SceneManager.GetActiveScene().handle!=battleScene)return false;
+            if(naturalFollow || battleScene==0 || !enabledForVersion() || SceneManager.GetActiveScene().handle!=battleScene)return false;
             if(IsDuel)
             {
                 var duel=CombatManager.Instance;
@@ -507,8 +607,12 @@ namespace Xunji.StoryMap
         private static void MarkFirstDuelMove(CombatActionButton __instance)
         {
             var current=instance;
-            if(current!=null && current.IsDuel && __instance.IsActive && current.CanChoose())
-                current.duelMoveSubmitted=true;
+            if(current!=null && (current.IsDuel || current.naturalRoad!=null) && __instance.IsActive)
+            {
+                if(current.CanChoose())current.duelMoveSubmitted=true;
+                if(current.meiPromise?.Fight==__instance.gameObject.scene.handle)current.meiPromise=null;
+                current.commandFrame=Time.frameCount;
+            }
         }
 
         private static bool Applies(string level)=>instance!=null && instance.assisted &&
@@ -671,6 +775,7 @@ namespace Xunji.StoryMap
         private void LateUpdate()
         {
             RefreshBadge();
+            RefreshRoads();
             if(battleScene==0 || nextLevel==null)return;
             if(!Application.isFocused)return;
             var kb=Keyboard.current?.f8Key;

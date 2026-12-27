@@ -12,7 +12,12 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="src/product-slim/AssistBadge.cs" />
+    <Compile Include="src/product-slim/BattleAllegiance.cs" />
     <Compile Include="src/product-slim/BattleAssist.cs" />
+    <Compile Include="generated/product-slim/BattleDestination.cs" />
+    <Compile Include="generated/product-slim/BattleRoadPanel.cs" />
+    <Compile Include="src/product-slim/BattleRoads.cs" />
+    <Compile Include="src/product-slim/BattleWake.cs" />
     <Compile Include="src/product-slim/NewCharacterJourney.cs" />
     <Compile Include="src/product-slim/StoryFight.Campaign.g.cs" />
     <Compile Include="src/product-slim/StoryFight.Chapters.cs" />

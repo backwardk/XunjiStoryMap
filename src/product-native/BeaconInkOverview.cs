@@ -296,7 +296,7 @@ namespace Xunji.ProductNative
             if(small && (model.ConditionsOpen || WorldReview || RoleSheet))back.gameObject.SetActive(false);
             float width=ArticleWidth;
             float height=Mathf.Clamp(measured+12,280,ArticleHeight);
-            bool canRead=CompactPath && model.AllowedEntryMode==EntryMode.NewRole && OpenTitleSlots!=null;
+            bool canRead=CompactPath && CanReadAtTitle;
             bool actions=canRead || currentEntry.gameObject.activeSelf || newEntry.gameObject.activeSelf || back.gameObject.activeSelf;
             float footer=actions?162:94;
             if(CoverBond || WorldReview)height=Math.Max(height,454);
@@ -370,8 +370,6 @@ namespace Xunji.ProductNative
                 Place(newEntry.transform,new JournalBox(x+width-522,by,212,62));
                 JournalActionInk.Leaf(newEntry,secondary:true);
                 if(!newEntry.interactable)newEntry.gameObject.SetActive(false);
-                if((notice as Text)?.text=="沿用本局，须先读档至自由行动。")Notice(FromYearRoute?"读档后，自由行动时再翻年卷。":
-                    FromSearch?"读档至自由行动，再来查找。":FromDetailShelf?"读档后，自由行动时再翻详录。":"读档后，在自由行动时打开本篇。");
             }
             else if(CompactPath && EmptyLibrary && newEntry.isActiveAndEnabled)
             {
@@ -532,6 +530,13 @@ namespace Xunji.ProductNative
 
             var years=OverviewYears();
             float x=(w-years.Length*154)/2+165;
+            // 分隔视图、年份和工具，不改变原来的点击区域。窄屏先让给按钮。
+            float yearEnd=x+years.Length*154-6;
+            if(x-(m+680)>24 && w-m-350-yearEnd>24)
+            {
+                Block(overview,"ViewDivider",new JournalBox((m+680+x)/2,47,2,42),CardEdge);
+                Block(overview,"ToolsDivider",new JournalBox((yearEnd+w-m-350)/2,47,2,42),CardEdge);
+            }
             foreach(var year in years)
             {
                 int selectedYear=year;
@@ -791,6 +796,7 @@ namespace Xunji.ProductNative
                 if(read!=null)target=read;
                 else if(EmptyLibrary && newEntry.isActiveAndEnabled && newEntry.IsInteractable())target=newEntry;
                 else if(currentEntry.isActiveAndEnabled && currentEntry.IsInteractable())target=currentEntry;
+                else if(EmptyLibrary && CoverBond)target=root.Find("Close").GetComponent<Button>();
             }
             inputSystem.SetSelectedGameObject((target??conditionsButton).gameObject);
         }

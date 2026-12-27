@@ -6,6 +6,25 @@ namespace Xunji.ProductNative
     internal static class MustWinDuelHints
     {
         public const string Text="若遇恶战，落败恐有性命之忧。宜先另存一档。";
+        // 只标具体来路，不用人物名或篇章名猜测。提示不泄露结局名，不承诺会遇上。
+        internal static string SpecialRoad(string branch,string route,string detail,bool zhu)
+        {
+            if(detail=="mei-poison-separation")
+                return "若小梅尚肯罢手，交手时可在「战后去向」收招。";
+            if(branch=="ye-valley-journey" || detail=="ye-sword-parry")
+                return "若在栈道遇上铁冠道人，可在「战后去向」选路。";
+            if(route=="route:M3002_01@M3001_01" || detail=="civil-war-start")
+                return "唐门内战时，暂停可选「战后去向」。";
+            if(route=="route:M4002_02@M4002_01" && (detail=="mei-inner-world" ||
+               detail=="mei-rescue-failure" || detail=="mei-rescue-turn" || string.IsNullOrEmpty(detail)))
+                return "半雨屏初次交手时，就可选「战后去向」。";
+            if(zhu && (route==Xunji.Product.ZhuLastStand.Route || route==Xunji.Product.ZhuLastStand.ResistanceRoute))
+                return "与丐帮长老交手时，可在「战后去向」选路。";
+            if(route==Xunji.Product.ZhuLastStand.Route && string.IsNullOrEmpty(detail))
+                return "若遇蒙面人单挑，可在「战后去向」选路。";
+            return null;
+        }
+
         private static readonly HashSet<string> ids=new HashSet<string>
         {
             "lan-snow-confession",

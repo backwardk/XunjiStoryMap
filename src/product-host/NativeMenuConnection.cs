@@ -152,6 +152,7 @@ namespace Xunji.ProductHost
                     preview=>RequestRomancePremise(opened,preview),created=>
                     {
                         page=created;
+                        created.UseMenuSkin(theme.Skin);
                         if(snapshot.Context.Scene=="Title")
                         {
                             bool empty=(newCharacter as ITitleSaveLibrary)?.IsEmpty==true;

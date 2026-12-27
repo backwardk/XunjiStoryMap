@@ -1,0 +1,328 @@
+using System;
+using UnityEngine;
+using UnityEngine.UI;
+using Mortal.Core;
+using Xunji.ExecutionNative;
+
+namespace Xunji.StoryMap
+{
+    // 只在主动翻开后写入含剧透的去向。沿用原画布，不接管战斗按键、焦点或全局暂停。
+    internal sealed class BattleRoadPanel
+    {
+        private static readonly Color Paper=new Color(.95f,.90f,.79f,1f);
+        private static readonly Color Ink=new Color(.16f,.12f,.09f,1);
+        private static readonly Color Red=new Color(.56f,.13f,.08f,1);
+        private static readonly Color Sand=new Color(.86f,.77f,.61f,1);
+        private readonly RectTransform root;
+        private readonly Font font;
+        private readonly BattleDestination route;
+        private readonly Action<BattleRoadPanel,BattleGoal> commit;
+        private readonly Func<BattleRoadPanel,bool> valid;
+        private int generation;
+        private float confirmAt;
+        // 翻页后原选项可能与确认键重叠。暂停菜单也按真实时间防止连点。
+        private void GuardConfirm()
+        {
+            confirmAt=Time.realtimeSinceStartup+.35f;
+            Confirm.interactable=false;
+        }
+        private int round;
+        private int heard=-1;
+        private int shownProgress;
+        private bool guiding;
+        private readonly Func<int> progress;
+        private RectTransform leaf;
+        internal bool Alive=>root!=null;
+        internal bool Visible=>Alive && root.gameObject.activeInHierarchy;
+        internal Button CliffDeath,Hint,Tab,Victory,Defeat,Ascend,Confirm,Back,EndingMode;
+        internal bool Through {get;private set;}
+        internal int Karma {get;private set;}
+        internal bool Repel {get;private set;}=true;
+
+        internal BattleRoadPanel(Canvas canvas,Transform anchor,Font face,BattleDestination row,
+            Func<BattleRoadPanel,bool> check,Action<BattleRoadPanel,BattleGoal> submit,Func<int> readProgress)
+        {
+            progress=readProgress;font=face;route=row;commit=submit;valid=check;
+            var parent=(RectTransform)canvas.transform;
+            root=Part(parent,"Xunji_BattleRoad",0,0,0,0);
+            root.gameObject.SetActive(false);
+            try
+            {
+                // 团战根画布与原版暂停文字可能分属不同层。跟随暂停项，避免射线命中但相机不绘制。
+                if(row.Scene=="Battle" && canvas.renderMode==RenderMode.ScreenSpaceCamera && canvas.worldCamera!=null)
+                {
+                    var mask=canvas.worldCamera.cullingMask;
+                    foreach(var g in anchor.GetComponentsInChildren<Graphic>())
+                    {
+                        if(!g.isActiveAndEnabled || (mask & (1<<g.gameObject.layer))==0)continue;
+                        root.gameObject.layer=g.gameObject.layer;
+                        break;
+                    }
+                }
+                // 双方状态图标有自己的画布，数量还会随回合改变。只让本页的小片区域接收射线。
+                // 原版暂停层和招式面板保持各自的排序、焦点和热键。
+                {
+                    // 让团战菜单也由自身所在的可见层提交，根画布可能在相机剔除的 Default 层。
+                    var layer=root.gameObject.AddComponent<Canvas>();
+                    layer.overrideSorting=true;
+                    layer.sortingLayerID=canvas.sortingLayerID;
+                    layer.sortingOrder=Mathf.Min(32767,canvas.sortingOrder+32);
+                    root.gameObject.AddComponent<GraphicRaycaster>();
+                }
+                root.anchorMin=root.anchorMax=row.Scene=="Battle"?new Vector2(.017f,.82f):new Vector2(.36f,.865f);
+                var start=row.Scene=="Battle"?0:210;
+                Tab=ButtonAt(root,"AfterBattle",start,0,340,64,"战后去向（剧透）",Red,Paper,()=>Open(null));
+                Hint=ButtonAt(root,"HowToFight",start,72,340,64,"如何应战",Paper,Ink,ShowHint);
+            }
+            catch {Release();throw;}
+        }
+
+        private static RectTransform Part(RectTransform parent,string name,float x,float y,float width,float height)
+        {
+            var obj=new GameObject(name,typeof(RectTransform));
+            obj.layer=parent.gameObject.layer;
+            var rect=(RectTransform)obj.transform;
+            rect.SetParent(parent,false);
+            rect.pivot=rect.anchorMin=rect.anchorMax=new Vector2(0,1);
+            rect.anchoredPosition=new Vector2(x,-y);
+            rect.sizeDelta=new Vector2(width,height);
+            return rect;
+        }
+
+        private void Label(RectTransform parent,string message,int size,Color color,bool center=false)
+        {
+            var rect=Part(parent,"Caption",12,0,parent.sizeDelta.x-24,parent.sizeDelta.y);
+            var text=rect.gameObject.AddComponent<Text>();
+            text.font=font;text.fontSize=size;text.color=color;
+            text.supportRichText=false;text.raycastTarget=false;
+            text.alignment=center?TextAnchor.MiddleCenter:TextAnchor.MiddleLeft;
+            text.text=message;
+        }
+
+        private Button ButtonAt(RectTransform parent,string name,float x,float y,float w,float h,
+            string title,Color bg,Color fg,Action action)
+        {
+            var rect=Part(parent,name,x,y,w,h);
+            var face=rect.gameObject.AddComponent<Image>();
+            face.color=bg;
+            var key=rect.gameObject.AddComponent<Button>();
+            key.targetGraphic=face;
+            key.navigation=new Navigation{mode=Navigation.Mode.None};
+            var colors=key.colors;
+            colors.highlightedColor=new Color(1,.91f,.76f);
+            colors.pressedColor=new Color(.83f,.73f,.61f);
+            key.colors=colors;
+            Label(rect,title,28,fg,true);
+            int stamp=generation;
+            key.onClick.AddListener(()=>{
+                if(key!=null && key.isActiveAndEnabled && key.IsInteractable() && Visible && (parent==root || stamp==generation) &&
+                    valid(this))action();
+            });
+            return key;
+        }
+
+        // 以玩家能否继续为序。原版赢了也可能是死局，不能按胜负着色。
+        private Button DestinationRow(string name,float y,BattleGoal goal)
+        {
+            bool continues=(goal==BattleGoal.Truce && !route.Island) || goal==BattleGoal.MaskReveal || goal==BattleGoal.WakeMei ||
+                           goal==BattleGoal.CliffEscape || goal==BattleGoal.Protect;
+            bool split=goal==BattleGoal.Betray;
+            string kind=continues?"后续":split?"分支":"结局";
+            string title=split?"转投师叔，另选后两战":route.Goal(goal);
+            var key=ButtonAt(leaf,name,26,y,708,72,title,Sand,Ink,()=>Open(goal));
+            var row=(RectTransform)key.transform;
+            var label=key.GetComponentInChildren<Text>();
+            label.alignment=TextAnchor.MiddleLeft;
+            label.rectTransform.anchoredPosition=new Vector2(132,0);
+            label.rectTransform.sizeDelta=new Vector2(514,72);
+            var seal=Part(row,"Kind",10,9,102,54);
+            var face=seal.gameObject.AddComponent<Image>();
+            face.color=continues?new Color(.17f,.29f,.25f,1):split?Ink:Red;
+            face.raycastTarget=false;
+            Label(seal,kind,27,Paper,true);
+            Label(Part(row,"Next",646,0,62,72),"→",28,Ink,true);
+            return key;
+        }
+
+        private void Fold()
+        {
+            generation++;
+            CliffDeath=Victory=Defeat=Ascend=Confirm=Back=EndingMode=null;
+            if(leaf!=null){leaf.gameObject.SetActive(false);UnityEngine.Object.Destroy(leaf.gameObject);}
+            leaf=null;
+            guiding=false;
+            if(Alive)Tabs(true);
+        }
+
+        private void Tabs(bool visible)
+        {
+            Hint.gameObject.SetActive(visible);
+            Tab.gameObject.SetActive(visible && !route.HintOnly(round));
+        }
+
+        private void ShowHint()
+        {
+            Fold();
+            shownProgress=progress();
+            string tip=route.Guide(round,shownProgress);
+            if(tip==null)return;
+            if(route.Wake)heard=shownProgress;
+            guiding=true;
+            Tabs(false);
+            leaf=Part(root,"Hint",0,0,760,402);
+            leaf.gameObject.AddComponent<Image>().color=Paper;
+            Part(leaf,"Edge",0,0,7,402).gameObject.AddComponent<Image>().color=Red;
+            Label(Part(leaf,"Title",18,10,710,58),"如何应战",32,Ink);
+            Label(Part(leaf,"Progress",18,70,724,163),tip,28,Ink);
+            Back=ButtonAt(leaf,"ReturnToFight",140,314,480,64,route.Scene=="Battle"?"回到暂停菜单":"继续交手",Ink,Paper,Fold);
+            if(!route.HintOnly(round))ButtonAt(leaf,"Reveal",140,242,480,64,"战后去向（剧透）",Sand,Ink,()=>Open(null));
+        }
+
+        private void Open(BattleGoal? choice)
+        {
+            Fold();
+            if(route.HintOnly(round))return;
+            if(route.Wake)
+            {
+                heard=NativeRouteJump.CurrentFlag("M50044");
+                if(heard<0 || heard>=6 || choice==BattleGoal.Ascend && !BattleDestination.CanAscend(heard))return;
+            }
+            Tabs(false);
+            bool hasChoice=route.Win!=null || route.Loss!=null;
+            var war=route.Level=="4001";
+            if(choice!=BattleGoal.Betray)Through=false;
+            // 每条去向高 72，行距 10，底部仅留一行提示，避开下方招式。
+            bool third=route.FirstMei || route.Wake || route.EarlyCliff(round);
+            int rows=third?3:!hasChoice?0:route.Win==null || route.Loss==null?1:2;
+            int height=choice.HasValue?(war?(choice==BattleGoal.Betray?606:532):412):166+82*rows;
+            leaf=Part(root,"Roads",0,0,760,height);
+            leaf.gameObject.AddComponent<Image>().color=Paper;
+            Part(leaf,"Edge",0,0,7,leaf.sizeDelta.y).gameObject.AddComponent<Image>().color=Red;
+            Label(Part(leaf,"Title",18,10,536,58),route.Title+" · 战后去向",32,Ink);
+            Back=ButtonAt(leaf,"Back",575,12,163,56,choice.HasValue?"返回":"收起",Sand,Ink,
+                ()=>{if(choice.HasValue)Open(null);else Fold();});
+            if(choice.HasValue)
+            {
+                var goal=choice.Value;
+                bool win=goal==route.First;
+                Label(Part(leaf,"Target",18,80,722,66),goal==BattleGoal.Betray && !Through?"转投师叔，亲自交手":route.Goal(goal),32,Red);
+                if(war)
+                {
+                    Karma=PlayerStatManagerData.Instance.Stats.Get(GameStatType.道德).Value;
+                    var cost=win?"战后出面护师。道德沿用本局。":
+                        (Karma>=40?"为投靠师叔，道德由"+Karma+"调至39。":"道德已低于四十。")+"叛门后道德再减4点，处世减80点，掌门遇害。";
+                    Label(Part(leaf,"Cost",18,144,722,105),cost,27,Ink);
+                    ButtonAt(leaf,"BattleResult",26,256,708,70,Repel?"本战 · 击退分家　　改为败退":"本战 · 败退　　改为击退分家",Sand,Ink,()=>{
+                        Repel=!Repel;Open(choice);
+                    });
+                    if(!win)
+                        EndingMode=ButtonAt(leaf,"EndingMode",26,337,708,70,Through?
+                            "后两战皆胜　　改为亲自交手":"后两战亲自交手　　改为两战皆胜",Sand,Ink,()=>{
+                                Through=!Through;Open(goal);
+                            });
+                    float bottom=win?366:440;
+                    Confirm=ButtonAt(leaf,"Confirm",140,bottom,480,68,win?"护住掌门":Through?"直达《被煮的狗》":"确认叛门",Red,Paper,()=>commit(this,goal));
+                    GuardConfirm();
+                    ButtonAt(leaf,"Cancel",140,bottom+78,480,64,"回到暂停菜单",Sand,Ink,Fold);
+                    return;
+                }
+                string warning,caption;
+                switch(goal)
+                {
+                    case BattleGoal.CliffEscape:
+                        warning=round<4?"按撑过前三回合后落败结算，接看栈道后续。":"按此时落败结算，接看栈道后续。";
+                        caption="接看后续";break;
+                    case BattleGoal.CliffWin:
+                        warning="击败铁冠道人后，将走到《孤独死》。本局@@LOM:D_3_1_5_2_008:b878f88e2dcac7c852cca1ca50605f206af0feb04d3c5cc3626625e8ec94d7dd@@";caption="进入《孤独死》";break;
+                    case BattleGoal.CliffDefeat:
+                        if(!route.EarlyCliff(round)){Fold();return;}
+                        warning="此时落败，赵活会死在栈道。本局@@LOM:D_3_1_5_2_008:b878f88e2dcac7c852cca1ca50605f206af0feb04d3c5cc3626625e8ec94d7dd@@";caption="进入《护花死者》";break;
+                    case BattleGoal.WakeMei:
+                        warning=route.FirstMei?"先胜一阵。再战时，赵活会说完六句话。":BattleDestination.WakePrompt(heard);caption="唤醒小梅";break;
+                    case BattleGoal.MaskReveal:
+                        warning="双方收手，她便会露出真容。";caption="收招，等她揭面";break;
+                    case BattleGoal.MaskTragedy:
+                        warning="一招击倒眼前人。小梅身死，赵活也将遭刺。";caption="确认殉情";break;
+                    case BattleGoal.Ascend:
+                        warning=route.FirstMei?"两战都击败小梅，她将坠崖。本局@@LOM:D_3_1_5_2_008:b878f88e2dcac7c852cca1ca50605f206af0feb04d3c5cc3626625e8ec94d7dd@@":"此刻击败小梅，她将坠崖。本局@@LOM:D_3_1_5_2_008:b878f88e2dcac7c852cca1ca50605f206af0feb04d3c5cc3626625e8ec94d7dd@@";caption="进入《修仙》";break;
+                    case BattleGoal.Fall:
+                        warning="赵活将死在半雨屏。本局@@LOM:D_3_1_5_2_008:b878f88e2dcac7c852cca1ca50605f206af0feb04d3c5cc3626625e8ec94d7dd@@";caption=route.FirstMei?"进入结局":"确认赴死";break;
+                    case BattleGoal.Truce:
+                        if(route.Island)
+                        {
+                            warning=route==BattleDestination.IslandPair?"此去便是终局。选「没有」入《竹之城》，选「@@LOM:O_4_6_16_002:1a0ae185a526f30cf5c024946788e7619759257504e61bd98c072e1329536858@@」入《@@LOM:O_7_4_3_1_005:9b0d4cf8650af928ba12ca5e2c415560d447c582bc612fe008bdbc246114a2e7@@》。":"此去便是终局。此后的回答不会改变结局。";
+                            caption="收招，进入终局";
+                        }
+                        else {warning="就此收招，等她罢手。此战不分胜负。";caption="收招";}
+                        break;
+                    case BattleGoal.Guard:
+                        warning=round<5?"接看小竹来援，随后两人一同战死。本局@@LOM:D_3_1_5_2_008:b878f88e2dcac7c852cca1ca50605f206af0feb04d3c5cc3626625e8ec94d7dd@@":"耗尽小竹余下的援护，随她并肩赴死？";
+                        caption="并肩赴死";break;
+                    default: Fold();return;
+                }
+                Label(Part(leaf,"Warning",18,148,722,96),warning,28,Ink);
+                Confirm=ButtonAt(leaf,"Confirm",140,250,480,68,caption,Red,Paper,()=>commit(this,goal));
+                GuardConfirm();
+                ButtonAt(leaf,"Cancel",140,328,480,64,"继续交手",Sand,Ink,Fold);
+                return;
+            }
+            if(route.Win!=null)Victory=DestinationRow("Victory",route.Mask?164:82,route.First);
+            if(route.Loss!=null)Defeat=DestinationRow("Defeat",route.Win==null || route.Mask?82:164,route.Second);
+            float y=route.Loss!=null && route.Win!=null?244:hasChoice?166:70;
+            string note=route.Condition;
+            if(route.EarlyCliff(round))
+            {
+                CliffDeath=DestinationRow("CliffDeath",246,BattleGoal.CliffDefeat);
+                y=326;
+            }
+            if(route.FirstMei || route.Wake)
+            {
+                if(route.FirstMei || BattleDestination.CanAscend(heard))
+                    Ascend=DestinationRow("Ascend",246,BattleGoal.Ascend);
+                else
+                {
+                    Label(Part(leaf,"Closed",26,246,708,72),"小梅已有所动摇。《修仙》这条路已过。",27,Ink);
+                    note="败给小梅，本局便@@LOM:D_3_1_5_2_008:b878f88e2dcac7c852cca1ca50605f206af0feb04d3c5cc3626625e8ec94d7dd@@";
+                }
+                y=326;
+            }
+            Label(Part(leaf,"Condition",18,y,722,leaf.sizeDelta.y-y-12),note,27,Ink);
+        }
+
+        internal void Show(int turn)
+        {
+            if(!SameTurn(turn)){round=turn;Fold();}
+            if(Confirm!=null && !Confirm.interactable && Time.realtimeSinceStartup>=confirmAt)
+                Confirm.interactable=true;
+            if(!root.gameObject.activeSelf)Repel=true;
+            var rect=((RectTransform)root.parent).rect;
+            float unit=Mathf.Min(rect.width/1920f,rect.height/1080f);
+            if(unit<=0){Hide();return;}
+            // 单挑状态列之间约 40% 屏宽。用同一中线布置入口、去向和确认页。
+            if(route.Scene=="Combat")
+            {
+                unit=Mathf.Min(unit,rect.width*.382f/760f);
+                root.anchoredPosition=new Vector2(-380f*unit,0);
+            }
+            root.localScale=new Vector3(unit,unit,1);
+            if(!root.gameObject.activeSelf){root.SetAsLastSibling();root.gameObject.SetActive(true);}
+        }
+
+        internal bool SameTurn(int turn)=>round==turn && (!guiding || shownProgress==progress()) &&
+            (!route.Wake || leaf==null || heard==NativeRouteJump.CurrentFlag("M50044"));
+
+        internal void Hide()
+        {
+            if(!Alive || !root.gameObject.activeSelf)return;
+            root.gameObject.SetActive(false);Fold();
+        }
+
+        internal void Release()
+        {
+            if(!Alive)return;
+            generation++;
+            root.gameObject.SetActive(false);
+            UnityEngine.Object.Destroy(root.gameObject);
+        }
+    }
+}

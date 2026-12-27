@@ -49,6 +49,8 @@ namespace Xunji.StoryMap
                 if(ReferenceEquals(assist,null))return;
                 Connection.StoryHandedOff-=assist.Arm;
                 Connection.StoryStarted-=assist.ObserveScript;
+                Connection.BeforeAllegiance-=assist.BeforeAllegiance;
+                assist.StoryConnection=null;
                 Connection.ExternalLoadStarting-=assist.Clear;
                 assist.Release();
             }
@@ -89,6 +91,8 @@ namespace Xunji.StoryMap
                 {
                     connection.StoryHandedOff=assist.Arm;
                     connection.StoryStarted=assist.ObserveScript;
+                    connection.BeforeAllegiance=assist.BeforeAllegiance;
+                    assist.StoryConnection=connection;
                     connection.ExternalLoadStarting+=assist.Clear;
                 }
                 return new Bridge(connection,assist);
@@ -125,7 +129,7 @@ namespace Xunji.StoryMap
         {var holder=new GameObject("Xunji_StoryMapNotice");holder.hideFlags=HideFlags.HideAndDontSave;DontDestroyOnLoad(holder);var notice=holder.AddComponent<StoryMapNotice>();notice.Text=text;return notice;}
     }
     // SLIM-01：唯一插件。测试和玩家用同一个 DLL、同一条路径；Debug/Diagnostics 只多写诊断日志，不改行为。
-    [BepInPlugin("local.mortal.storymap.xunji","寻迹江湖","0.4.1")]
+    [BepInPlugin("local.mortal.storymap.xunji","寻迹江湖","0.5.0")]
     [BepInProcess("Mortal.exe")]
     public sealed class StoryMapPlugin:BaseUnityPlugin
     {

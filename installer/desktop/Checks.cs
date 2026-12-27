@@ -96,6 +96,7 @@ class Checks {
         return path;
     }
     static void ImportedState(string input,string label,string expected,string previous,string earlier){
+        var version=label=="v0.4.1"?label:"v0.4.0";
         var file=Path.GetFullPath(input);
         Ok(Engine.Hash(File.ReadAllBytes(file))==expected,"known setup "+label);
         var old=System.Reflection.Assembly.LoadFrom(file).GetType("Xunji.Setup.Engine",true);
@@ -114,12 +115,12 @@ class Checks {
             old.GetMethod("Apply").Invoke(engine,new object[]{preview,value,folder,false});
         }
         string before=Digest(game);var s=e.Inspect();
-        Ok(s.Managed&&!s.CurrentVersion&&!s.On&&s.Last=="R495"&&s.Installed.StartsWith("v0.4.0") &&
+        Ok(s.Managed&&!s.CurrentVersion&&!s.On&&s.Last=="R495"&&s.Installed.StartsWith(version) &&
             e.Preview(Op.Install).Changes==2&&Digest(game)==before,label+" read old settings and backup");
         ActionCheck(label+" upgrade",Op.Install,"更新插件");
         if(label=="v0.4.0")Image("upgrade");
         Put(e);
-        Ok(e.Inspect().CurrentVersion&&!e.Inspect().On&&e.Inspect().Last=="v0.4.0"&&
+        Ok(e.Inspect().CurrentVersion&&!e.Inspect().On&&e.Inspect().Last==version&&
             e.Preview(Op.Install).Changes==0,label+" upgrade keeps switch and backup");
         Put(e,Op.Rollback);
         Ok(!e.Inspect().On&&Digest(game)==before,label+" exact rollback including older history");
@@ -196,6 +197,18 @@ class Checks {
     }
     static string PathOf(string r){return Path.Combine(game,r);}
     static void Tests(string[] a){
+        if(a.Length==5 && a[0]=="--upgrade041"){
+            work=Path.GetFullPath(a[1]);
+            if(Directory.Exists(work))throw new Exception("work must be new");
+            var fresh=NewGame("fresh");
+            var pristine=Digest(game);
+            Put(fresh);
+            Ok(fresh.Inspect().CurrentVersion&&fresh.Inspect().On&&fresh.Preview(Op.Install).Changes==0,"fresh install and repeat");
+            Put(fresh,Op.Uninstall);
+            Ok(pristine==Digest(game),"fresh uninstall");
+            ImportedState(a[2],"v0.4.1","44B09B8DEBE9FEBF0D9C1342B1BFEED53D4B5E9D8A5533C3F14619011F8DD7F2",a[3],a[4]);
+            return;
+        }
         if(a.Length!=9)throw new ArgumentException("需要临时目录、R495、前置、旧入口、旧插件、R497 和 v0.4.0 安装器、R496 和 R491 玩家 DLL。");
         work=Path.GetFullPath(a[0]);
         if(Directory.Exists(work))throw new Exception("work must be new");

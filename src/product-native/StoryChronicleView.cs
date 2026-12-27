@@ -355,7 +355,7 @@ namespace Xunji.ProductNative
                     page.Text(article,name,new JournalBox(dx+20,linksTop,170,50),label,31,Ink,true,TextAnchor.MiddleLeft);
                     Block(article,name+"Rule",new JournalBox(dx+label.Length*32+38,linksTop+26,length-label.Length*32-62,2),Faint);
                 }
-                Heading("From",x,node.Routes.Count==0?"由前段起":starts.Count>1?"选择前情":"剧情起点",w);
+                Heading("From",x,node.Routes.Count==0?"由前段起":starts.Count>1?"选择来路":"剧情起点",w);
                 var body=page.widgets.Scroll(article,"ChronicleRoutes",new JournalBox(x,linksTop+62,w,space-62),space-62);
                 float pos=0;
                 foreach(var route in starts)
@@ -373,7 +373,7 @@ namespace Xunji.ProductNative
                 if(after.Length>0)
                 {
                     float column=x+w+26;
-                    Heading("Following",column,"后续",available-w-26);
+                    Heading("Following",column,"查看后续",available-w-26);
                     var tree=page.widgets.Scroll(article,"ChronicleAfter",new JournalBox(column,linksTop+62,available-w-26,space-62),space-62);
                     float y=0,last=0;
                     foreach(var child in after)
@@ -434,7 +434,7 @@ namespace Xunji.ProductNative
                 return b;
             }
 
-            // 点击范围仍是整行。右端用同一枚收笔标出能翻入详情的链接。
+            // 起点有整行边框，后续用细线和缩进区分。焦点仍由原版导航接管。
             private void Row(Button b,bool primary=false)
             {
                 var rect=(RectTransform)b.transform;
@@ -442,6 +442,13 @@ namespace Xunji.ProductNative
                 float w=rect.rect.width,h=rect.rect.height;
                 t.alignment=TextAnchor.MiddleLeft;
                 Place(t.transform,new JournalBox(24,0,w-80,h));
+                if(primary)
+                {
+                    Block(rect,"StartTop",new JournalBox(0,0,w,2),Faint);
+                    Block(rect,"StartBottom",new JournalBox(0,h-2,w,2),Faint);
+                    Block(rect,"StartLeft",new JournalBox(0,0,3,h),Cinnabar);
+                    Block(rect,"StartRight",new JournalBox(w-2,0,2,h),Faint);
+                }
                 var arrow=page.Text(rect,"Turn",new JournalBox(w-55,0,48,h),"→",26,primary?Cinnabar:InkSoft,false,TextAnchor.MiddleCenter);
                 // 文字与底纹一起换色，长来路永不挤进右端。
                 b.GetComponent<JournalButtonFx>().SetAside(arrow);

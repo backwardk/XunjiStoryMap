@@ -12,24 +12,27 @@
 >
 > [查常见模组、已测版本和排查办法](游戏版本兼容说明.md)
 
-### 安装 v0.4.1
+### 安装 v0.5.0
 
-**[下载寻迹江湖安装器 · Windows x64（约 1.2 MB）](https://github.com/backwardk/XunjiStoryMap/releases/download/v0.4.1/XunjiStoryMap-v0.4.1-Build27412509-Setup.exe)**　[其他下载与校验](https://github.com/backwardk/XunjiStoryMap/releases/tag/v0.4.1)　[安装与卸载](安装与卸载说明.md)
+**[下载寻迹江湖安装器 · Windows x64（约 1.2 MB）](https://github.com/backwardk/XunjiStoryMap/releases/download/v0.5.0/XunjiStoryMap-v0.5.0-Build27412509-Setup.exe)**　[其他下载与校验](https://github.com/backwardk/XunjiStoryMap/releases/tag/v0.5.0)　[安装与卸载](安装与卸载说明.md)
 
 **第一次装**　退出游戏，双击 `Setup.exe` 结尾的文件，核对游戏目录，点「安装寻迹江湖」。Windows 10 / 11 需 .NET Framework 4.8 或更高，无需 PowerShell 7。缺少前置时离线补齐 BepInEx 5.4.23.5，已有完整的 5.4.23.5 或 5.4.23.6 会沿用。装好后正常启动游戏，标题或自由行动时的 Esc 菜单都有入口。
 
-**从 v0.4.0 或 R497 更新**　退出游戏，打开新版安装器，核对目录后点「更新插件」。无需先卸载，原开关、配置和可用的回退记录都会保留。旧脚本安装的玩家请保留原解压目录，按[接入步骤](安装与卸载说明.md)导入备份。
+**从 v0.4.1、v0.4.0 或 R497 更新**　退出游戏，打开新版安装器，核对目录后点「更新插件」。无需先卸载，原开关、配置和可用的回退记录都会保留。旧脚本安装的玩家请保留原解压目录，按[接入步骤](安装与卸载说明.md)导入备份。
 
-**从介绍视频过来**　也可以按视频下载 [Setup.zip](https://github.com/backwardk/XunjiStoryMap/releases/download/v0.4.1/XunjiStoryMap-v0.4.1-Build27412509-Setup.zip)，解压到游戏目录外的新文件夹，双击「寻迹江湖.cmd」。它打开的是同一份 EXE，任选一种下载即可。
+**从介绍视频过来**　也可以按视频下载 [Setup.zip](https://github.com/backwardk/XunjiStoryMap/releases/download/v0.5.0/XunjiStoryMap-v0.5.0-Build27412509-Setup.zip)，解压到游戏目录外的新文件夹，双击「寻迹江湖.cmd」。它打开的是同一份 EXE，任选一种下载即可。
 
-**已经用 Gloss Mod Manager 或手动管理**　已有可用的 BepInEx 5 x64 时下载 [Plugin.zip](https://github.com/backwardk/XunjiStoryMap/releases/download/v0.4.1/XunjiStoryMap-v0.4.1-Build27412509-Plugin.zip)，用原工具管理。在 GMM 2.3.3 选择《活侠传》，直接导入 ZIP，识别为 plugins 后安装。已核对 GMM 识别和文件操作，未做桌面端实测。请勿导入 Setup 或让两个工具同时管理插件。[手动安装与更新](installer/desktop/管理器.md)
+**已经用 Gloss Mod Manager 或手动管理**　已有可用的 BepInEx 5 x64 时下载 [Plugin.zip](https://github.com/backwardk/XunjiStoryMap/releases/download/v0.5.0/XunjiStoryMap-v0.5.0-Build27412509-Plugin.zip)，用原工具管理。在 GMM 2.3.3 选择《活侠传》，直接导入 ZIP，识别为 plugins 后安装。已核对 GMM 识别和文件操作，未做桌面端实测。请勿导入 Setup 或让两个工具同时管理插件。[手动安装与更新](installer/desktop/管理器.md)
 
-### 这次改了什么
+## 战后去向
 
-- 用人名、地点和情节一起查找时，更容易找到对应的片段。同一场剧情有几种来路时，可以看清从哪一段开始。
-- 修正部分题名、引子和取景。详录里「未经历」的字色更深了。
-- 修复确认和点击同时发生时连翻两页、收起梗概多退一层的问题。
-- 安装器能同时列出多条冲突提示。更新前重新核对文件，保留旧版回退记录。
+部分决斗开始后，等招式亮起，点「如何应战」看打法，或点「战后去向（剧透）」挑一条路。唐门内战先打开暂停菜单。只想自己打，照常出招就行。
+
+- **后续**会接着走剧情。**分支**还有后面的选择。**结局**会结束本局，进战前请另存一格。
+- 选好后先看确认页。想改主意，点「继续交手」。唐门内战有些选项会改变道德和立场，确认前会列出变化。
+- 同一场战斗，前情不同，能走的路也不同。有些去向只在前几个回合出现。小梅行刺若列出两个结局，确认页会写出各自对应的回答，到时由你亲自选。
+
+本次加入半雨屏初战与再战、云裳栈道、真假大师兄、小竹护卫、唐门内战、小梅行刺，共七个战点。普通战斗保持原样。
 
 ## 凭记忆找剧情
 
@@ -139,7 +142,7 @@ src 存放玩家源码，templates 保存剧情表和少量含选项的源码模
 
 ## 与发布包核对
 
-v0.4.1 使用新版插件。以下命令使用 Plugin.zip 解压出的文件核对 DLL。假设插件包解压到源码同级的 Release 文件夹，BepInEx 沿用上文使用的副本。
+v0.5.0 使用新版插件。以下命令使用 Plugin.zip 解压出的文件核对 DLL。假设插件包解压到源码同级的 Release 文件夹，BepInEx 沿用上文使用的副本。
 
 ```powershell
 pwsh -NoProfile -File ./tools/Verify-Release.ps1 -RequireExact -PublishedDll "../Release/BepInEx/plugins/XunjiStoryMap/Xunji.StoryMap.dll" -Core "../Tools/BepInEx/core"
@@ -147,15 +150,17 @@ pwsh -NoProfile -File ./tools/Verify-Release.ps1 -RequireExact -PublishedDll "..
 
 ## 重建安装器
 
-[安装器源码与测试](installer/desktop)位于 `installer/desktop`。Windows 10 / 11 x64、.NET Framework 4.8、.NET SDK 8 和 Python 3.11 以上可重建。将 [R496 原版 Setup.zip](https://github.com/backwardk/XunjiStoryMap/releases/download/v0.4.0-r496/XunjiStoryMap-R496-Build27412509-Setup.zip) 放在源码目录旁，提供已核定的配置、许可与 BepInEx 5.4.23.5。另用上一步重建的 v0.4.1 玩家 DLL 和本仓库的剧情清单。构建前会校验整个 ZIP 的 SHA256，不运行包内脚本。
+[安装器源码与测试](installer/desktop)位于 `installer/desktop`。Windows 10 / 11 x64、.NET Framework 4.8、.NET SDK 8 和 Python 3.11 以上可重建。将 [R496 原版 Setup.zip](https://github.com/backwardk/XunjiStoryMap/releases/download/v0.4.0-r496/XunjiStoryMap-R496-Build27412509-Setup.zip) 放在源码目录旁，提供已核定的配置、许可与 BepInEx 5.4.23.5。另用上一步重建的 v0.5.0 玩家 DLL 和本仓库的剧情清单。构建前会校验整个 ZIP 的 SHA256，不运行包内脚本。
 
 ```powershell
-py -3.11 -B installer/desktop/build.py ../XunjiStoryMap-R496-Build27412509-Setup.zip ../v0.4.1 --plugin ./bin/Release/net48/Xunji.StoryMap.dll
+py -3.11 -B installer/desktop/build.py ../XunjiStoryMap-R496-Build27412509-Setup.zip ../v0.5.0 --plugin ./bin/Release/net48/Xunji.StoryMap.dll
 ```
 
 生成单文件 EXE、包含相同 EXE 的兼容 ZIP、标准 Plugin.zip 和校验和。安装器使用 Windows 自带的 .NET Framework，安装和修复无需联网。「检查更新」只访问项目公开版本。未指定签名证书。旧版的 PowerShell 源码保留在 installer 根目录供追溯。
 
-开发者可加 `--test` 生成 TestPublished.exe（直接引用发布 EXE）及 Checks.exe（另带故障注入）。两个测试程序各需要九个参数，依次为新的空白测试目录、R495 插件 DLL、BepInEx 5.4.23.6 x64 原 ZIP、旧入口 version.dll、旧插件 MortalStoryMap.dll 0.3.41、R497 安装器、v0.4.0 安装器、R496 插件 DLL 和 R491 插件 DLL。测试只在自建的模拟游戏目录操作。勿分发测试程序。
+开发者可加 `--test` 生成 TestPublished.exe（直接引用发布 EXE）及 Checks.exe（另带故障注入）。完整测试各需要九个参数，依次为新的空白测试目录、R495 插件 DLL、BepInEx 5.4.23.6 x64 原 ZIP、旧入口 version.dll、旧插件 MortalStoryMap.dll 0.3.41、R497 安装器、v0.4.0 安装器、R496 插件 DLL 和 R491 插件 DLL。测试只在自建的模拟游戏目录操作。勿分发测试程序。
+
+只核对 v0.4.1 升级与回退时，可运行 `TestPublished.exe --upgrade041 <新空目录路径> <v0.4.1安装器> <R495插件DLL> <R491插件DLL>`。测试目录须尚未创建。
 
 ## 怎么增补一条来路
 

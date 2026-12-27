@@ -16,6 +16,7 @@ namespace Xunji.ProductNative
         private Button chapterPrimary;
         public bool EmptyLibrary { private get; set; }
         public Action OpenTitleSlots { private get; set; }
+        private bool CanReadAtTitle=>model.AllowedEntryMode==EntryMode.NewRole && !EmptyLibrary && OpenTitleSlots!=null;
         private bool OnChapter=>chapterKey!=null && model.SelectedId==chapterKey && SinglePage && !model.RouteMode &&
             !model.RomanceMode && model.SelectedBranch==null && !model.ConditionsOpen && model.Draft==null &&
             !model.CanReturnToPage && personLeaf==null && !returnReview;
@@ -281,7 +282,7 @@ namespace Xunji.ProductNative
             Dock(currentEntry,w-286,286);
             if(model.HasEventRouteChoices)
                 chapterPrimary=Key("ChapterRoutes",new JournalBox(w-286,h-68,286,68),"选择起点  →",()=>Turn(ChapterTab.Routes));
-            else if(model.AllowedEntryMode==EntryMode.NewRole && OpenTitleSlots!=null)
+            else if(CanReadAtTitle)
                 chapterPrimary=Key("ChapterLoad",new JournalBox(w-286,h-68,286,68),"读取存档  →",OpenTitleSlots);
             else chapterPrimary=currentEntry.isActiveAndEnabled && currentEntry.IsInteractable()?currentEntry:
                 newEntry.isActiveAndEnabled && newEntry.IsInteractable()?newEntry:parts;

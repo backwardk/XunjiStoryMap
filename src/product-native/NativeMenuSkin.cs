@@ -12,10 +12,36 @@ namespace Xunji.ProductNative
         private readonly Dictionary<string,Sprite> sprites=new Dictionary<string,Sprite>(StringComparer.Ordinal);
         public IReadOnlyList<string> Missing {get;}
         public IReadOnlyList<string> Ambiguous {get;}
-        private NativeMenuSkin(IEnumerable<Sprite> loaded)
+        // 只缓存清单名称。每次开卷重新取当前场景的精灵，合卷后不保留任何贴图。
+        private static readonly HashSet<string> Names=new HashSet<string>(MenuSkinSpec.Sprites.Select(s=>s.Name),StringComparer.Ordinal);
+        internal Sprite Paper {get;}
+        private NativeMenuSkin(Sprite[] loaded)
         {
-            var missing=new List<string>();var ambiguous=new List<string>();var all=loaded.Where(s=>s!=null).ToArray();
-            var candidates=all.Select(s=>(s.name,s.rect.width,s.rect.height,s.border.x,s.border.y,s.border.z,s.border.w,s.texture!=null?s.texture.GetInstanceID():0)).ToArray();
+            var missing=new List<string>();var ambiguous=new List<string>();
+            var all=new List<Sprite>(Names.Count);
+            var candidates=new List<(string,float,float,float,float,float,float,int)>(Names.Count);
+            Sprite paper=null;
+            bool mixedPaper=false;
+            foreach(var s in loaded)
+            {
+                if(s==null)continue;
+                var name=s.name;
+                if(name=="pic_paper_002")
+                {
+                    var size=s.rect;
+                    if(size.width!=240 || size.height!=300 || s.texture==null)continue;
+                    if(paper==null)paper=s;
+                    else if(paper.texture!=s.texture)mixedPaper=true;
+                    continue;
+                }
+                if(!Names.Contains(name))continue;
+                var rect=s.rect;
+                var border=s.border;
+                var texture=s.texture;
+                all.Add(s);
+                candidates.Add((name,rect.width,rect.height,border.x,border.y,border.z,border.w,texture!=null?texture.GetInstanceID():0));
+            }
+            Paper=mixedPaper?null:paper;
             foreach(var spec in MenuSkinSpec.Sprites)
             {
                 switch(MenuSkinSpec.Choose(spec,candidates,out var index))

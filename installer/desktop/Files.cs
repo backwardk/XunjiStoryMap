@@ -20,11 +20,12 @@ namespace Xunji.Setup
         public const string Old = @"BepInEx\plugins\MortalStoryMap\MortalStoryMap.dll";
         const string Parked = Old + ".xunji-disabled", Proxy = "version.dll", Saved = "version.dll.xunji-disabled";
         const string State = @"XunjiStoryMap.Install\state.json", Pending = @"XunjiStoryMap.Install\pending.json";
-        public const string Current = "DB41B7FC1B8BE59678B6BE6BED621C2625DF0DDF3D684FEB27F85CCE6914A9E4";
+        public const string Current = "47F5E6C955CCFE5E5B2330B706C8949F157D38555B62456DCD67C2614ED0274E";
+        public const string Stable041 = "DB41B7FC1B8BE59678B6BE6BED621C2625DF0DDF3D684FEB27F85CCE6914A9E4";
         public const string PreviousRelease = "2805026EDDE44D5927E6B466049D685D7B22C2F43D1AEB48572A6D40C674A5F8";
         const string Original = "D7D53C9557B0A3A6EDD389299D1F67F58A2ACB47A239D75C87E770E893B90ED1";
         const string OldProxy = "CC643B54484F694A8E0E6641CAC79D74141009AFC9E24D826F6FD7FD48FD182A";
-        public const string ReleaseVersion = "0.4.1", Build = "27412509";
+        public const string ReleaseVersion = "0.5.0", Build = "27412509";
         public const string DisplayVersion = "v"+ReleaseVersion;
         static readonly Dictionary<string,string> Versions = new Dictionary<string,string> {
             { "118C5D59451B0189F05B6713E01BC24502FBD46A2EC11E15143A40C34CDEDC93","R469" },
@@ -34,6 +35,7 @@ namespace Xunji.Setup
             { "536D45CC248A7356ADF54DA6302A631A7C537BB94564DB50B133F0485065C5A3","R491" },
             { "27F64960C819B0A56150B5FD2105383907A0C8A17240A4CE07698E3058C886E8","R495" },
             { PreviousRelease,"v0.4.0" },
+            { Stable041,"v0.4.1" },
             { Current,DisplayVersion }
         };
         static readonly UTF8Encoding Utf8 = new UTF8Encoding(false,true);

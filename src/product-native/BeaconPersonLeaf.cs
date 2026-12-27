@@ -207,7 +207,7 @@ namespace Xunji.ProductNative
             var note=here.Reading==null?BeaconDetailText.DepartureHint(detail,false,Lodging,Farewell,Visit,CampusForge,Journey):
                 leaf.Reading?here.Reading.Premise:"";
             if(!string.IsNullOrEmpty(note))widgets.Paragraph(info,ref offset,"Note",note,ReadingSize(25));
-            var savedStart=book.SavedStartHint(model,item,paths,here);
+            var savedStart=book.SavedStartHint(model,item,paths,here,CanReadAtTitle);
             if(savedStart.Length>0)widgets.Paragraph(info,ref offset,"SavedStart",savedStart,26,true);
             if(here.Reading==null && item.Location!=JournalLocation.None)
                 widgets.Paragraph(info,ref offset,"LocalCondition","亲往"+item.DeparturePlace,26,true);
@@ -222,7 +222,7 @@ namespace Xunji.ProductNative
             offset=Math.Max(0,offset-16);
             Fit(info,area,offset);
             if(offset>area)info.gameObject.AddComponent<BookScroll>().Bind(info,area);
-            if(title && !EmptyLibrary)ActionKey("PersonLoad",new JournalBox(w-286,h-68,286,68),"读取存档  →",OpenTitleSlots);
+            if(title && CanReadAtTitle)ActionKey("PersonLoad",new JournalBox(w-286,h-68,286,68),"读取存档  →",OpenTitleSlots);
             for(int i=0;i<paths.Count;i++)
             {
                 var path=paths[i];

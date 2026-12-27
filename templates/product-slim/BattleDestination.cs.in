@@ -1,0 +1,138 @@
+namespace Xunji.StoryMap
+{
+    internal enum BattleGoal { WakeMei, Fall, Ascend, Guard, Protect, Betray, MaskTragedy, MaskReveal, Truce, CliffEscape, CliffWin, CliffDefeat }
+
+    // 同名战点可有不同后话。仅登记本版已核对的组合，不从胜败推断未走到的后续选择。
+    internal sealed class BattleDestination
+    {
+        internal readonly string Scene, Level, Script, Title, Win, Loss, Condition;
+        internal readonly bool Fatal;
+        private BattleDestination(string level,string script,string title,string win,string loss,string note,
+                                  bool fatal=false,string scene="Combat")
+        {
+            Scene=scene; Level=level; Script=script; Title=title;
+            Win=win; Loss=loss; Condition=note; Fatal=fatal;
+        }
+
+        private static readonly BattleDestination[] Entries={
+            new BattleDestination("1407_02","ch4_8_7_3","小梅行刺",
+                "收招，等小梅罢手",null,"两人停手后，接着看她如何打算。"),
+            new BattleDestination("1513_01","ch5_6_6_2","半雨屏初战",
+                "再战时唤醒小梅","败给小梅 · 神不在的证明",
+                "选好去向，两场交手一并算定。"),
+            new BattleDestination("S0208_02_02","S0208_02_02","栈道遇险",
+                "脱险，接看栈道后续","击败铁冠道人 · 孤独死",
+                "想接着走，选「脱险」。之后的掷骰和抉择仍由你来。"),
+            new BattleDestination("1513_02","ch5_6_6_3","半雨屏再战",
+                "唤醒小梅，听她说起往事","败给小梅 · 神不在的证明",
+                "说满四句后，便不能再选《修仙》。"),
+            new BattleDestination("1815_01","ch8_2_6_3_3_1","小竹护卫",
+                null,"与小竹并肩赴死 · 殉志而死",
+                "小竹会为你挡下最后一刀。"),
+            new BattleDestination("4001","ch4_3_4","唐门内战",
+                "力护掌门，迎战唐衫","转投师叔 · 被煮的狗",
+                "转投师叔后，可亲自交手或直达结局。",scene:"Battle"),
+            // 另有同号团战。只认这一段单挑，出招前还须核实结缘、对手和揭面状态。
+            new BattleDestination("1801_01","ch8_2_1_1","真假大师兄",
+                "失手@@LOM:O_8_2_5_6_1_004:baf35b7539d9f904656530ab1a433d6b6ee28860e89fca4f1b1b783be6823f54@@ · 殉情","不伤小梅，等她揭面","若想听她说下去，且先收招。"),
+        };
+
+        // 两种终局前情都由同一条原版停手事件转入。世外对话的回答仍由玩家自己选。
+        internal static readonly BattleDestination IslandPair=new BattleDestination("1407_02","ch4_8_7_3","小梅行刺",
+            "收招 · 竹之城或@@LOM:O_7_4_3_1_005:9b0d4cf8650af928ba12ca5e2c415560d447c582bc612fe008bdbc246114a2e7@@",null,"到了世外，如何回答仍由你决定。");
+        internal static readonly BattleDestination IslandHome=new BattleDestination("1407_02","ch4_8_7_3","小梅行刺",
+            "收招 · 魂归故里",null,"此去便是终局。");
+        internal bool Island=>this==IslandPair || this==IslandHome;
+        internal static BattleDestination IslandTarget(int lover,int? zhu,int? mei,int source)
+        {
+            if(source!=0 || !mei.HasValue || mei.Value<50 || !zhu.HasValue || lover<0)return null;
+            return lover==6 && zhu.Value>=45?IslandPair:IslandHome;
+        }
+
+        // TC0001 由原版根据开战前好感置位，不能替玩家补写。
+        internal static bool TruceReady(int turn,int eligible,int finished,int attacked,int result,int ending)=>
+            ending==0 && TruceTurn(turn,eligible,finished,attacked,result);
+        internal static bool TruceTurn(int turn,int eligible,int finished,int attacked,int result)=>
+            turn>=1 && turn<8 && eligible==1 && finished==0 && attacked==0 && result==0;
+
+        internal bool Ambush=>Level=="1407_02";
+        internal bool FirstMei=>Level=="1513_01";
+        internal bool Cliff=>Level=="S0208_02_02";
+        internal bool HintOnly(int turn)=>FirstMei && (turn<1 || turn>=8);
+
+        // 战中先看回合，再对照原版写入的分流标记。过渡帧、提前离场都不开放。
+        internal static bool CliffReady(int turn,int stage,int escape)=>
+            turn>=1 && turn<9 && stage==(turn<4?1:2) && escape>=0 && escape<3;
+
+        internal bool EarlyCliff(int turn)=>Cliff && turn>=1 && turn<4;
+
+        internal bool Mask=>Scene=="Combat" && Level=="1801_01";
+        internal bool Guard=>Level=="1815_01";
+        internal bool Wake=>Level=="1513_02";
+        // 只看原版已接上的台词。第四句后再取胜，战后脚本走另一支。
+        internal static bool CanAscend(int heard)=>heard>=0 && heard<4;
+        // 先教玩家自己打。这里不能写人名谜底、结局名，也不代选招式。
+        internal string Guide(int turn,int count)
+        {
+            if(turn<0)return null;
+            if(Ambush && turn>=1 && turn<8)return "第 "+turn+" 回合\n只管备揍，且莫还手。撑到第八回合。";
+            if(FirstMei && turn>=1 && turn<8)
+                return "第 "+turn+" 回合　·　先保住性命\n"+
+                    "打不过也无妨，撑到第八回合就有转机。\n"+
+                    "眼下不必连用嘴攻，等下一战再劝她。";
+            if(Cliff && CliffReady(turn,count,0))
+                return "第 "+turn+" 回合　·　"+(count==1?
+                    "还要守住 "+(4-turn)+" 回合\n先守住，别急着取胜。\n前三回合若落败，便再无转机。":
+                    "已撑过前三回合\n此时即便落败，故事也能继续。\n若不想失手，守到第九回合也可脱战。")+
+                    "\n打赢这一仗，反会断了去路。";
+            if(Guard && turn>=1 && turn<5)
+                return "第 "+turn+" 回合　·　援手还没到\n"+
+                    "尽快取胜。若战至第五回合，小竹会来相助。\n留心她还能挡几次，莫让她苦撑。";
+            if(Wake)
+            {
+                if(count<0 || count>=6)return null;
+                var opening="小梅已应答 "+count+" / 6 句　·　第 "+turn+" 回合\n";
+                var tip=count<4?"先用「嘴攻」。等她应完四句，再取胜。":"她已经动摇。此时取胜，也有转机。";
+                return opening+tip+"\n只算她接上的话。说满六句，便可罢手。\n"+(turn>=15?
+                    "此时别下重手，尽量说完余下的"+(6-count)+"句。":"拖到第十五回合，击倒她另有风险。");
+            }
+            if(Guard && turn>=5 && count>=1 && count<=10)
+                return "小竹还能挡 "+count+" 次　·　第 "+turn+" 回合\n"+
+                    "趁她护着你，尽快击败对手。\n看的是她还挡得下几次，别只数回合。\n若让她挡到最后一下，便再无退路。";
+            if(Mask && turn>=1 && turn<5)
+                return "第 "+turn+" 回合　·　对手尚未露出破绽\n"+
+                    "别急着一招制敌。先守住，撑到第五回合。\n若要探一探虚实，轻伤对手即可。";
+            if(Level=="4001")
+                return "这场胜负与战后的抉择是两回事。\n"+
+                    "要护住掌门，战后站在掌门一边。\n"+
+                    "道德低于四十，才有另一条路可走。\n眼下道德　"+count;
+            return null;
+        }
+
+        internal static string WakePrompt(int heard)
+        {
+            if(heard<0 || heard>=6)return null;
+            if(heard==0)return "说完这六句话，唤醒小梅？";
+            const string numbers="零一两三四五六";
+            return "小梅已听进"+numbers[heard]+"句。再说"+numbers[6-heard]+"句，唤醒她？";
+        }
+        internal static BattleDestination Find(string scene,string key,string script,string next)
+        {
+            if(next!="Story")return null;
+            foreach(var row in Entries)
+                if(row.Scene==scene && row.Level==key && row.Script==script)return row;
+            return null;
+        }
+
+        internal BattleGoal First=>Ambush?BattleGoal.Truce:FirstMei?BattleGoal.WakeMei:Cliff?BattleGoal.CliffEscape:Mask?BattleGoal.MaskTragedy:Wake?BattleGoal.WakeMei:BattleGoal.Protect;
+        internal BattleGoal Second=>FirstMei?BattleGoal.Fall:Mask?BattleGoal.MaskReveal:Cliff?BattleGoal.CliffWin:Guard?BattleGoal.Guard:Wake?BattleGoal.Fall:BattleGoal.Betray;
+        internal string Goal(BattleGoal pick)
+        {
+            if(Cliff && pick==BattleGoal.CliffDefeat)return "不敌铁冠道人 · 护花死者";
+            if(FirstMei && pick==BattleGoal.Ascend)return "两战皆胜 · 修仙";
+            if(pick==First)return Win;
+            if(pick==Second)return Loss;
+            return Wake && pick==BattleGoal.Ascend?"未唤醒小梅便取胜 · 修仙":null;
+        }
+    }
+}

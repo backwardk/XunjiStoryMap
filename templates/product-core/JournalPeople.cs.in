@@ -186,7 +186,7 @@ namespace Xunji.Product
 
         // 标题页没有起点时，只对照本局模式下同一段、同一人物的已登记来路。
         // 不读取存档，也不承诺读档后一定满足剧情条件。
-        public string SavedStartHint(BeaconBrowserModel page,JournalItem item,IReadOnlyList<JournalPath> paths,JournalMention mention=null)
+        public string SavedStartHint(BeaconBrowserModel page,JournalItem item,IReadOnlyList<JournalPath> paths,JournalMention mention=null,bool canRead=true)
         {
             if(paths==null || paths.Count>0 || !Ready(page,item) || !page.RoutesAvailable ||
                page.AllowedEntryMode!=EntryMode.NewRole || item.Location!=JournalLocation.None)return "";
@@ -195,7 +195,7 @@ namespace Xunji.Product
             var current=new BeaconBrowserModel(catalog,EntryMode.CurrentWorld,page.Routes);
             current.SetSpoilers(page.ShowSpoilers);
             return Paths(current,item).Any(p=>p.Kind==JournalStart.Romance &&
-                (mention==null || MatchesCharacter(p,mention)))?"读档至自由行动，再选起点。":"";
+                (mention==null || MatchesCharacter(p,mention)))?PageNoticePolicy.SavedStart(canRead):"";
         }
 
         public bool SelectCharacterPath(BeaconBrowserModel page,JournalMention mention,JournalPath path)

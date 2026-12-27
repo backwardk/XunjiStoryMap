@@ -50,9 +50,12 @@ namespace Xunji.ProductNative
                         break;
                     }
                 }
-                // 标题页已经列明所需存档。省去笼统的读档提示，保留运行、过期和错误信息。
-                if(!state.Active && message=="沿用本局人物，须先读档进入自由行动。")
-                    message=inlineRoleIssue==null && !EmptyLibrary?"沿用本局，须先读档至自由行动。":"";
+                if(state.NeedsCurrentWorld && !model.ConditionsOpen && !reasonInDetails && model.SelectedId!=null)
+                {
+                    string resume=!CompactPath?null:FromYearRoute?"读档后，自由行动时再翻年卷。":
+                        FromSearch?"读档后，自由行动时再来查找。":FromDetailShelf?"读档后，自由行动时再翻详录。":"读档后，自由行动时再翻本篇。";
+                    message=PageNoticePolicy.TitleHint(CanReadAtTitle,context!=null,inlineRoleIssue!=null,resume);
+                }
                 else if(!state.Active && inlineRoleIssue!=null && message==inlineRoleIssue)message="";
                 Notice(message);
             }
@@ -126,6 +129,9 @@ namespace Xunji.ProductNative
                 if(contract!=null && model.SelectedBranchContext==null)widgets.Paragraph(content,ref y,"EntryScope",
                     id=="kongtong-study"?"年节家会。唯有本局正值二年二月上旬，才可向掌门请行。":contract.Note,24);
             }
+            var roadNote=MustWinDuelHints.SpecialRoad(model.SelectedBranchContext?.BranchId,
+                route?.Id,model.RouteDestination?.Id,model.SeekingZhuLastStand);
+            if(roadNote!=null)widgets.Paragraph(content,ref y,"SpecialRoad",roadNote,24);
             if(MustWinDuelHints.Applies(id,model.SelectedBranchContext?.BranchId??model.SelectedBranch?.Id) || state.StoryDefeatRisk)
                 widgets.Paragraph(content,ref y,"MustWinNote",MustWinDuelHints.Text,24);
             if(model.SelectedBranch!=null)

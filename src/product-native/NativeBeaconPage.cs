@@ -62,7 +62,6 @@ namespace Xunji.ProductNative
             if(selectedEvent!=null)model.Select(selectedEvent);
             widgets=new JournalWidgets(new JournalTypography(font),paper,brush,hover,press)
                 {SelectionFill=new Color(.43f,.155f,.095f,1),AcceptPress=AcceptBookPress};
-            skin=NativeMenuSkin.Find();palette=BeaconPalette.For(!InkOverviewEnabled && skin[MenuSkinSpec.Frame]!=null,skin[MenuSkinSpec.Plate]!=null);widgets.Typography.Ink=palette.Text;widgets.Decorate=SkinButton;
             var canvasRect=host.transform as RectTransform;if(canvasRect==null)throw new ArgumentException("宿主缺少画布矩形");
             canvasSize=canvasRect.rect.size;
             if(host.transform.Find("Xunji_BeaconPage")!=null)throw new InvalidOperationException("事件册已经打开");
@@ -71,8 +70,17 @@ namespace Xunji.ProductNative
                 allocated=>JournalWidgets.ConfigureBox(allocated,host.transform,new JournalBox(0,0,layout.Width,layout.Height)),claimed,
                 ()=>Initialize(host,catalog,acquire,location));
         }
+        // 与其他宿主参数一样，仅在 claimed 回调中注入。旧入口仍能自行选取菜单素材。
+        public void UseMenuSkin(NativeMenuSkin prepared)
+        {
+            if(root!=null || disposed || skin!=null)throw new InvalidOperationException("册页素材已确定");
+            skin=prepared??throw new ArgumentNullException(nameof(prepared));
+        }
         private void Initialize(Canvas host,BeaconCatalog catalog,Func<IDisposable> acquire,string location)
         {
+            skin=skin??NativeMenuSkin.Find();
+            palette=BeaconPalette.For(!InkOverviewEnabled && skin[MenuSkinSpec.Frame]!=null,skin[MenuSkinSpec.Plate]!=null);
+            widgets.Typography.Ink=palette.Text;widgets.Decorate=SkinButton;
             root.gameObject.SetActive(false);root.anchorMin=root.anchorMax=root.pivot=new Vector2(.5f,.5f);root.anchoredPosition=Vector2.zero;root.localScale=Vector3.one*layout.Scale;
             // 自有射线层复用原EventSystem；输入租约可以只放行这个射线器。
             var overlay=root.gameObject.AddComponent<Canvas>();overlay.overrideSorting=true;overlay.sortingLayerID=host.sortingLayerID;
@@ -177,7 +185,7 @@ namespace Xunji.ProductNative
                 back.gameObject.SetActive(false);
             }
             var reason=model.NewRoleIssue;
-            if(newCharacter!=null)JournalTypography.Set(Caption(newEntry),inlineRoleIssue!=null?"须先读档":"新建人物");
+            if(newCharacter!=null)JournalTypography.Set(Caption(newEntry),inlineRoleIssue!=null?(CanReadAtTitle?"须先读档":"须有存档"):"新建人物");
             if(browsing && !model.ConditionsOpen && model.AllowedEntryMode==EntryMode.NewRole && !string.IsNullOrEmpty(reason))
             {
                 newEntry.interactable=false;

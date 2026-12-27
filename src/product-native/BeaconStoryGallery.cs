@@ -40,7 +40,7 @@ namespace Xunji.ProductNative
             internal JournalFilter Filter;
             internal StoryScope Scope;
             internal bool Important;
-            internal float Scroll;
+            internal float Scroll,ArticleScroll;
             internal bool FromOverview;
             internal BookPlace Previous;
         }
@@ -135,6 +135,8 @@ namespace Xunji.ProductNative
                 }
             }
             DrawShelf(place?.Chapter,place?.Scroll??0);
+            if(place!=null && shelf.Selected?.Detail.Id==place.Detail)
+                RestoreArticle(shelfBody,"ShelfArticle",place.ArticleScroll);
         }
 
         private void CloseJournal()
@@ -151,6 +153,16 @@ namespace Xunji.ProductNative
             if(shelfFocus!=null && shelfFocus.activeInHierarchy)inputSystem.SetSelectedGameObject(shelfFocus);
             shelfHistory=null;
             shelfFocus=null;
+        }
+
+        // 书签只存数值。正文若在返回时合上梗概或改变高度，偏移不得超出当前内容。
+        private static void RestoreArticle(RectTransform parent,string name,float offset)
+        {
+            if(parent==null || offset<=0)return;
+            var scroll=parent.Find(name)?.GetComponent<ScrollRect>();
+            if(scroll==null || scroll.content==null || scroll.viewport==null)return;
+            float range=Math.Max(0,scroll.content.rect.height-scroll.viewport.rect.height);
+            scroll.content.anchoredPosition=new Vector2(0,Mathf.Clamp(offset,0,range));
         }
 
         private void BackJournal()
@@ -509,12 +521,14 @@ namespace Xunji.ProductNative
                 (item.Location==JournalLocation.TangmenGate || CampusForge==null || string.IsNullOrEmpty(note)))
                 widgets.Paragraph(content,ref y,"LocalCondition",item.LocationHint,ReadingSize(26),true);
             var paths=shelf.Starts(model);
-            var savedStart=shelfHistory.SavedStartHint(model,item,paths);
+            var savedStart=shelfHistory.SavedStartHint(model,item,paths,canRead:CanReadAtTitle);
             if(savedStart.Length>0)widgets.Paragraph(content,ref y,"SavedStart",savedStart,ReadingSize(26),true);
+            var shared=JournalPath.SharedOrigin(model,paths);
+            if(shared.Length>0)widgets.Paragraph(content,ref y,"SharedOrigin",shared,ReadingSize(26),true);
             foreach(var path in paths)
             {
                 var start=path;
-                string caption=start.Caption(model,paths);
+                string caption=start.ChoiceLabel(model,paths,shared);
                 var button=TextAction(content,"ShelfStart",ref y,caption,()=>EnterFromShelf(item,start,gen),64);
                 var rect=(RectTransform)button.transform;
                 ((Text)Caption(button)).alignment=TextAnchor.MiddleLeft;
@@ -553,6 +567,7 @@ namespace Xunji.ProductNative
             var indexScroll=shelfRoot.GetComponentsInChildren<ScrollRect>().FirstOrDefault(s=>s.name=="ShelfIndex");
             LeaveBook(new BookPlace {View=BookView.Shelf,Chapter=item.Chapter.Id,Detail=item.Detail.Id,
                 Scroll=indexScroll!=null?indexScroll.content.anchoredPosition.y:0,
+                ArticleScroll=shelfSynopsisOpen?0:shelfBody.Find("ShelfArticle")?.GetComponent<ScrollRect>()?.content.anchoredPosition.y??0,
                 Query=shelf.Query,Year=shelf.Year,Filter=shelf.Filter},path==null?item.Detail.Id:null);
         });
     }

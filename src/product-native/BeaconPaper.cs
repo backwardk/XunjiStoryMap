@@ -104,14 +104,7 @@ namespace Xunji.ProductNative
         private void MountPaper(RectTransform surface)
         {
             leafHand=Resources.FindObjectsOfTypeAll<Font>().FirstOrDefault(f=>f.name=="DFXingShuSC24-W5");
-            var loaded=Resources.FindObjectsOfTypeAll<Sprite>();
-            Sprite Find(string key,int w,int h)
-            {
-                var matches=loaded.Where(s=>s!=null && s.name==key && s.texture!=null &&
-                    s.rect.width==w && s.rect.height==h).ToArray();
-                return matches.Select(s=>s.texture).Distinct().Count()==1?matches[0]:null;
-            }
-            var paper=Find("pic_paper_002",240,300);
+            var paper=skin.Paper;
             var bg=JournalWidgets.Box(surface,"Fibre",new JournalBox(0,0,0,0));
             JournalWidgets.Stretch(bg);
             bg.gameObject.AddComponent<LeafPaper>().Bind(paper);

@@ -137,7 +137,11 @@ namespace Xunji.ProductNative
             earlier=ShelfButton(rootView,"FindPrevious",new JournalBox(left+listWidth-346,layout.Height-120,168,68),"← 上一页",()=>Move(-1));
             later=ShelfButton(rootView,"FindNext",new JournalBox(left+listWidth-168,layout.Height-120,168,68),"下一页 →",()=>Move(1));
             Refresh(restore?.Focus,restore?.Scroll??0);
-            if(current!=null && restore!=null)inputSystem.SetSelectedGameObject(lines[current].gameObject);
+            if(current!=null && restore!=null)
+            {
+                if(current.Key==restore.Focus)RestoreArticle(previewBox,"FindArticle",restore.ArticleScroll);
+                inputSystem.SetSelectedGameObject(lines[current].gameObject);
+            }
             else inputSystem.SetSelectedGameObject(tabs[scope].gameObject);
 
             void ClearQuery(string value="")
@@ -250,7 +254,7 @@ namespace Xunji.ProductNative
                     if(edit.isFocused)edit.DeactivateInputField();
                     model.ForgetPageHistory();
                     LeaveBook(new BookPlace{View=BookView.Search,Scope=scope,Query=edit.text,Year=year,Important=important,
-                        Focus=hit.Key,Scroll=list.anchoredPosition.y,Person=person,Detail=detail},focus);
+                        Focus=hit.Key,Scroll=list.anchoredPosition.y,ArticleScroll=body.anchoredPosition.y,Person=person,Detail=detail},focus);
                 }
                 if(hit==null)
                 {
@@ -307,10 +311,10 @@ namespace Xunji.ProductNative
                             Say("FindOrigin","从「"+hit.Entry.EntryTitle+"」起",32,true);
                             var scene=hit.Chapter.Details.FirstOrDefault(d=>hit.Branch.IncludesDetail(hit.Chapter.Id,d.Id));
                             Say("FindBrief",scene?.Synopsis?.Brief,ReadingSize(28));
-                            Say("FindMode",model.AllowedEntryMode==EntryMode.NewRole?"须读档至自由行动。":hit.Entry.HasOptionalPremise?"沿用本局，或调整前情。":"沿用本局。");
+                            Say("FindMode",model.AllowedEntryMode==EntryMode.NewRole?PageNoticePolicy.SavedStart(CanReadAtTitle):hit.Entry.HasOptionalPremise?"沿用本局，或调整前情。":"沿用本局。");
                         }
                         else Say("FindMode","在本篇中查看相关片段与起点。");
-                        ActionRow("FindBranch",hit.Entry!=null?(model.AllowedEntryMode==EntryMode.NewRole?"查看前情":"核对前情"):"查看这段因缘",()=>Finish(lookup.Open(hit)));
+                        ActionRow("FindBranch",hit.Entry!=null?(model.AllowedEntryMode==EntryMode.NewRole?(CanReadAtTitle?"查看前情":"查看条件与起点"):"核对前情"):"查看这段因缘",()=>Finish(lookup.Open(hit)));
                         foreach(var related in matches.Where(r=>r.Branch==hit.Branch && r!=hit))
                             ActionRow("FindRelated","另见 · "+related.Chapter.Title,()=>Finish(lookup.Open(related)));
                     }
@@ -328,7 +332,7 @@ namespace Xunji.ProductNative
                         if(string.IsNullOrEmpty(why) && state!=null && !state.CanEnter && model.AllowedEntryMode!=EntryMode.NewRole)
                             why=state.Message;
                         Say("FindCondition",string.IsNullOrEmpty(why)?(model.AllowedEntryMode==EntryMode.NewRole?
-                            "可新建人物。沿用本局须先读档。":"动身前核对本局条件。"):BeaconDetailText.Prerequisite(why));
+                            (CanReadAtTitle?"可新建人物。沿用本局须先读档。":"可新建人物。"):"动身前核对本局条件。"):BeaconDetailText.Prerequisite(why));
                         ActionRow("FindRoute","查看来路",()=>Finish(lookup.Open(hit)));
                     }
                     else if(hit.Ending!=null)
@@ -354,15 +358,17 @@ namespace Xunji.ProductNative
                             var note=BeaconDetailText.DepartureHint(row.Detail,false,Lodging,Farewell,Visit,CampusForge,Journey);
                             Say("FindCondition",note,ReadingSize(26));
                             var paths=book.Paths(model,row);
+                            var shared=JournalPath.SharedOrigin(model,paths);
+                            Say("FindOrigin",shared,30,true);
                             foreach(var path in paths)
-                                ActionRow("FindStart",path.Caption(model,paths),()=>Finish(book.SelectPath(model,path)));
+                                ActionRow("FindStart",path.ChoiceLabel(model,paths,shared),()=>Finish(book.SelectPath(model,path)));
                             if(paths.Count==0)
                             {
-                                var hint=book.SavedStartHint(model,row,paths);
+                                var hint=book.SavedStartHint(model,row,paths,canRead:CanReadAtTitle);
                                 Say("FindMode",hint.Length>0?hint:"本段未设独立起点。");
                             }
                         }
-                        ActionRow("FindLocate","翻到本篇这一段",()=>Finish(lookup.Open(hit),focus:row.Detail.Id));
+                        ActionRow("FindLocate","查看本篇片段",()=>Finish(lookup.Open(hit),focus:row.Detail.Id));
                     }
                 }
                 Fit(body,h,y);

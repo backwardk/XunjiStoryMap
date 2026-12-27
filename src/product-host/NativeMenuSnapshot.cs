@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Mortal.Core;
 using Mortal.Free;
@@ -15,6 +16,8 @@ namespace Xunji.ProductHost
         private static readonly string[] TitlePanels={
             "_slotPanel","_deletePanel","_systemSettingPanel","_libraryPanel",
         };
+        private static readonly string[] MenuPanels={"_savePanel","_loadPanel","_systemSettingsPanel"};
+        private static readonly string[] FreePanels={"_savePanel","_saveConfirmPanel","_statPanel","_startTransitionPanel"};
         internal MonoBehaviour Owner;
         internal MenuPanel Menu;
         internal Button Template;
@@ -41,12 +44,12 @@ namespace Xunji.ProductHost
             // IsLoading仅识别状态3，不能把Prepare/Start也当已完成；当前枚举Complete=4。
             var complete=controller!=null && Convert.ToInt32(NativeUiFields.Read<object>(controller,"_status"))==4;
             bool inner=false;
-            foreach(var field in title?TitlePanels:
-                new[]{"_savePanel","_loadPanel","_systemSettingsPanel"})inner|=Visible(NativeUiFields.Read<Component>(title?(object)owner:result.Menu,field));
+            foreach(var field in title?TitlePanels:MenuPanels)
+                inner|=Visible(NativeUiFields.Read<Component>(title?(object)owner:result.Menu,field));
             if(name=="Free")
             {
                 bool panels=false;
-                foreach(var field in new[]{"_savePanel","_saveConfirmPanel","_statPanel","_startTransitionPanel"})panels|=Visible(NativeUiFields.Read<Component>(owner,field));
+                foreach(var field in FreePanels)panels|=Visible(NativeUiFields.Read<Component>(owner,field));
                 // CL-014：新版官方回想面板开着也算内层面板（直接读原版 IsStoryLogOpen，编译期绑定新版签名）。
                 inner|=FreeSourceGuard.InnerOpen(panels,((FreeManager)owner).IsStoryLogOpen);
             }
@@ -74,20 +77,29 @@ namespace Xunji.ProductHost
         private static bool Active(GameObject value)=>value!=null && value.activeInHierarchy;
         internal static bool Visible(Component value)
         {if(value==null || !value.gameObject.activeInHierarchy)return false;var group=value.GetComponent<CanvasGroup>();return group==null || group.alpha>.01f;}
+        // 只在主线程同步检查父级。复用列表容量，提前返回时也不留场景引用。
+        private static readonly List<CanvasGroup> groups=new List<CanvasGroup>(4);
         internal static bool NativeInteractable(Selectable value)
         {
             if(value==null || !value.isActiveAndEnabled || !value.interactable)return false;
-            for(var current=value.transform;current!=null;current=current.parent)
+            try
             {
-                bool stop=false;
-                foreach(var group in current.GetComponents<CanvasGroup>())
+                for(var current=value.transform;current!=null;current=current.parent)
                 {
-                    if(!group.enabled)continue;
-                    if(!group.interactable)return false;stop|=group.ignoreParentGroups;
+                    bool stop=false;
+                    groups.Clear();
+                    current.GetComponents(groups);
+                    foreach(var group in groups)
+                    {
+                        if(!group.enabled)continue;
+                        if(!group.interactable)return false;
+                        stop|=group.ignoreParentGroups;
+                    }
+                    if(stop)break;
                 }
-                if(stop)break;
+                return true;
             }
-            return true;
+            finally{groups.Clear();}
         }
         internal string YeAidIssue()
         {

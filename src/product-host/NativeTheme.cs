@@ -13,6 +13,7 @@ namespace Xunji.ProductHost
     internal sealed class NativeTheme:IDisposable
     {
         internal Font Font;
+        internal NativeMenuSkin Skin;
         internal Image Paper,Brush;
         internal Action Hover,Press;
         // 素材核对的诊断（CL-001）；为空表示全部按清单取到。
@@ -47,7 +48,7 @@ namespace Xunji.ProductHost
                 result.Font=FindFont()??throw new InvalidOperationException("原版完整中文字库尚未加载");
                 result.Brush=FindBrush(snapshot.Template);result.Hover=Sound(snapshot.Template,false);result.Press=Sound(snapshot.Template,true);
                 // N3 方案A：不再从游戏文件读纸面分片、不再新建纹理；纸面模板只作构造参数，取已加载的原版大窗精灵，取不到用原版墨迹。
-                var skin=NativeMenuSkin.Find();var frame=skin[MenuSkinSpec.Frame];
+                var skin=NativeMenuSkin.Find();result.Skin=skin;var frame=skin[MenuSkinSpec.Frame];
                 var root=new GameObject("Xunji_ThemeAssets",typeof(RectTransform),typeof(Image));result.owned.Add("素材根",()=>UnityEngine.Object.Destroy(root));
                 root.SetActive(false);root.transform.SetParent(snapshot.Canvas.transform,false);result.Paper=root.GetComponent<Image>();
                 result.Paper.sprite=frame??result.Brush.sprite;result.Paper.type=frame!=null?Image.Type.Sliced:Image.Type.Simple;

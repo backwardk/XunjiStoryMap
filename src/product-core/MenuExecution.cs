@@ -14,6 +14,8 @@ namespace Xunji.Product
         public readonly MenuJourneyStage Stage;
         public readonly string EventId;
         public bool StoryDefeatRisk {get;private set;}
+        // 只标记标题页缺少本局的常规提示。界面不能改写具体拒绝、过期或恢复消息。
+        public bool NeedsCurrentWorld {get;internal set;}
 
         // 段考三个战点本身都不判死。落败后，原版才按练武场旧事分流。
         public MenuExecutionState ReviewDefeat(string id,string scene,System.Func<string,int> readFlag)
@@ -54,14 +56,15 @@ namespace Xunji.Product
             var state=Inspect(id,scene,active,!active,active,source);
             return new MenuExecutionState(state.Active,state.CanEnter,state.CanReturn,
                 stage==MenuJourneyStage.Returned?"已回到出发前，人物和家当也核对好了。可以继续原路线，或再挑一段故事。":state.Message,
-                active?MenuJourneyStage.InStory:stage,currentEvent);
+                active?MenuJourneyStage.InStory:stage,currentEvent){NeedsCurrentWorld=state.NeedsCurrentWorld && stage==MenuJourneyStage.Ready};
         }
         public static MenuExecutionState Inspect(string eventId,string scene,bool active,bool idle,bool following,SourceBoundarySnapshot source=null)
         {
             if(active)return new MenuExecutionState(true,false,false,"故事已交给原版，照原版一路玩下去就是。");
             if(!idle)return new MenuExecutionState(false,false,false,"这会儿还不能出发，稍等片刻。");
             if(scene=="Story")return new MenuExecutionState(false,false,false,(source??new SourceBoundarySnapshot(SourceBoundaryKind.Unknown)).Explanation);
-            if(scene!="Free")return new MenuExecutionState(false,false,false,scene=="Title"?"沿用本局人物，须先读档进入自由行动。":"回到自由行动后可进入。");
+            if(scene=="Title")return new MenuExecutionState(false,false,false,"沿用本局人物，须先读档进入自由行动。"){NeedsCurrentWorld=true};
+            if(scene!="Free")return new MenuExecutionState(false,false,false,"回到自由行动后可进入。");
             if(RouteJumpRegistry.IsRoute(eventId))
                 return RouteJumpRegistry.Current.Find(eventId,RouteJumpRegistry.Current.Build)==null?new MenuExecutionState(false,false,false,"这条来路没有登记，不能从这里动身。"):
                     new MenuExecutionState(false,true,false,"本事和家当照旧，只把这条来路上记下的决定补上，再去走这一段。");

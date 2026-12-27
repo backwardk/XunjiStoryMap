@@ -6,12 +6,18 @@ namespace Xunji.Product
     public static class ZhuLastStand
     {
         public const string Route="route:M7002_01@M6003_04";
+        public const string ResistanceRoute="route:M7002_01@M6002_02";
         public const string Detail="zhu-battle-loss";
         public const string Unread="未能核清小竹出战的前情。";
-        public const string NeedsSave="请先读入与小竹结缘、得了铁剑令的存档。";
+        public const string Requirements="须任@@LOM:O_8_7_2_1_002:0e64785cfe6f8db2b6839c27089040e99223930259d694c1a554731a12c04adf@@，与小竹结缘。铁剑令到手，小竹也得给自己打好兵器。";
+        public const string NeedsSave="须先读档。"+Requirements;
 
         public static bool Matches(BeaconDetail detail)=>detail?.Id==Detail &&
             detail.Script=="ch8_2_6_3_3_1" && detail.LeadInRoute==Route;
+
+        // 细目从西盟开场定位。只在同一任务内改选已核过的顽抗来路时跟随，不能给整场会战附加结缘要求。
+        internal static bool KeepsTarget(BeaconDetail detail,RouteJumpEntry route)=>
+            Matches(detail) && route?.Id==ResistanceRoute && route.Script=="ch8_1_2" && route.Mission=="M7002_01";
 
         public static string Issue(int? leader,int? married,int? token,int? prepared)
         {
@@ -29,7 +35,7 @@ namespace Xunji.Product
 
     public sealed partial class BeaconBrowserModel
     {
-        public bool SeekingZhuLastStand=>SelectedRoute?.Id==ZhuLastStand.Route &&
+        public bool SeekingZhuLastStand=>(SelectedRoute?.Id==ZhuLastStand.Route || SelectedRoute?.Id==ZhuLastStand.ResistanceRoute) &&
             ZhuLastStand.Matches(RouteDestination);
     }
 }

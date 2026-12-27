@@ -6,14 +6,23 @@ namespace Xunji.ProductHost
 {
     internal static class NativeUiFields
     {
-        private static readonly Dictionary<string,FieldInfo> cache=new Dictionary<string,FieldInfo>();
+        // 每帧读取菜单状态。按实际类型分桶，只缓存字段元数据，不保存场景对象或字段值。
+        private static readonly Dictionary<Type,Dictionary<string,FieldInfo>> cache=
+            new Dictionary<Type,Dictionary<string,FieldInfo>>();
         private static FieldInfo Field(Type type,string name)
         {
-            var key=type.FullName+"/"+name;if(cache.TryGetValue(key,out var known))return known;
+            if(cache.TryGetValue(type,out var fields) && fields.TryGetValue(name,out var known))return known;
             for(var current=type;current!=null;current=current.BaseType)
             {
                 var result=current.GetField(name,BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Instance|BindingFlags.Static|BindingFlags.DeclaredOnly);
-                if(result!=null){cache.Add(key,result);return result;}
+                if(result==null)continue;
+                if(fields==null)
+                {
+                    fields=new Dictionary<string,FieldInfo>(StringComparer.Ordinal);
+                    cache.Add(type,fields);
+                }
+                fields.Add(name,result);
+                return result;
             }
             throw new MissingFieldException(type.FullName,name);
         }

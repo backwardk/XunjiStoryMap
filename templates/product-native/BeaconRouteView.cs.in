@@ -80,7 +80,7 @@ namespace Xunji.ProductNative
                 widgets.Paragraph(content,ref y,"Via",model.Routes.ViaCaption(route),24);
             if(variants.Length>1)
             {
-                widgets.Paragraph(content,ref y,"Ways",variants.Any(v=>v.CustomPremise.Length>0)?"选择前情":"选择来路",26,true);
+                widgets.Paragraph(content,ref y,"Ways","可选来路",26,true);
                 var match=model.MatchedRoute;var generation=detailGeneration;
                 foreach(var variant in variants)
                 {

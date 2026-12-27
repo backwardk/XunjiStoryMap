@@ -172,6 +172,8 @@ namespace Xunji.ProductNative
             // 这里只改新人物入口的提示，原版数值、判定和本局错误仍由各自的入口核对。
             switch(reason)
             {
+                case Xunji.Product.YeHealing.NeedsSave:return "须将《九转残篇》练到十层，且未与小师妹结缘。";
+                case "须读已拜夏侯兰为师的存档。":return "须已拜夏侯兰为师。";
                 case "请读入在崆峒夺魄门留学的存档。":return "须在崆峒夺魄门留学。";
                 case "请读入师父在唐门等你动身的存档。":return "得趁师父还在唐门等你动身。";
                 case "请读入师父来过唐门的存档。":return "师父得先来过唐门。";
@@ -243,12 +245,12 @@ namespace Xunji.ProductNative
             if(detail.Id=="ye-valley" && detail.Script=="S0208_04_03" && reveal)
                 return "在谷底聊过两回，云裳出门探路。等她回来，猜猜她撞见了什么。";
             if(detail.Id=="mei-inner-world" && detail.Script=="ch5_6_6_3" && reveal)
-                return "第二场多用「嘴攻」。若只喊出「看我的」，下回合再试。";
+                return "再战时可在「战后去向」选路。若亲自出招，数小梅应了几句，别数嘴攻次数。";
             if(detail.Id=="mei-rescue-turn" && detail.Script=="ch5_6_6_4" && reveal)
-                return "第二场别忙着分胜负。用「嘴攻」一声声唤她，说到一道去旅行，接着把话说完。";
+                return "再战时选「唤醒小梅」。若亲自劝她，应满六句便会罢手。";
             if(Xunji.Product.ZhuLastStand.Matches(detail))
-                return reveal?"选「@@LOM:O_8_2_4_Break_01_002:7e67f70cac744abb78d9ed45902c8f8dda528bbd7a3a673ab50655924bfaa9cb@@」。若问开不开门，选「@@LOM:O_8_2_6_2_003:fdb55d0787765b94308c55019a30e6ecf1949072d3d00dd30cc7e966db717dc5@@」。战后与丐帮长老过招，撑到第五回合，等小竹来援。":
-                    "须任@@LOM:O_8_7_2_1_002:0e64785cfe6f8db2b6839c27089040e99223930259d694c1a554731a12c04adf@@，与小竹结缘。铁剑令到手，小竹也得给自己打好兵器。临阵选「@@LOM:O_8_2_4_Break_01_002:7e67f70cac744abb78d9ed45902c8f8dda528bbd7a3a673ab50655924bfaa9cb@@」。";
+                return reveal?"选「@@LOM:O_8_2_4_Break_01_002:7e67f70cac744abb78d9ed45902c8f8dda528bbd7a3a673ab50655924bfaa9cb@@」。若问开不开门，选「@@LOM:O_8_2_6_2_003:fdb55d0787765b94308c55019a30e6ecf1949072d3d00dd30cc7e966db717dc5@@」。与丐帮长老过招时，点「战后去向」可选「与小竹并肩赴死」。若亲自交手，小竹在第五回合来援。":
+                    Xunji.Product.ZhuLastStand.Requirements+"临阵选「@@LOM:O_8_2_4_Break_01_002:7e67f70cac744abb78d9ed45902c8f8dda528bbd7a3a673ab50655924bfaa9cb@@」。";
             if(detail.Id=="snow-invitation" && detail.Script=="S2500_01")
                 return "在崆峒拜过师，与夏侯兰的交情满四十。";
             if(detail.Id=="snow-departure" && detail.Script=="S2500_02")

@@ -5,11 +5,17 @@ using UnityEngine.UI;
 
 namespace Xunji.StoryMap
 {
+    internal static class AssistCaption
+    {
+        internal static string Choice(bool enabled)=>enabled?"减伤·开":"减伤·关";
+        internal static string Binding(bool keyboard,bool pad)=>keyboard?(pad?"F8 / L3":"F8"):(pad?"L3":"点击切换");
+    }
+
     // 战前选项跟随原版面板所在的画布。只接收本控件上的点击，不加入游戏原有招式导航。
     internal sealed class AssistBadge:MonoBehaviour,IPointerEnterHandler,IPointerExitHandler,IPointerClickHandler
     {
         internal RectTransform Box {get;private set;}
-        private Text title;
+        private Text title,hint;
         private Image panel,mark;
         private Action<AssistBadge> click;
         private bool on,hover;
@@ -68,19 +74,19 @@ namespace Xunji.StoryMap
                 badge.mark.raycastTarget=false;
                 badge.title=Label("Choice",14,147,30);
                 badge.title.color=new Color(.98f,.94f,.84f,1);
-                var hint=Label("Binding",164,115,23);
-                hint.color=new Color(.92f,.84f,.65f,1);
-                hint.text="F8 / L3";
+                badge.hint=Label("Binding",164,115,23);
+                badge.hint.color=new Color(.92f,.84f,.65f,1);
                 return badge;
             }
             catch { Destroy(obj);throw; }
         }
 
-        internal void Show(bool active)
+        internal void Show(bool active,string binding)
         {
-            if(on==active && gameObject.activeSelf)return;
+            if(hint.text!=binding)hint.text=binding;
+            if(on==active && gameObject.activeSelf && title.text.Length!=0)return;
             on=active;
-            title.text=on?"稍减伤势":"原样交手";
+            title.text=AssistCaption.Choice(on);
             Paint();
             gameObject.SetActive(true);
         }

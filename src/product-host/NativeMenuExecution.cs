@@ -159,7 +159,7 @@ namespace Xunji.ProductHost
             // CL-004：Story 与 Free 来源都持有交接输入（原来只有 Story；Free 地图/按钮在交接与加载期间仍可被连点）。
             if(!returning)handoffInput=new NativeHandoffInput();
             pendingLinanDetail=!returning && id==StoryMenuPolicy.ZhuHomecomingRoute?page?.Model.LinanDetail:null;
-            pendingZhuLastStand=!returning && id==ZhuLastStand.Route && page?.Model.SeekingZhuLastStand==true;
+            pendingZhuLastStand=!returning && page?.Model.SelectedId==id && page?.Model.SeekingZhuLastStand==true;
             pendingYeAid=!returning && id==YeHealing.Route && page?.Model.SeekingYeAid==true;
             pendingStudyRequest=!returning && StudyDeparture.IsMeeting(id) && page?.Model.StudyRequest==true;
             pending=new MenuHandoff(context,id,returning,Time.frameCount,Time.unscaledTime);message=null;ClosePage();

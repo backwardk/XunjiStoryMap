@@ -161,6 +161,31 @@ namespace Xunji.Product
             else if(route!=null && choices.Count(p=>p.Title==Title)>1)via=page.Routes.ViaCaption(route);
             return (earlier?"先从「":"从「")+name+"」起"+(via.Length==0?"":" · "+via);
         }
+        // 仅共用起点标题。每一行仍指向原 JournalPath，不合并来路，不从文案推断脚本。
+        public static string SharedOrigin(BeaconBrowserModel page,IReadOnlyList<JournalPath> choices)
+        {
+            if(page?.Routes==null || choices==null || choices.Count<2)return "";
+            var first=choices[0];
+            if(first.Kind!=JournalStart.ChapterRoute && first.Kind!=JournalStart.DetailRoute)return "";
+            // 隐去的是目标片段的结局，不能据此误隐藏原来已可见的公共起点。
+            // 起点自身如经改名则保留逐行展示，绝不用剧透题名补标题。
+            var route=page.Routes.Find(first.Id,page.Catalog.Build);
+            if(route==null || first.Title!=route.Title)return "";
+            var labels=new HashSet<string>(StringComparer.Ordinal);
+            foreach(var choice in choices)
+            {
+                if(choice.Item!=first.Item || choice.Kind!=first.Kind || choice.Title!=first.Title)return "";
+                var other=page.Routes.Find(choice.Id,page.Catalog.Build);
+                if(other==null || other.Title!=route.Title || other.Mission!=route.Mission || other.Script!=route.Script ||
+                   other.ScriptHash!=route.ScriptHash || !labels.Add(page.Routes.ViaCaption(other)))return "";
+            }
+            bool earlier=first.Kind==JournalStart.ChapterRoute || route.Script!=first.Item.Detail.Script;
+            return (earlier?"先从「":"从「")+first.Title+"」起";
+        }
+
+        public string ChoiceLabel(BeaconBrowserModel page,IReadOnlyList<JournalPath> choices,string sharedOrigin)=>
+            string.IsNullOrEmpty(sharedOrigin)?Caption(page,choices):page.Routes.ViaCaption(page.Routes.Find(Id,page.Catalog.Build));
+
         internal JournalPath(JournalItem item,JournalStart kind,string id,string title)
         {Item=item;Kind=kind;Id=id;Title=title;}
     }

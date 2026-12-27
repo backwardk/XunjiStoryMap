@@ -28,12 +28,16 @@ namespace Xunji.ExecutionNative
             harmony.Patch(method,prefix:new HarmonyMethod(typeof(NativeExecutionConnection),nameof(SourceCallStarting)),
                 finalizer:new HarmonyMethod(typeof(NativeExecutionConnection),finalizer));
         }
-        private static void SourceCallStarting(string __0,out SourceCall __state)
+        internal Action<SourceCursor> BeforeAllegiance;
+        private static void SourceCallStarting(System.Reflection.MethodBase __originalMethod,string __0,out SourceCall __state)
         {
             __state=null;var self=active;if(self==null || self.disposed || self.Phase!=Xunji.Execution.ExecutionPhase.Idle)return;
             try
             {
                 var cursor=self.source.Start;
+                if(__0=="Ch_4_3_4_001" && __originalMethod.Name=="Condition" && cursor?.Script=="ch4_3_4" &&
+                   self.continuation?.ReplayingChoice!=true && NativeSourceObserver.Owns(NativeFields.Existing<LuaManager>()))
+                    self.BeforeAllegiance?.Invoke(cursor);
                 if((!self.sourceSeal.Matches(cursor) && self.continuation?.ReplayingChoice!=true) || !NativeSourceObserver.Owns(NativeFields.Existing<LuaManager>()))return;
                 var stories=NativeFields.Existing<PlayerStatManagerData>().StoryKeyList;
                 __state=new SourceCall{Seal=self.sourceSeal,Cursor=cursor,StoryCount=stories.Count,StoryPresent=stories.Contains(__0),Replay=self.continuation?.ReplayingChoice==true?self.continuation:null};

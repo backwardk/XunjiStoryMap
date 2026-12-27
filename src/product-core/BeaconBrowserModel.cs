@@ -85,6 +85,7 @@ namespace Xunji.Product
             {
                 var detail=eventSource?.Detail;
                 if(!RouteMode || SelectedRoute==null || detail==null || detail.Script==SelectedRoute.Script)return null;
+                if(ZhuLastStand.KeepsTarget(detail,SelectedRoute))return detail;
                 return detail.LeadInRoute==SelectedRoute.Id || detail.PreparationRoute==SelectedRoute.Id ||
                     detail.LeadInRoute==null && AtAnchor(detail,SelectedRoute)?detail:null;
             }
